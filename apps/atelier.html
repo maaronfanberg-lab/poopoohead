@@ -579,7 +579,7 @@ $('resetBtn').addEventListener('click', () => { remember(true); adopt(FACTORY['C
 $('redo').addEventListener('click', () => { if (!fut.length) return; const j = fut.pop(); hist.push(j); applyHist(j); });
 addBar();
 let booted = false; try { const t = localStorage.getItem('atelier-iris-current'); if (t) { S = freshState(); adopt(JSON.parse(t)); booted = true; } } catch (e) { booted = false; }
-if (!booted) { S = freshState(); adopt(FACTORY['Bass-safe space (4 lanes)']()); }
+if (!booted) { S = freshState(); adopt(FACTORY['Headphones: out of your head (Room)']()); } /* Room is the sound Alex wants first */
 connectSource('audius'); requestAnimationFrame(draw);
 </script>
 </body>
