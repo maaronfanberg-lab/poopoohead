@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Deep Water · Seismic Waves</title>
+<style>
+:root{--bg:#020a14;--ink:#d9ecf5;--dim:#7fa3b8;--chip:#0d2234;--on:#7cc6e6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,system-ui,"Segoe UI",sans-serif}
+header{padding:14px 16px 2px;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px}h1{font-size:20px;margin:0;white-space:nowrap}header span{color:var(--dim);font-size:13px}
+#cv{display:block;width:100%;height:52vh;max-height:560px;touch-action:pan-y}
+#live{padding:4px 16px 0;color:var(--dim);font-size:12.5px}#last{padding:2px 16px 8px;font-size:13.5px;min-height:2.8em}
+.row{display:flex;gap:10px;padding:0 16px 10px}
+button.big{flex:1;padding:14px;border:0;border-radius:14px;font-size:17px;font-weight:600;background:var(--on);color:#04121c}
+.ctl{padding:4px 16px 8px}.ctl b{display:block;font-size:12px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:0;border-radius:999px;padding:8px 13px;background:var(--chip);color:var(--ink);font-size:14px}
+.chips2{display:flex;flex-wrap:wrap;gap:6px}.chips2 button{border:0;border-radius:999px;padding:8px 13px;background:var(--chip);color:var(--ink);font-size:14px}.chips2 button.on{background:var(--on);color:#04121c;font-weight:600}
+.chips button.on{background:var(--on);color:#04121c;font-weight:600}
+details{margin:8px 16px 28px;background:#071827;border-radius:14px;padding:4px 14px}summary{padding:10px 0;font-weight:600;cursor:pointer}details li{margin:6px 0;color:#c4dbe6}
+#qp{margin:6px 16px 10px;background:#061524;border-radius:14px;padding:10px 12px}#qp h2{font-size:13px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;margin:2px 0 8px}
+#map,#seis{display:block;width:100%;border-radius:8px;background:#030d18}#map{aspect-ratio:2/1}#seis{height:110px;margin-top:4px}
+#qlist{font-size:13px;margin-top:8px}#qlist .q{display:flex;gap:8px;align-items:center;padding:5px 0;border-top:1px solid #0e2a40}#qlist .m{min-width:42px;font-weight:700}
+#qlist .q{cursor:pointer;border-radius:8px}#qlist .q.sel{background:#0f3350;outline:1px solid var(--on)}
+#qlist .bar{height:6px;border-radius:3px;background:#7cc6e6;min-width:2px}#qlist .pl{flex:1;line-height:1.3}#qlist .ag{color:var(--dim);font-size:12px;white-space:nowrap}
+#qmore{margin-top:8px;border:0;border-radius:999px;padding:8px 13px;background:var(--chip);color:var(--ink);font-size:14px}#szCap{color:var(--dim);font-size:12px;margin-top:4px}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(2,10,20,.92);backdrop-filter:blur(6px);z-index:10}
+#bar button{flex:1;padding:13px;border:0;border-radius:14px;font-size:16px;font-weight:600}#go{background:var(--on);color:#04121c}#tog{background:var(--chip);color:var(--ink)}
+body.seismic .qonly,body.seismic .legacyCtl,body.seismic .legacyInfo,body.seismic #cv{display:none!important}
+body:not(.seismic) .directCtl{display:none!important}
+body.seismic #seis{height:38vh;min-height:210px}
+body.seismic #qp{margin-top:14px}
+body.seismic #szCap{line-height:1.5}
+#segbar{display:flex;gap:8px;margin:8px 0 5px;flex-wrap:wrap}
+#recbar{padding-top:8px}#recbar button{padding:10px 13px;border:0;border-radius:10px;background:var(--chip);color:var(--ink);margin:0 6px 6px 0;font-size:14px}#recbar button:disabled{opacity:.45}#captureLatest{background:var(--on)!important;color:#04121c!important}#captureStatus{color:var(--dim);font-size:12px;line-height:1.5}#rawCapture{display:block;color:var(--on);font-size:13px;margin-top:6px}#segbar button{padding:10px 13px;border:0;border-radius:10px;background:var(--chip);color:var(--ink)}#segbar button.on{background:var(--on);color:#04121c}#segNote{color:var(--dim);font-size:12.5px}
+body.min #panel{display:none}body.min #cv{height:calc(100dvh - 250px - env(safe-area-inset-bottom));max-height:none;min-height:240px}
+#ver{display:block;color:var(--dim);font-size:12px;margin:8px 0 12px}
+</style></head><body>
+<header><h1>Deep Water</h1><span><b id="ver2" style="font-weight:600">v 17 Nov · listed quakes bubble</b></span></header>
+<canvas id="cv"></canvas>
+<div id="live">Not listening yet</div>
+<div id="last">Tap Start. The seismometer's measured waveform goes directly to the speakers, time-accelerated. No synthetic notes.</div>
+<div id="bar"><button id="go">Start</button><button id="tog">Hide controls</button></div>
+<div id="panel">
+<div id="qp"><h2 class="qonly">Earthquakes, last 24 hours</h2><canvas class="qonly" id="map"></canvas><div class="qonly" id="qsum" style="color:var(--dim);font-size:12px;margin-top:4px"></div>
+<h2 style="margin-top:12px">The ground at the seismometer</h2><canvas id="seis"></canvas><div class="directCtl" id="segbar"><button id="nextWave">Next measured section</button><button id="scanMode" class="on">Auto explore: On</button><button id="reloadWave">New recording</button></div><div class="directCtl" id="segNote">Sections come from measured differences in the seismogram. No sounds invented.</div><div class="directCtl" id="recbar"><b>Recordings</b><button id="captureLatest">Capture latest</button><button id="exportCapture" disabled>Export original CSV</button><div id="captureStatus" role="status" aria-live="polite">Capture a measured wave. UTC time and recording age appear here.</div><a id="rawCapture" hidden target="_blank" rel="noopener">Download original miniSEED instead</a></div><div id="szCap">Tap Start to load the seismometer.</div>
+<h2 class="qonly" style="margin-top:12px">Which quakes are bubbling now</h2><div class="qonly" style="color:var(--dim);font-size:12px;margin:-4px 0 4px">Tap a quake to hear its own seismogram (tap it again for live).</div><div class="qonly" id="qlist">Tap Start to load the earthquakes.</div><button class="qonly" id="qmore">Show all</button></div>
+<div class="ctl"><b>Great earthquakes (real recordings from the archives)</b><div class="chips2" id="arcChips"></div><div id="arcRead" style="color:var(--dim);font-size:12.5px;margin-top:6px">Live is the seismometer above; pick an earthquake to hear its real recording instead.</div></div>
+<div class="ctl"><b>Released by</b><div class="chips" data-k="src"></div></div>
+<div class="ctl"><b>Seismometer station</b><div class="chips" data-k="sta"></div><div id="szRead" style="color:var(--dim);font-size:12.5px;margin-top:6px"></div></div>
+<div class="ctl legacyCtl"><b>Raw ground rumble underneath</b><div class="chips" data-k="szl"></div></div>
+<div class="ctl legacyCtl"><b>Earth vibrations heard</b><div class="chips" data-k="szm"></div></div>
+<div class="ctl legacyCtl"><b>How many bubbles</b><div class="chips" data-k="dens"></div></div>
+<div class="ctl legacyCtl"><b>Deep hum</b><div class="chips" data-k="hum"></div></div>
+<div class="ctl directCtl"><b>Play the recorded wave faster</b><div class="chips" data-k="speed"></div><div style="color:var(--dim);font-size:12px;margin-top:6px">Faster playback brings slow ground vibrations into hearing. The recorded waveform remains the sound. A fixed 15 Hz low-cut protects speakers. Begin at low volume.</div></div>
+<div class="ctl"><b>Volume</b><div class="chips" data-k="vol"></div></div>
+<details><summary>What you're hearing</summary><ul>
+<li><b>Direct waveform audification:</b> the measured vertical-component waveform is sent to both audio channels. There are no tones, bubbles, oscillators, random generators, or reverberation in this mode. Every wiggle in the signal produces a corresponding wiggle in the audio output.</li>
+<li><b>Necessary transformations:</b> the trace is centered and uniformly peak-scaled, replayed faster to move ground vibrations into audible frequencies, and passed through a 15 Hz subsonic-protection high-pass filter. This is not a calibrated measurement of acoustic pressure.</li>
+<li><b>Replay:</b> the most recently downloaded recording is looped and refreshed. It is a recent recording, not a zero-latency live stream.</li>
+<li class="legacyInfo">Every sound is an air bubble deep under the sea, heard from underwater. Its pitch is the Minnaert resonance: f = (1/2πa)·√(3γP/ρ). Bigger bubbles are lower; deeper water (more pressure) raises the pitch.</li>
+<li class="legacyInfo">As a bubble rises it swells, so its note slowly sinks, and its wake keeps it murmuring. Big ones rise at 0.711·√(g·2a) (Davies &amp; Taylor).</li>
+<li class="legacyInfo"><b>Wikipedia edits</b> from all languages, live: the size of the change sets the bubble size (a 10-byte fix is a 2 cm bubble, a big new section is 20 cm). New pages release a chain of bubbles, bots a small cluster. Each language wiki has its own place and depth in the water.</li>
+
+<li class="legacyInfo"><b>Without a seismometer, every bubble is one real earthquake</b> from the last 24 hours: its size comes from that quake's magnitude (radius = 1 cm × 10^(0.2·M): M1 ≈ 1.6 cm, M5 = 10 cm), its depth in the water from the quake's depth (10 m + 0.5 m per km), left/right from its longitude, distance from its latitude. So each pitch is that quake's own numbers: many small shallow quakes ring high, rare big deep ones low. Quakes of M4 and up release a short chain. Recent and larger quakes speak more often, and none repeats until six others have spoken. A brand-new quake booms at a pitch set by its magnitude (60 Hz small, 24 Hz great).</li>
+<li class="legacyInfo"><b>Earthquakes</b> worldwide, live from the US Geological Survey (checked every minute): every quake of the last 24 hours is a vent on the sea floor. Each new quake opens with a giant bubble, then its vent keeps releasing bubbles the way aftershocks fade (Omori's law), so a big recent quake keeps bubbling for hours while small old ones fall quiet. Bigger magnitude, bigger bubbles; deeper quake, deeper bubbles; west/east of the globe, left/right.</li>
+<li class="legacyInfo"><b>Hear the Earth move:</b> a real seismometer's record of the ground's vertical motion, the last 20 minutes played 20 times faster as a one-minute loop that refreshes every minute (1 Hz shaking becomes a 20 Hz rumble). When an earthquake's waves reach the station you hear them, see them in the trace at the bottom, and more bubbles rise while the ground shakes.</li>
+<li class="legacyInfo">The deep hum swells a little when the world is busier.</li>
+<li class="legacyInfo">If the data can't be reached, Alex's Morel attractor releases the bubbles instead.</li>
+<li class="legacyInfo">No surface, no splashes, no running water: only the deep.</li></ul><span id="ver">Version 17 Nov · listed quakes bubble</span></details>
+</div>
+<script src="engine.js?v=20261117a"></script><script src="mseed.js?v=20261117a"></script><script src="wave-windows.js?v=20261117a"></script><script src="capture-latest.js?v=20261117a"></script>
+<script>
+const S={src:0,dens:0,hum:1,vol:1,sta:0,szl:0,szm:1,speed:3};const QON=()=>S.src<=1,WON=()=>S.src===1||S.src===2;
+const OPT={src:['Earthquakes','Earthquakes + Wikipedia','Wikipedia edits','Morel attractor','Direct seismogram audio'],speed:['20×','40×','80×','160×','320×','640×'],dens:['Calm','Medium','Lots'],sta:['Albuquerque','Ely, Minnesota','Harvard','Hawaii','Japan','Off'],szl:['Off','Soft','Strong'],szm:['Quakes only','All ground motion'],hum:['On','Off'],vol:['Whisper','Soft','Medium','Loud']};
+const DENS=[.25,.6,1.5],VOL=[.25,.5,.8,1.15],SPEED=[20,40,80,160,320,640];
+const $=id=>document.getElementById(id);
+document.querySelectorAll('.chips').forEach(el=>{const k=el.dataset.k;OPT[k].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{S[k]=i;paint();apply(k);};el.appendChild(b);});});
+function paint(){document.body.classList.toggle('seismic',S.src===4);document.querySelectorAll('.chips').forEach(el=>{const k=el.dataset.k;[...el.children].forEach((b,i)=>b.classList.toggle('on',S[k]===i));});}
+function apply(k){if(k==='vol'&&au.g)au.g.gain.setTargetAtTime(S.src===4?Math.min(.85,VOL[S.vol]):VOL[S.vol],au.ctx.currentTime,.1);if(k==='hum')post({hum:S.src===4?0:S.hum===0?1:0});if(k==='speed')post({speed:SPEED[S.speed]});if(k==='src'){post({direct:S.src===4,speed:SPEED[S.speed],hum:S.src===4?0:S.hum===0?1:0});post({seis:null});waveSections=[];waveSource=null;connect();if(S.src===4)captureLatest();else seisPoll();}if(k==='sta'){post({seis:null});waveSections=[];waveSource=null;szData=null;captured=null;if(S.src===4)captureLatest();else seisPoll();}if(k==='szl')post({szl:[0,.22,.5][S.szl]});if(k==='szm'&&S.src!==4)seisPoll();}
+// ---------- audio
+const au={ctx:null,node:null,g:null,on:false};const post=m=>{if(au.node)au.node.port.postMessage(m);};
+async function start(){if(!au.node){if(!au.ctx)au.ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'playback'});
+  const src=DEEP.toString()+`
+const D=DEEP();class P extends AudioWorkletProcessor{constructor(){super();this.e=new D.Eng(sampleRate);this.port.onmessage=m=>{const d=m.data;if(d.ev)this.e.event(d.ev);if(d.hum!==undefined)this.e.hum=d.hum;if(d.rate!==undefined)this.e.rateLvl=d.rate;if(d.seis!==undefined)this.e.seis(d.seis);if(d.szl!==undefined)this.e.szLvl=d.szl;if(d.direct!==undefined){this.e.direct=!!d.direct;this.e.szRate=this.e.direct?this.e.szBaseRate*this.e.speed:this.e.szBaseRate;}if(d.speed!==undefined){this.e.speed=d.speed;if(this.e.direct)this.e.szRate=this.e.szBaseRate*d.speed;} };this.k=0;}
+ process(i,o){const L=o[0][0],R=o[0][1]||o[0][0];this.e.process(L,R,L.length);if((this.k+=L.length)>=12000){this.k=0;const z=this.e.sz;this.port.postMessage({env:this.e.szEnv,pos:z?this.e.szPos/z.length:0,sdf:this.e.sdLast||0,sdc:this.e.sdCount||0,poly:this.e.B.length,peak:this.e.directPeak||0,cycles:this.e.directCycles||0,clip:this.e.directClipId||0});}return true;}}registerProcessor('deep-water',P);`;
+  await au.ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+  au.node=new AudioWorkletNode(au.ctx,'deep-water',{numberOfInputs:0,outputChannelCount:[2]});au.node.port.onmessage=m=>{szEnv=m.data.env;szPosF=m.data.pos;if(S.src===4&&szData){if(m.data.cycles!==seenCycles){seenCycles=m.data.cycles;if(autoScan&&waveSections.length>1)selectSection((waveSectionIndex+1)%waveSections.length);}$('last').textContent=szData.name+' · actual recording section '+(waveSectionIndex+1)+'/'+Math.max(1,waveSections.length)+' · '+SPEED[S.speed]+'× · level '+Math.round((m.data.peak||0)*100)+'%';}else if(m.data.sdc&&m.data.sdc!==sdSeen&&szData){sdSeen=m.data.sdc;$('last').textContent='Measured wave '+sdSeen+' · '+szData.name+' · '+Math.round(m.data.sdf)+' Hz bass · '+m.data.poly+' simultaneous voices';}};au.g=au.ctx.createGain();au.g.gain.value=S.src===4?Math.min(.85,VOL[S.vol]):VOL[S.vol];au.node.connect(au.g).connect(au.ctx.destination);post({direct:S.src===4,speed:SPEED[S.speed],hum:S.src===4?0:S.hum===0?1:0});}
+ await au.ctx.resume();au.on=true;$('go').textContent='Stop';connect();if(S.src===4){if(captured)selectSection(waveSectionIndex);else captureLatest();}else seisPoll();}
+$('go').onclick=async()=>{try{if(au.on){await au.ctx.suspend();au.on=false;$('go').textContent='Start';disconnect();}else await start();}catch(e){au.on=false;$('go').textContent='Start';$('last').textContent='Audio could not start: '+(e.message||e);}};
+// ---------- live data -> bubbles
+const D=DEEP();const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}h^=h>>>16;h=Math.imul(h,0x85ebca6b);h^=h>>>13;h=Math.imul(h,0xc2b2ae35);h^=h>>>16;return (h>>>0)/4294967296;};
+let es=null,quakeT=null,seenQ=new Set(),tokens=1,lastTok=performance.now(),rawCount=0,rawRate=0,lastData=0,lastQuake='',morel=[.2137,1,.5],morelT=null;
+function release(ev,txt){post({ev});addVis(ev);const f=D.minnaert(ev.a,ev.h);$('last').textContent=txt+' → '+(ev.a*100).toFixed(ev.a<.1?1:0)+' cm bubble, '+Math.round(ev.h)+' m down, '+f.toFixed(0)+' Hz'+(ev.kind==='train'?' (a chain)':ev.kind==='cluster'?' (a cluster)':ev.kind==='giant'?' (giant)':'');}
+function onWiki(m){let d;try{d=JSON.parse(m.data);}catch(e){return;}rawCount++;lastData=performance.now();if(d.type!=='edit'&&d.type!=='new')return;
+ const now=performance.now();tokens=Math.min(2,tokens+(now-lastTok)/1000*DENS[S.dens]);lastTok=now;if(tokens<1)return;tokens-=1;
+ const len=d.length||{},dl=Math.abs((len.new||0)-(len.old||0)),a=Math.min(.22,Math.max(.012,.012*Math.pow(1+dl,.32))),wk=d.wiki||'wiki',hw=hash(wk),ht=hash(d.title||'');
+ const ev={kind:d.type==='new'?'train':d.bot?'cluster':'single',n:d.type==='new'?5+Math.floor(ht*5):4+Math.floor(ht*4),a:d.bot?a*.6:a,h:8+70*hw,pan:(hw*2-1)*.8+(ht-.5)*.3,dist:3+42*hash(wk+'d')};
+ release(ev,(dl?(len.new>=len.old?'+':'−')+dl+' bytes':'an edit')+' on '+(d.server_name||wk)+(d.title?' · “'+d.title.slice(0,40)+'”':'')+(d.bot?' (bot)':'')+(d.type==='new'?' · new page':''));}
+/* Global earthquakes (USGS, every quake on Earth it records). Each quake of the last 24 h becomes a vent on the sea
+   floor that keeps releasing bubbles the way aftershocks decay: rate ∝ 10^(0.8·M) / (c + t)^p, Omori–Utsu law with
+   c = 0.05 h, p = 1.1, productivity exponent 0.8. New quakes arrive each minute and open with a giant bubble.
+   Vent bubble size grows with magnitude, depth follows the quake's depth, left/right its longitude, distance its latitude. */
+const QURL='https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/';let vents=[],qErr='',newest=null,dayT=0,ventT=null,ventCarry=0;
+function ventOf(f){const p=f.properties||{},c=(f.geometry||{}).coordinates||[0,0,10];return{id:f.id,mag:Math.max(0,p.mag||0),t:p.time||Date.now(),place:p.place||'somewhere',lon:c[0]||0,lat:c[1]||0,dep:Math.max(0,c[2]||0),n:0};}
+const lam=v=>{const th=Math.max(0,(Date.now()-v.t)/3.6e6);return Math.pow(10,.8*v.mag)/Math.pow(.05+th,1.1);};
+/* Which quake speaks next: recent and larger quakes more often (weight 10^(0.6M)/(1 h + age)^0.7), but never one of the last
+   six again, so the whole day's earthquakes take turns. Each bubble's pitch comes only from its quake's real numbers. */
+const pickW=v=>Math.pow(10,.6*v.mag)/Math.pow(1+Math.max(0,(Date.now()-v.t)/3.6e6),.7);let recentPick=[];
+const quakeA=v=>Math.min(.25,.01*Math.pow(10,.2*v.mag)),quakeH=v=>Math.min(300,10+.5*v.dep);
+const ago=t=>{const m=(Date.now()-t)/60000;return m<1?'just now':m<60?Math.round(m)+' min ago':Math.round(m/60)+' h ago';};
+// a giant bubble is kept at or above 24 Hz so the subwoofer can still play it (Minnaert: a = 3.26·sqrt(P/P0)/f)
+/* giant (a new quake): pitch from magnitude, 60 Hz at M1.5 down to 24 Hz at M6.5+; radius from Minnaert at its depth */
+const vEv=(v,kind,a0)=>{const h=quakeH(v),a=kind==='giant'?3.26*Math.sqrt(1+h/10.33)/(24+36*Math.max(0,Math.min(1,(6.5-v.mag)/5))):a0;return vEv2(v,kind,a,h);};
+const vEv2=(v,kind,a,h)=>({kind,a,h,pan:Math.max(-1,Math.min(1,v.lon/180)),dist:5+45*Math.abs(v.lat)/90,n:4+(v.n%4)});
+async function pollQuakes(first){try{
+  if(first||Date.now()-dayT>30*60000){const r=await fetch(QURL+'all_day.geojson',{cache:'no-store'});const j=await r.json();dayT=Date.now();
+   const keep=new Map(vents.map(v=>[v.id,v]));vents=(j.features||[]).map(f=>keep.get(f.id)||ventOf(f));vents.forEach(v=>seenQ.add(v.id));
+   if(first&&vents.length){newest=vents.reduce((m,v)=>v.t>m.t?v:m,vents[0]);setTimeout(()=>au.on&&release(vEv(newest,'giant',Math.min(.5,.12+.08*newest.mag)),'Most recent earthquake · M'+newest.mag.toFixed(1)+' '+newest.place+' ('+ago(newest.t)+')'),600);}}
+  const r=await fetch(QURL+'all_hour.geojson',{cache:'no-store'});const j=await r.json();
+  const fresh=(j.features||[]).filter(f=>!seenQ.has(f.id)).sort((a,b)=>a.properties.time-b.properties.time);
+  fresh.forEach((f,i)=>{seenQ.add(f.id);const v=ventOf(f);vents.push(v);newest=v;setTimeout(()=>{if(au.on)release(vEv(v,'giant',Math.min(.5,.12+.08*v.mag)),'New earthquake · M'+v.mag.toFixed(1)+' '+v.place);},i*5000+400);});
+  vents=vents.filter(v=>Date.now()-v.t<26*3.6e6);qErr='';lastData=performance.now();}catch(e){qErr='earthquake feed not reachable, retrying each minute';}liveLine();drawList();}
+function ventTick(){if(!au.on||!QON()||!vents.length||S.src===4)return;ventCarry+=[1,2,4][S.dens]*.25*(szData?Math.min(2,.7+3*szEnv):1);while(ventCarry>=1){ventCarry-=1;
+  const C=vents.filter(v=>!recentPick.includes(v.id)),P=C.length?C:vents,W=P.map(pickW),tot=W.reduce((x,y)=>x+y,0);let u=Math.random()*tot,k=0;while(k<W.length-1&&u>W[k]){u-=W[k];k++;}
+  const v=P[k];v.n++;flashQ[v.id]=performance.now();recentPick.push(v.id);if(recentPick.length>6)recentPick.shift();
+  const e={kind:v.mag>=4?'train':'single',n:Math.max(2,Math.round(v.mag)),a:quakeA(v),h:quakeH(v),pan:Math.max(-1,Math.min(1,v.lon/180)),dist:5+45*Math.abs(v.lat)/90};
+  release(e,'M'+v.mag.toFixed(1)+' · '+v.place+' · '+Math.round(v.dep)+' km deep · '+ago(v.t));}}
+function morelTick(){if(!au.on)return;const needed=S.src===3||(S.src===2&&performance.now()-lastData>15000)||(QON()&&!vents.length&&(S.src===0||performance.now()-lastData>15000));
+ if(needed){morel=mM(morel);const [s,th,r]=morel;release({kind:s>.9?'train':s<.1?'cluster':'single',n:5,a:.015+.07*r/3,h:6+60*s,pan:Math.cos(th)*.8,dist:5+30*(r/3)},'Morel attractor s='+s.toFixed(3));}
+ morelT=setTimeout(morelTick,(S.src===3?1:3)*1000/(DENS[S.dens]/.6));}
+// Alex's Morel attractor map (MGS-1): s → 4s(1−s), θ → 2θ+0.3+Ω, r → 0.15r + 0.85·3·F(s)(1+Ω)(1−0.6P)  (pits P simplified to 0 here)
+function mM([s,th,r]){const F=x=>Math.pow(Math.max(0,Math.sin(Math.PI*(.18+.82*x))),.7)*(1-.1*x),Om=(t,x)=>.025*Math.sin(3*t+2*Math.PI*x)+.015*Math.sin(7*t-5*Math.PI*x);let s1=4*s*(1-s);if(!(s1>1e-12&&s1<1-1e-12))s1=.2137+((th*7.31)%.01);const th1=(((2*th+.3+Om(th,s))%(2*Math.PI))+2*Math.PI)%(2*Math.PI);return[s1,th1,.15*r+.85*3*F(s1)*(1+Om(th1,s1))];}
+function liveLine(){const w=WON()?(es&&es.readyState===1?'Wikipedia live · '+Math.round(rawRate)+' changes/s worldwide':'Wikipedia: connecting…'):'';const q=QON()?(qErr?'Earthquakes: '+qErr:vents.length?'Earthquakes: '+vents.length+' in the last day'+(newest?' · newest M'+newest.mag.toFixed(1)+' '+newest.place+', '+ago(newest.t):''):'Earthquakes: connecting…'):'';
+ $('live').textContent=[w,q,S.src===3?'Morel attractor':'',S.src===4?'Direct seismogram · '+SPEED[S.speed]+'× waveform playback':''].filter(Boolean).join(' · ');}
+function connect(){disconnect();if(!au.on)return;if(WON()){es=new EventSource('https://stream.wikimedia.org/v2/stream/recentchange');es.onmessage=onWiki;es.onopen=liveLine;es.onerror=liveLine;}
+ if(QON()){pollQuakes(true);quakeT=setInterval(()=>pollQuakes(false),60000);ventT=setInterval(ventTick,250);}morelT=setTimeout(morelTick,4000);liveLine();}
+function disconnect(){if(es){es.close();es=null;}clearInterval(quakeT);clearInterval(ventT);clearTimeout(morelT);}
+setInterval(()=>{rawRate=rawRate*.7+rawCount/2*.3;rawCount=0;post({rate:Math.min(1,rawRate/60)});liveLine();},2000);
+
+/* EarthScope miniSEED vertical-component samples: directly audified in seismic mode by time compression and stable amplitude scaling. A recent window is looped; fetching occurs about once a minute. */
+const STA=[['IU','ANMO','00','BHZ','Albuquerque, New Mexico'],['US','EYMN','00','BHZ','Ely, Minnesota'],['IU','HRV','00','BHZ','Harvard, Massachusetts'],['IU','POHA','00','BHZ','Pohakuloa, Hawaii'],['IU','MAJO','00','BHZ','Matsushiro, Japan']];
+const STA_LL=[[34.9459,-106.4572],[47.9462,-91.495],[42.5064,-71.5583],[19.7573,-155.5326],[36.5457,138.2041]];
+/* Tap a quake in the list: fetch that quake's own seismogram from the nearest of these stations, from 2 min before its P
+   wave (iasp91-style travel-time table) to up to 60 min after, and play it like the live trace. */
+let qPick=null;
+const degBetween=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 2*Math.asin(Math.min(1,Math.sqrt(x)))/r;};
+const PTT=[[0,0],[10,145],[20,280],[30,370],[40,460],[50,535],[60,600],[70,662],[80,720],[90,775],[100,825],[120,1030],[140,1150],[180,1210]];
+const pTime=d=>{for(let i=1;i<PTT.length;i++)if(d<=PTT[i][0]){const [a,ta]=PTT[i-1],[b,tb]=PTT[i];return ta+(tb-ta)*(d-a)/(b-a);}return 1210;};
+function pickQuake(v){if(qPick&&qPick.id===v.id){qPick=null;}else{let best=0,bd=1e9;STA_LL.forEach(([la,lo],k)=>{const d=degBetween(v.lat,v.lon,la,lo);if(d<bd){bd=d;best=k;}});
+  const P=pTime(bd)*1000,t0=v.t+P-120000,t1=Math.min(Date.now()-60000,v.t+P+60*60000);qPick={id:v.id,v,st:best,deg:bd,t0,t1};arcSel=-1;if(typeof paintArc==='function')paintArc();}
+ szData=null;drawList();seisPoll();}
+const MS=MSEED(),WAVES=WAVE_WINDOWS(),CAP=DEEP_CAPTURE(MS);let captured=null,captureGeneration=0;let sdSeen=0,szData=null,szEnv=0,szPosF=0,szT=null,szErr='',szInfo='',seisGeneration=0;
+let waveSource=null,waveSections=[],waveSectionIndex=0,autoScan=true,seenCycles=0,clipSerial=0;
+function selectSection(i){
+ if(!waveSource||!waveSections.length)return;
+ waveSectionIndex=((i%waveSections.length)+waveSections.length)%waveSections.length;
+ const w=waveSections[waveSectionIndex],samples=waveSource.x.slice(w.from,w.end);
+ szData={x:samples,xd:samples,rate:waveSource.rate,startT:w.at,endT:w.at+w.duration*1000,name:waveSource.name,peak:waveSource.peak};
+ post({seis:{data:samples,rate:waveSource.rate,clip:++clipSerial}});
+ $('segNote').textContent='Measured section '+(waveSectionIndex+1)+' of '+waveSections.length+' · '+new Date(w.at).toUTCString().slice(5,25)+' UTC · '+Math.round(w.duration)+' s ground motion · measured relative strength '+Math.round(100*w.energy)+'%';
+ $('szCap').textContent=waveSource.name+' · actual seismogram · gold line follows playback';
+}
+$('nextWave').onclick=()=>selectSection(waveSectionIndex+1);
+$('scanMode').onclick=()=>{autoScan=!autoScan;$('scanMode').textContent='Auto explore: '+(autoScan?'On':'Off');$('scanMode').classList.toggle('on',autoScan);};
+$('reloadWave').onclick=()=>{waveSections=[];waveSource=null;captured=null;post({seis:null});if(S.src===4)captureLatest();else seisPoll();};
+
+function captureTime(ms){return new Date(ms).toISOString().replace('T',' ').replace('Z',' UTC');}
+function captureAge(ms){return ms<60000?Math.round(ms/1000)+' seconds':Math.round(ms/60000)+' minutes';}
+async function captureLatest(){
+  if(S.sta>=STA.length){$('captureStatus').textContent='Choose a seismometer station first.';return;}
+  const station=STA[S.sta],id=++captureGeneration,req=++seisGeneration;
+  clearTimeout(szT);szT=null;
+  const button=$('captureLatest'),link=$('rawCapture');
+  button.disabled=true;button.textContent='Capturing…';$('captureStatus').textContent='Requesting actual station measurements from EarthScope SeedLink…';
+  link.hidden=true;$('exportCapture').disabled=true;
+  try{
+    const result=await CAP.capture(station);
+    if(id!==captureGeneration || req!==seisGeneration || S.sta>=STA.length)return;
+    const count=result.raw.length;
+    if(count<2)throw Error('No usable samples');
+    let mean=0,peak=0;
+    for(let i=0;i<count;i++)mean+=result.raw[i]/count;
+    for(let i=0;i<count;i++)peak=Math.max(peak,Math.abs(result.raw[i]-mean));
+    if(!(peak>0))throw Error('Measured data had no waveform variation');
+    const x=new Float32Array(count),scale=.78/peak;
+    for(let i=0;i<count;i++)x[i]=(result.raw[i]-mean)*scale;
+    const windows=WAVES.analyze(x,result.rate,result.startT);
+    // Always include the newest actually recorded tail, even if it is quiet.
+    const tailLen=Math.min(count,Math.max(2,Math.round(Math.min(480,Math.max(24,count/result.rate/8))*result.rate)));
+    const tailFrom=count-tailLen;
+    let sumAll=0,sumTail=0;
+    for(let i=0;i<count;i++){sumAll+=x[i]*x[i];if(i>=tailFrom)sumTail+=x[i]*x[i];}
+    const relative=Math.min(1,Math.sqrt((sumTail/tailLen)/Math.max(1e-18,sumAll/count)));
+    const latestWindow={from:tailFrom,end:count,at:result.startT+tailFrom/result.rate*1000,duration:tailLen/result.rate,energy:relative,label:'Newest recorded section'};
+    const latestExisting=windows.findIndex(w=>w.from===tailFrom&&w.end===count);
+    let latest=latestExisting;
+    if(latest<0){latest=windows.length;windows.push(latestWindow);}
+    captured=result;
+    waveSource={x,rate:result.rate,startT:result.startT,endT:result.endT,name:result.name,peak};
+    waveSections=windows;
+    selectSection(latest);
+    const age=Math.max(0,Date.now()-result.endT);
+    const status=result.name+' ('+result.id+') · '+result.source+
+      ' · newest sample '+captureTime(result.endT)+' · age '+captureAge(age)+
+      ' · '+count.toLocaleString()+' original samples'+
+      (age>CAP.STALE_MS?' · NOT LIVE: recording is older than 2 minutes':' · recent measurement');
+    $('captureStatus').textContent=status;
+    $('szRead').textContent=status;
+    $('exportCapture').disabled=false;
+  }catch(e){
+    if(id!==captureGeneration || req!==seisGeneration)return;
+    captured=null;waveSections=[];waveSource=null;szData=null;post({seis:null});
+    $('captureStatus').textContent='Fresh capture unavailable: '+(e.message||e)+'. You can try the direct miniSEED download.';
+    link.href=CAP.archiveURL(station,Date.now());link.hidden=false;
+  }finally{
+    if(id===captureGeneration){button.disabled=false;button.textContent='Capture latest';}
+  }
+}
+$('captureLatest').onclick=captureLatest;
+$('exportCapture').onclick=()=>{
+  if(!captured)return;
+  const blob=new Blob([CAP.csv(captured)],{type:'text/csv;charset=utf-8'});
+  const u=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=u;a.download='Deep-Water-'+captured.id.replace(/\./g,'-')+'-'+new Date(captured.endT).toISOString().replace(/[:.]/g,'-')+'.csv';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
+};
+
+const iso=t=>new Date(t).toISOString().slice(0,19);
+/* Great earthquakes: real historical seismograms archived by a GitHub job (archive/build.py) from EarthScope/IRIS FDSN:
+   vertical ground motion at an IU station, 2 min before the P wave to 100 min after, 20 samples/s, stored as int16. */
+let ARC=[],arcSel=-1;
+fetch('archive/index.json?v=20261116',{cache:'no-store'}).then(r=>r.json()).then(j=>{ARC=j;const el=$('arcChips');const mk=(txt,k)=>{const b=document.createElement('button');b.textContent=txt;b.onclick=()=>{arcSel=k;qPick=null;paintArc();szData=null;drawList();seisPoll();};el.appendChild(b);};
+ mk('Live',-1);ARC.forEach((e,k)=>mk(e.name.split(',')[0].split(' (')[0]+(e.name.includes('heard in Germany')?' (heard in Germany)':'')+' M'+e.mag+' · '+e.time.slice(0,4),k));paintArc();}).catch(()=>{$('arcRead').textContent='Archive list not available.';});
+function paintArc(){[...$('arcChips').children].forEach((b,i)=>b.classList.toggle('on',i-1===arcSel));const e=ARC[arcSel];
+ $('arcRead').textContent=e?`${e.name} · M${e.mag} · ${new Date(e.time).toUTCString().slice(5,22)} UTC · ${e.depth_km} km deep · recorded at ${e.stationName} (${e.station}), ${e.distance_deg}° away · P wave at ${Math.round(e.p_s/60)} min, S at ${Math.round(e.s_s/60)} min into the recording`:'Live is the seismometer above; pick an earthquake to hear its real recording instead.';}
+async function seisPoll(){clearTimeout(szT);if(!au.on)return;const req=++seisGeneration;if(!qPick&&arcSel<0&&S.sta>=STA.length){post({seis:null});szData=null;$('szRead').textContent='';return;}
+ const qp=qPick,ae=(!qp&&arcSel>=0)?ARC[arcSel]:null,[net,sta,loc,cha,name]=qp?[...STA[qp.st].slice(0,4),'M'+qp.v.mag.toFixed(1)+' '+qp.v.place+' (recorded at '+STA[qp.st][4]+', '+Math.round(qp.deg)+'° away)']:ae?[...ae.station.split('.'),ae.name+' (recorded at '+ae.stationName+')']:STA[S.sta],t1=Date.now();
+ if(qp&&qp.t1-qp.t0<3*60000){$('szRead').textContent='That quake\'s waves are still arriving at '+STA[qp.st][4]+'; try again in a few minutes.';return;}
+ try{let bytes=null,rate,startT,endT,N,x;
+  if(ae){const r=await fetch('archive/'+ae.file,{cache:'force-cache'});if(!r.ok)throw new Error('archive file '+r.status);const q=new Int16Array(await r.arrayBuffer());
+   if(req!==seisGeneration||!au.on)return;rate=ae.sps;N=q.length;startT=Date.parse(ae.start);endT=startT+N/rate*1000;x=new Float32Array(N);for(let i=0;i<N;i++)x[i]=q[i]/32767;}
+  else{
+  // (live) Longer real recording for contrasting waveforms; fall back if archive rejects request.
+  for(const minutes of (qp?[0]:(S.src===4?[75,22]:[22]))){
+   try{const t0=qp?qp.t0:t1-minutes*60000,te=qp?qp.t1:t1;
+    const url=`https://service.iris.edu/fdsnws/dataselect/1/query?net=${net}&sta=${sta}&loc=${loc}&cha=${cha}&starttime=${iso(t0)}&endtime=${iso(te)}&nodata=404`;
+    const r=await fetch(url,{cache:'no-store'});
+    if(!r.ok)throw new Error(r.status===404?'no recent data from this station':'HTTP '+r.status);
+    bytes=await r.arrayBuffer();break;
+   }catch(e){if(minutes===22||qp)throw e;}
+  }
+  if(req!==seisGeneration||!au.on)return;
+  const recs=MS.parse(bytes).filter(x=>x.rate>0&&x.samples.length).sort((a,b)=>a.start-b.start);if(!recs.length)throw new Error('empty');
+  rate=recs[0].rate;startT=recs[0].start;const last=recs[recs.length-1];endT=last.start+last.samples.length/rate*1000;N=Math.round((endT-startT)/1000*rate);if(N<2||N>1200000)throw new Error('invalid recording length');x=new Float32Array(N);
+  for(const q of recs){const o=Math.round((q.start-startT)/1000*rate);for(let i=0;i<q.samples.length&&o+i<N;i++)if(o+i>=0)x[o+i]=q.samples[i];}}
+  // No waves are synthesized in direct mode. One gain factor applies across the entire recording.
+  // Center the ADC trace and peak-normalize without saturation, gating, filtering or per-event shaping.
+  if(S.src===4){
+   let mean=0;for(let i=0;i<N;i++)mean+=x[i]/N;
+   let peak=0;for(let i=0;i<N;i++){x[i]-=mean;peak=Math.max(peak,Math.abs(x[i]));}
+   if(!(peak>0))throw new Error('no measurable samples');
+   const scale=.78/peak;for(let i=0;i<N;i++)x[i]*=scale;
+   waveSource={x,rate,startT,endT,name,peak};waveSections=WAVES.analyze(x,rate,startT);
+   if(!waveSections.length)throw new Error('no measurable waveform sections');
+   selectSection(0);
+  }else{
+   let m=0;for(let i=0;i<N;i++)m+=x[i]/N;const a=[];for(let i=0;i<N;i++){x[i]-=m;}const hp=Math.exp(-2*Math.PI*.05/rate);let pv=0,py=0;for(let i=0;i<N;i++){const y=hp*(py+x[i]-pv);pv=x[i];py=y;x[i]=y;}
+   for(let i=0;i<N;i+=7)a.push(Math.abs(x[i]));a.sort((p,q)=>p-q);const sc=3*(a[Math.floor(a.length*.9)]||1);for(let i=0;i<N;i++)x[i]=Math.tanh(x[i]/sc);
+   {const k=1-Math.exp(-2*Math.PI*6/rate);let a1=0,a2=0;for(let i=0;i<N;i++){a1+=(x[i]-a1)*k;a2+=(a1-a2)*k;x[i]=a2;}}
+   const xd=x.slice();
+   if(S.szm===0){const ek=1-Math.exp(-1/rate),env=new Float32Array(N);let e=0;for(let i=0;i<N;i++){e+=(Math.abs(x[i])-e)*ek;env[i]=e;}
+    const srt=Array.from(env.filter((_,i)=>i%9===0)).sort((p,q)=>p-q),med=srt[Math.floor(srt.length/2)]||1e-9;let g=0;
+    for(let i=0;i<N;i++){const t=Math.max(0,Math.min(1,(env[i]/med-2)/2));g+=(t-g)*(t>g?.05:.002);x[i]*=g;}}
+   szData={x,xd,rate,startT,endT,name,peak:a[a.length-1]/sc*3};post({seis:{data:x,drive:xd,rate:rate*20}});post({szl:[0,.22,.5][S.szl]});
+  }
+  szErr='';szInfo=`${name} (${net}.${sta}) · ${Math.round((endT-startT)/60000)} min recorded · ${S.src===4?waveSections.length+' measured sections':'continuous trace'} · recording ends ${Math.max(0,Math.round((Date.now()-endT)/60000))} min ago · ${S.src===4?SPEED[S.speed]:20}×`;}
+ catch(e){if(req!==seisGeneration||!au.on)return;waveSections=[];waveSource=null;szData=null;post({seis:null});szErr='Seismometer not reachable ('+(e.message||'network')+'), retrying each minute';}
+ $('szRead').textContent=szErr||szInfo;$('szCap').textContent=szErr||(szData?szData.name+' · vertical seismogram · gold line = playback position · recorded wave goes directly to the speakers':'');szT=(S.src===4||arcSel>=0||qPick)?null:setTimeout(seisPoll,10*60000);if(arcSel>=0&&!szErr)$('szRead').textContent='Archive · '+szInfo.replace(/ · recording ends.*?ago/,'');}
+
+// ---------- earthquake panel: world map (longitude/latitude, dots by magnitude, glow by how much each is bubbling now),
+// full seismometer trace with time marks, and the list of quakes ranked by their current (Omori) share of the bubbles
+const mapC=$('map'),mx=mapC.getContext('2d'),szC=$('seis'),sx2=szC.getContext('2d');let qAll=false,flashQ={};$('qmore').onclick=()=>{qAll=!qAll;$('qmore').textContent=qAll?'Show fewer':'Show all';drawList();};
+function fit(c){const w=c.clientWidth,h=c.clientHeight,d=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(w*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);}const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);return[w,h];}
+function drawMap(now){const [w,h]=fit(mapC);mx.fillStyle='#030d18';mx.fillRect(0,0,w,h);mx.strokeStyle='rgba(124,198,230,.12)';mx.lineWidth=1;
+ for(let lo=-180;lo<=180;lo+=30){const x=(lo+180)/360*w;mx.beginPath();mx.moveTo(x,0);mx.lineTo(x,h);mx.stroke();}for(let la=-60;la<=60;la+=30){const y=(90-la)/180*h;mx.beginPath();mx.moveTo(0,y);mx.lineTo(w,y);mx.stroke();}
+ mx.strokeStyle='rgba(124,198,230,.25)';mx.beginPath();mx.moveTo(0,h/2);mx.lineTo(w,h/2);mx.stroke();
+ if(!vents.length)return;const L=vents.map(pickW),tot=L.reduce((a,b)=>a+b,0)||1;
+ const PX=lo=>8+(lo+180)/360*(w-16),PY=la=>6+(90-la)/180*(h-12);
+ vents.forEach((v,i)=>{const x=PX(v.lon),y=PY(v.lat),r=1.5+Math.max(0,v.mag)*1.6,share=L[i]/tot,fl=flashQ[v.id]?Math.max(0,1-(now-flashQ[v.id])/1500):0;
+  mx.beginPath();mx.arc(x,y,r+fl*8,0,2*Math.PI);mx.fillStyle=`rgba(255,${200-120*Math.min(1,share*3)},120,${.25+.6*Math.min(1,share*4)+.3*fl})`;mx.fill();});
+ if(newest){const x=PX(newest.lon),y=PY(newest.lat);mx.strokeStyle='rgba(255,240,200,.9)';mx.beginPath();mx.arc(x,y,6+3*Math.sin(now/300),0,2*Math.PI);mx.stroke();}}
+function drawSeis(){const [w,h]=fit(szC);sx2.fillStyle='#030d18';sx2.fillRect(0,0,w,h);if(!szData)return;const X=szData.xd||szData.x,n=X.length,y0=h/2,amp=h*.44;
+ sx2.beginPath();for(let px=0;px<w;px++){const i0=Math.floor(px/w*n),i1=Math.max(i0+1,Math.floor((px+1)/w*n));let lo=0,hi=0;for(let i=i0;i<i1;i++){lo=Math.min(lo,X[i]);hi=Math.max(hi,X[i]);}sx2.moveTo(px+.5,y0-hi*amp);sx2.lineTo(px+.5,y0-lo*amp);}
+ sx2.strokeStyle='rgba(150,215,240,.75)';sx2.lineWidth=1;sx2.stroke();sx2.fillStyle='rgba(255,230,170,.9)';sx2.fillRect(szPosF*w-1,2,2,h-4);if(szData.xd){const i=Math.floor(szPosF*szData.xd.length)%szData.xd.length;sx2.beginPath();sx2.arc(szPosF*w,y0-szData.xd[i]*amp,4,0,2*Math.PI);sx2.fill();}
+ sx2.fillStyle='rgba(127,163,184,.9)';sx2.font='11px system-ui';const t=x=>new Date(x).toTimeString().slice(0,5);sx2.fillText(t(szData.startT),4,h-5);const e=t(szData.endT);sx2.fillText(e,w-4-sx2.measureText(e).width,h-5);}
+function drawList(){const el=$('qlist');if(!vents.length){el.textContent=qErr||'Waiting for the earthquake feed…';return;}const L=vents.map(pickW),tot=L.reduce((a,b)=>a+b,0)||1;
+ const rows=vents.map((v,i)=>({v,share:L[i]/tot})).sort((a,b)=>b.share-a.share).slice(0,qAll?400:10);
+ el.innerHTML=rows.map(({v,share})=>`<div class="q${qPick&&qPick.id===v.id?' sel':''}" data-id="${v.id}" role="button"><span class="m">M${v.mag.toFixed(1)}</span><span class="pl">${v.place.replace(/</g,'&lt;')}<br><span class="ag">${ago(v.t)} · ${Math.round(v.dep)} km deep · ${v.n} bubbles so far</span></span><span class="bar" style="width:${Math.round(60*share)+2}px"></span></div>`).join('');
+ $('qsum').textContent=`${vents.length} earthquakes recorded worldwide · largest M${Math.max(...vents.map(v=>v.mag)).toFixed(1)} · brighter dots are bubbling more right now`+(newest?' · ring = newest':'');}
+setInterval(drawList,5000);
+$('qlist').addEventListener('click',ev=>{const row=ev.target.closest('.q');if(!row)return;const v=vents.find(x=>x.id===row.dataset.id);if(v){if(!au.on){$('szRead').textContent='Tap Start first, then pick a quake.';return;}pickQuake(v);}});
+// ---------- picture: bubbles rising through dark water
+const cv=$('cv'),cx=cv.getContext('2d');let vis=[],last=performance.now();
+function addVis(ev){const n=ev.kind==='train'?(ev.n||6):ev.kind==='cluster'?(ev.n||5):ev.kind==='giant'?5:1;for(let j=0;j<n;j++){if(vis.length>160)vis.shift();vis.push({x:.5+ev.pan*.42+(Math.random()-.5)*(ev.kind==='single'?0:.06),h:ev.h+(Math.random()-.5)*(n>1?4:0),a:ev.a*(j?(.3+.6*Math.random()):1),d:j*(ev.kind==='train'?.3:.15),born:performance.now(),giant:ev.kind==='giant',far:ev.dist});}}
+function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;const w=cv.clientWidth,h=cv.clientHeight,dpr=Math.min(2,devicePixelRatio||1);if(cv.width!==w*dpr){cv.width=w*dpr;cv.height=h*dpr;}
+ cx.setTransform(dpr,0,0,dpr,0,0);const g=cx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#06263c');g.addColorStop(1,'#01060c');cx.fillStyle=g;cx.fillRect(0,0,w,h);
+ const Y=hm=>h*(.04+.96*Math.min(1,hm/130));
+ vis=vis.filter(b=>b.h>0&&now-b.born<40000);for(const b of vis){if((now-b.born)/1000<b.d)continue;const U=.711*Math.sqrt(9.81*2*b.a);b.h-=U*dt*1.6;const px=Math.max(1.5,b.a*(b.giant?110:220))*(1-.4*Math.min(1,b.far/50));
+  const al=Math.max(.15,.8-b.far/70);cx.beginPath();cx.arc(b.x*w+Math.sin(now/700+b.born)*3,Y(b.h),px,0,2*Math.PI);cx.strokeStyle=`rgba(170,225,250,${al})`;cx.lineWidth=b.giant?2:1.2;cx.stroke();cx.fillStyle=`rgba(120,200,240,${al*.18})`;cx.fill();}
+ drawMap(now);drawSeis();requestAnimationFrame(frame);}
+/* controls panel can be folded away so the water fills the screen; the choice is remembered on this device */
+function setMin(on){document.body.classList.toggle('min',on);$('tog').textContent=on?'Show controls':'Hide controls';try{localStorage.setItem('dwMin',on?'1':'0');}catch(e){}}
+$('tog').onclick=()=>setMin(!document.body.classList.contains('min'));try{if(localStorage.getItem('dwMin')==='1')setMin(true);}catch(e){}
+paint();requestAnimationFrame(frame);
+</script></body></html>

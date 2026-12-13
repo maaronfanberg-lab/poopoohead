@@ -1,0 +1,1540 @@
+{
+ "patches": [
+  {
+   "name": "Bass-safe space (4 lanes)",
+   "lanes": 4,
+   "p99BlockMs": 0.276,
+   "latencyMs": 44.02,
+   "bassGainDb": -0.02,
+   "bassResidualDb": -27.6,
+   "bassMonoDb": -41.6,
+   "monoLossChangeDb": -0.01,
+   "loudnessChangeDb": 0,
+   "peak": 0.891,
+   "limiterActivePct": 0.4,
+   "clickWorstDbfs": -77.3,
+   "clickAboveMedianDb": 0.3,
+   "rt": 18.8,
+   "worstBlockMs": 0.364,
+   "finite": true,
+   "generator": false,
+   "pass": true
+  },
+  {
+   "name": "Granular air on highs (4 lanes)",
+   "lanes": 4,
+   "p99BlockMs": 0.337,
+   "latencyMs": 44.02,
+   "bassGainDb": -0.01,
+   "bassResidualDb": -32,
+   "bassMonoDb": -44.2,
+   "monoLossChangeDb": -0.01,
+   "loudnessChangeDb": 0,
+   "peak": 0.891,
+   "limiterActivePct": 0,
+   "clickWorstDbfs": -77.2,
+   "clickAboveMedianDb": 0.4,
+   "rt": 15.1,
+   "worstBlockMs": 1.742,
+   "finite": true,
+   "generator": false,
+   "pass": true
+  },
+  {
+   "name": "Resonant halo",
+   "lanes": 2,
+   "p99BlockMs": 0.077,
+   "latencyMs": 1.33,
+   "bassGainDb": -0.05,
+   "bassResidualDb": -30.1,
+   "bassMonoDb": -52.9,
+   "monoLossChangeDb": 0.01,
+   "loudnessChangeDb": -0.1,
+   "peak": 0.865,
+   "limiterActivePct": 0,
+   "clickWorstDbfs": -77.8,
+   "clickAboveMedianDb": 1,
+   "rt": 47.1,
+   "worstBlockMs": 0.814,
+   "finite": true,
+   "generator": false,
+   "pass": true
+  },
+  {
+   "name": "Precedence lab (0.001 ms steps)",
+   "lanes": 2,
+   "p99BlockMs": 0.055,
+   "latencyMs": 1.38,
+   "bassGainDb": -0.01,
+   "bassResidualDb": -29.2,
+   "bassMonoDb": -41,
+   "monoLossChangeDb": -0.02,
+   "loudnessChangeDb": 0,
+   "peak": 0.89,
+   "limiterActivePct": 0,
+   "clickWorstDbfs": -77.2,
+   "clickAboveMedianDb": 0.4,
+   "rt": 72.5,
+   "worstBlockMs": 0.233,
+   "finite": true,
+   "generator": false,
+   "pass": true
+  },
+  {
+   "name": "Kick from Peak + Gen (no input needed)",
+   "lanes": 2,
+   "p99BlockMs": 0.053,
+   "latencyMs": 1.33,
+   "bassGainDb": -0.3,
+   "bassResidualDb": -7.2,
+   "bassMonoDb": -240,
+   "monoLossChangeDb": 0.02,
+   "loudnessChangeDb": 1.1,
+   "peak": 0.891,
+   "limiterActivePct": 5.1,
+   "clickWorstDbfs": -77.9,
+   "clickAboveMedianDb": 19.8,
+   "rt": 77.3,
+   "worstBlockMs": 0.18,
+   "finite": true,
+   "generator": true,
+   "pass": true
+  },
+  {
+   "name": "Evolving drone (multiscale agitation)",
+   "lanes": 4,
+   "p99BlockMs": 0.178,
+   "latencyMs": 1.33,
+   "bassGainDb": -0.25,
+   "bassResidualDb": -20.4,
+   "bassMonoDb": -22.8,
+   "monoLossChangeDb": -0.1,
+   "loudnessChangeDb": -0.3,
+   "peak": 0.783,
+   "limiterActivePct": 0,
+   "clickWorstDbfs": -85.6,
+   "clickAboveMedianDb": 4,
+   "rt": 26.5,
+   "worstBlockMs": 0.512,
+   "finite": true,
+   "generator": true,
+   "pass": true
+  },
+  {
+   "name": "Wide air, mono-safe (Space)",
+   "lanes": 2,
+   "p99BlockMs": 0.185,
+   "latencyMs": 43.98,
+   "bassGainDb": -0.01,
+   "bassResidualDb": -30.6,
+   "bassMonoDb": -52.3,
+   "monoLossChangeDb": -0.01,
+   "loudnessChangeDb": 0,
+   "peak": 0.891,
+   "limiterActivePct": 0.4,
+   "clickWorstDbfs": -77.1,
+   "clickAboveMedianDb": 0.4,
+   "rt": 39.7,
+   "worstBlockMs": 0.314,
+   "finite": true,
+   "generator": false,
+   "pass": true
+  },
+  {
+   "name": "Whole picture: bass kept, wide mids, air overhead (8 lanes)",
+   "lanes": 8,
+   "p99BlockMs": 0.508,
+   "latencyMs": 86.63,
+   "bassGainDb": -0.01,
+   "bassResidualDb": -30.6,
+   "bassMonoDb": -52.4,
+   "monoLossChangeDb": -0.01,
+   "loudnessChangeDb": 0,
+   "peak": 0.891,
+   "limiterActivePct": 0.1,
+   "clickWorstDbfs": -77.2,
+   "clickAboveMedianDb": 0.3,
+   "rt": 7.7,
+   "worstBlockMs": 1.395,
+   "finite": true,
+   "generator": false,
+   "pass": true
+  },
+  {
+   "name": "Overhead shimmer (4 lanes)",
+   "lanes": 4,
+   "p99BlockMs": 0.419,
+   "latencyMs": 86.63,
+   "bassGainDb": -0.01,
+   "bassResidualDb": -30.6,
+   "bassMonoDb": -52.5,
+   "monoLossChangeDb": 0,
+   "loudnessChangeDb": 0,
+   "peak": 0.891,
+   "limiterActivePct": 0.2,
+   "clickWorstDbfs": -77.2,
+   "clickAboveMedianDb": 0.3,
+   "rt": 13.9,
+   "worstBlockMs": 3.196,
+   "finite": true,
+   "generator": false,
+   "pass": true
+  },
+  {
+   "name": "Height drift (works on one speaker)",
+   "lanes": 2,
+   "p99BlockMs": 0.053,
+   "latencyMs": 1.33,
+   "bassGainDb": 0,
+   "bassResidualDb": -30.6,
+   "bassMonoDb": -52.5,
+   "monoLossChangeDb": 0,
+   "loudnessChangeDb": 0,
+   "peak": 0.891,
+   "limiterActivePct": 0,
+   "clickWorstDbfs": -77.2,
+   "clickAboveMedianDb": 0.4,
+   "rt": 96.2,
+   "worstBlockMs": 0.322,
+   "finite": true,
+   "generator": false,
+   "pass": true
+  },
+  {
+   "name": "Headphones: out of your head (Room)",
+   "lanes": 2,
+   "p99BlockMs": 0.124,
+   "latencyMs": 1.33,
+   "bassGainDb": -0.02,
+   "bassResidualDb": -25.5,
+   "bassMonoDb": -51.1,
+   "monoLossChangeDb": 0,
+   "loudnessChangeDb": 0,
+   "peak": 0.887,
+   "limiterActivePct": 0,
+   "clickWorstDbfs": -78.5,
+   "clickAboveMedianDb": 0.4,
+   "rt": 24.6,
+   "worstBlockMs": 0.441,
+   "finite": true,
+   "generator": false,
+   "pass": true
+  },
+  {
+   "name": "Clean start (Viz only)",
+   "lanes": 2,
+   "p99BlockMs": 0.039,
+   "latencyMs": 1.33,
+   "bassGainDb": 0,
+   "bassResidualDb": -30.6,
+   "bassMonoDb": -52.5,
+   "monoLossChangeDb": 0,
+   "loudnessChangeDb": 0,
+   "peak": 0.891,
+   "limiterActivePct": 0,
+   "clickWorstDbfs": -77.2,
+   "clickAboveMedianDb": 0.4,
+   "rt": 116.3,
+   "worstBlockMs": 0.095,
+   "finite": true,
+   "generator": false,
+   "pass": true
+  }
+ ],
+ "controls": [
+  {
+   "type": "band",
+   "key": "transpose",
+   "scope": "global",
+   "specDb": 82.31,
+   "diffDb": 10.8,
+   "sideDb": 0.1,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "band",
+   "key": "slope",
+   "scope": "global",
+   "specDb": 28.9,
+   "diffDb": 1.5,
+   "sideDb": -4.1,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "band",
+   "key": "bump",
+   "scope": "global",
+   "specDb": 9.38,
+   "diffDb": -4.6,
+   "sideDb": -12.2,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "band",
+   "key": "spread",
+   "scope": "global",
+   "specDb": 5.68,
+   "diffDb": 0,
+   "sideDb": 0,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "band",
+   "key": "gain",
+   "scope": "global",
+   "specDb": 210.45,
+   "diffDb": 9.5,
+   "sideDb": 9.5,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "band",
+   "key": "mix",
+   "scope": "global",
+   "specDb": 41.02,
+   "diffDb": 17.4,
+   "sideDb": 4.3,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "band",
+   "key": "pitch",
+   "scope": "unit",
+   "specDb": 66.35,
+   "diffDb": 6.5,
+   "sideDb": -0.2,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "band",
+   "key": "width",
+   "scope": "unit",
+   "specDb": 60.92,
+   "diffDb": 11.2,
+   "sideDb": -0.4,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "band",
+   "key": "gain",
+   "scope": "unit",
+   "specDb": 60.92,
+   "diffDb": 9.4,
+   "sideDb": 9.1,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "time",
+   "key": "scale",
+   "scope": "global",
+   "specDb": 2.04,
+   "diffDb": -1.7,
+   "sideDb": 2.6,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "time",
+   "key": "transpose",
+   "scope": "global",
+   "specDb": 0.17,
+   "diffDb": -26.9,
+   "sideDb": -21.2,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "time",
+   "key": "spread",
+   "scope": "global",
+   "specDb": 3.87,
+   "diffDb": 0.7,
+   "sideDb": 0,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "time",
+   "key": "gain",
+   "scope": "global",
+   "specDb": 7.03,
+   "diffDb": 4.4,
+   "sideDb": 9.4,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "time",
+   "key": "feedback",
+   "scope": "global",
+   "specDb": 0.12,
+   "diffDb": -21.1,
+   "sideDb": -16.1,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "time",
+   "key": "rotate",
+   "scope": "global",
+   "specDb": 0.07,
+   "diffDb": -22.4,
+   "sideDb": -14,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "time",
+   "key": "bandpass",
+   "scope": "global",
+   "specDb": 1.37,
+   "diffDb": -5.5,
+   "sideDb": -0.3,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "time",
+   "key": "fade",
+   "scope": "global",
+   "specDb": 1.57,
+   "diffDb": -3.4,
+   "sideDb": 2.8,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "time",
+   "key": "speed",
+   "scope": "global",
+   "specDb": 3.52,
+   "diffDb": -1.7,
+   "sideDb": 3.1,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "time",
+   "key": "mix",
+   "scope": "global",
+   "specDb": 6.77,
+   "diffDb": 3.4,
+   "sideDb": 0.5,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "time",
+   "key": "delay",
+   "scope": "unit",
+   "specDb": 2.81,
+   "diffDb": -3.6,
+   "sideDb": -13,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "time",
+   "key": "gain",
+   "scope": "unit",
+   "specDb": 7.45,
+   "diffDb": 5.8,
+   "sideDb": -1,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "time",
+   "key": "cutoff",
+   "scope": "unit",
+   "specDb": 0.07,
+   "diffDb": -28.1,
+   "sideDb": -38,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "pitch",
+   "key": "ratio",
+   "scope": "global",
+   "specDb": 0.63,
+   "diffDb": -0.2,
+   "sideDb": 3,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "pitch",
+   "key": "rate",
+   "scope": "global",
+   "specDb": 3.33,
+   "diffDb": 0,
+   "sideDb": 3.1,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "pitch",
+   "key": "spread",
+   "scope": "global",
+   "specDb": 2.43,
+   "diffDb": 2.4,
+   "sideDb": 0,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "pitch",
+   "key": "gain",
+   "scope": "global",
+   "specDb": 9.04,
+   "diffDb": 6.4,
+   "sideDb": 9.4,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "pitch",
+   "key": "feedback",
+   "scope": "global",
+   "specDb": 2.12,
+   "diffDb": 1,
+   "sideDb": 3.9,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "pitch",
+   "key": "window",
+   "scope": "global",
+   "specDb": 1.09,
+   "diffDb": -0.2,
+   "sideDb": 2.7,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "pitch",
+   "key": "detect",
+   "scope": "global",
+   "specDb": 0.63,
+   "diffDb": -1,
+   "sideDb": 2,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "pitch",
+   "key": "rotate",
+   "scope": "global",
+   "specDb": 0.56,
+   "diffDb": 0.2,
+   "sideDb": 3.3,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "pitch",
+   "key": "mix",
+   "scope": "global",
+   "specDb": 5.06,
+   "diffDb": 1.9,
+   "sideDb": 0,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "pitch",
+   "key": "delay",
+   "scope": "unit",
+   "specDb": 2.85,
+   "diffDb": -3.5,
+   "sideDb": -0.3,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "pitch",
+   "key": "pitch",
+   "scope": "unit",
+   "specDb": 8.11,
+   "diffDb": 0.3,
+   "sideDb": 3.5,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "pitch",
+   "key": "gain",
+   "scope": "unit",
+   "specDb": 8.79,
+   "diffDb": 7.1,
+   "sideDb": 10.3,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "pitch",
+   "key": "freeze",
+   "scope": "unit",
+   "specDb": 2.85,
+   "diffDb": -6.2,
+   "sideDb": -3,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "comb",
+   "key": "transpose",
+   "scope": "global",
+   "specDb": 6.49,
+   "diffDb": 3.7,
+   "sideDb": 2.1,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "comb",
+   "key": "dscale",
+   "scope": "global",
+   "specDb": 4.56,
+   "diffDb": -0.8,
+   "sideDb": 2.8,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "comb",
+   "key": "spread",
+   "scope": "global",
+   "specDb": 4.48,
+   "diffDb": -4.4,
+   "sideDb": -1.5,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "comb",
+   "key": "gain",
+   "scope": "global",
+   "specDb": 7.63,
+   "diffDb": 6.4,
+   "sideDb": 9.6,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "comb",
+   "key": "damp",
+   "scope": "global",
+   "specDb": 3.57,
+   "diffDb": -8.6,
+   "sideDb": -5.1,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "comb",
+   "key": "warp",
+   "scope": "global",
+   "specDb": 2.62,
+   "diffDb": -13,
+   "sideDb": -9.7,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "comb",
+   "key": "phase",
+   "scope": "global",
+   "specDb": 3.18,
+   "diffDb": -11.5,
+   "sideDb": -10.4,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "comb",
+   "key": "predelay",
+   "scope": "global",
+   "specDb": 1.6,
+   "diffDb": 1.7,
+   "sideDb": 4.9,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "comb",
+   "key": "mix",
+   "scope": "global",
+   "specDb": 6.61,
+   "diffDb": -0.1,
+   "sideDb": 0.3,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "comb",
+   "key": "pitch",
+   "scope": "unit",
+   "specDb": 2.38,
+   "diffDb": -1.2,
+   "sideDb": 2.4,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "comb",
+   "key": "decay",
+   "scope": "unit",
+   "specDb": 2.03,
+   "diffDb": -2.5,
+   "sideDb": 1.1,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "comb",
+   "key": "gain",
+   "scope": "unit",
+   "specDb": 10.11,
+   "diffDb": 13.9,
+   "sideDb": 17.5,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "gen",
+   "key": "sineG",
+   "scope": "global",
+   "specDb": 1.87,
+   "diffDb": -10.4,
+   "sideDb": -10.5,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "gen",
+   "key": "sineT",
+   "scope": "global",
+   "specDb": 3.44,
+   "diffDb": -4.9,
+   "sideDb": -4.7,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "gen",
+   "key": "triG",
+   "scope": "global",
+   "specDb": 1.12,
+   "diffDb": -9.7,
+   "sideDb": -9.4,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "gen",
+   "key": "triT",
+   "scope": "global",
+   "specDb": 3.48,
+   "diffDb": -9.7,
+   "sideDb": -10.2,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "gen",
+   "key": "rectG",
+   "scope": "global",
+   "specDb": 13.89,
+   "diffDb": -4.7,
+   "sideDb": -5,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "gen",
+   "key": "rectT",
+   "scope": "global",
+   "specDb": 8.73,
+   "diffDb": -4.7,
+   "sideDb": -5,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "gen",
+   "key": "noiseG",
+   "scope": "global",
+   "specDb": 21.71,
+   "diffDb": -21,
+   "sideDb": -20.8,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "gen",
+   "key": "noiseT",
+   "scope": "global",
+   "specDb": 18.11,
+   "diffDb": -21.1,
+   "sideDb": -20.8,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "gen",
+   "key": "ratio",
+   "scope": "global",
+   "specDb": 57.66,
+   "diffDb": 1.4,
+   "sideDb": 1.7,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "gen",
+   "key": "spread",
+   "scope": "global",
+   "specDb": 11.49,
+   "diffDb": 0,
+   "sideDb": 0,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "gen",
+   "key": "gain",
+   "scope": "global",
+   "specDb": 235.93,
+   "diffDb": 9.5,
+   "sideDb": 9.5,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "gen",
+   "key": "duck",
+   "scope": "global",
+   "specDb": 23.48,
+   "diffDb": -0.5,
+   "sideDb": -0.5,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "gen",
+   "key": "react",
+   "scope": "global",
+   "specDb": 1.96,
+   "diffDb": -32,
+   "sideDb": -31.7,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "gen",
+   "key": "select",
+   "scope": "global",
+   "specDb": 1.63,
+   "diffDb": -14.1,
+   "sideDb": -14.1,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "gen",
+   "key": "mix",
+   "scope": "global",
+   "specDb": 21.55,
+   "diffDb": 1.4,
+   "sideDb": 0,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "gen",
+   "key": "pitch",
+   "scope": "unit",
+   "specDb": 9.13,
+   "diffDb": -1.9,
+   "sideDb": -1.6,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "gen",
+   "key": "gain",
+   "scope": "unit",
+   "specDb": 10.05,
+   "diffDb": 12,
+   "sideDb": 12.4,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "gain",
+   "key": "gain",
+   "scope": "global",
+   "specDb": 183.07,
+   "diffDb": 12.8,
+   "sideDb": 12.5,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "gain",
+   "key": "trim",
+   "scope": "global",
+   "specDb": 24,
+   "diffDb": 23.4,
+   "sideDb": 23.4,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "gain",
+   "key": "muffle",
+   "scope": "global",
+   "specDb": 1.63,
+   "diffDb": -36.5,
+   "sideDb": -20.4,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "gain",
+   "key": "distance",
+   "scope": "global",
+   "specDb": 0.51,
+   "diffDb": 4.8,
+   "sideDb": 3.9,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "gain",
+   "key": "height",
+   "scope": "global",
+   "specDb": 3.34,
+   "diffDb": -30.3,
+   "sideDb": -13.6,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "room",
+   "key": "size",
+   "scope": "global",
+   "specDb": 2.46,
+   "diffDb": -11.3,
+   "sideDb": 1.8,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "room",
+   "key": "distance",
+   "scope": "global",
+   "specDb": 1.93,
+   "diffDb": -12.1,
+   "sideDb": 0.4,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "room",
+   "key": "angle",
+   "scope": "global",
+   "specDb": 2,
+   "diffDb": -17.4,
+   "sideDb": -3.1,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "room",
+   "key": "early",
+   "scope": "global",
+   "specDb": 1.31,
+   "diffDb": -20.2,
+   "sideDb": -7.1,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "room",
+   "key": "tail",
+   "scope": "global",
+   "specDb": 1.45,
+   "diffDb": -17.8,
+   "sideDb": -1.8,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "room",
+   "key": "decay",
+   "scope": "global",
+   "specDb": 2.18,
+   "diffDb": -13.9,
+   "sideDb": 4.1,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "room",
+   "key": "damp",
+   "scope": "global",
+   "specDb": 0.67,
+   "diffDb": -30.9,
+   "sideDb": -13.8,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "room",
+   "key": "mix",
+   "scope": "global",
+   "specDb": 1.79,
+   "diffDb": -2.1,
+   "sideDb": 3,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "space",
+   "key": "lowW",
+   "scope": "global",
+   "specDb": 0.32,
+   "diffDb": -27.1,
+   "sideDb": -5.6,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "space",
+   "key": "midW",
+   "scope": "global",
+   "specDb": 1.88,
+   "diffDb": -23.6,
+   "sideDb": -2.1,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "space",
+   "key": "highW",
+   "scope": "global",
+   "specDb": 1.02,
+   "diffDb": -30.2,
+   "sideDb": -8.7,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "space",
+   "key": "lowD",
+   "scope": "global",
+   "specDb": 1.51,
+   "diffDb": -2.7,
+   "sideDb": 18.9,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "space",
+   "key": "midD",
+   "scope": "global",
+   "specDb": 1.1,
+   "diffDb": -24.1,
+   "sideDb": -2.6,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "space",
+   "key": "highD",
+   "scope": "global",
+   "specDb": 0.53,
+   "diffDb": -31.3,
+   "sideDb": -9.8,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "space",
+   "key": "xlo",
+   "scope": "global",
+   "specDb": 0.94,
+   "diffDb": -23.4,
+   "sideDb": -1.9,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "space",
+   "key": "xhi",
+   "scope": "global",
+   "specDb": 1.37,
+   "diffDb": -32.8,
+   "sideDb": -11.3,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "space",
+   "key": "motion",
+   "scope": "global",
+   "specDb": 0.21,
+   "diffDb": -30.7,
+   "sideDb": -9.2,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "space",
+   "key": "crossfeed",
+   "scope": "global",
+   "specDb": 1.67,
+   "diffDb": -25.7,
+   "sideDb": -9.8,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "space",
+   "key": "mix",
+   "scope": "global",
+   "specDb": 0.99,
+   "diffDb": -25.1,
+   "sideDb": -4.9,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "play",
+   "key": "position",
+   "scope": "global",
+   "specDb": 1.34,
+   "diffDb": -1,
+   "sideDb": 0.8,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "play",
+   "key": "duration",
+   "scope": "global",
+   "specDb": 8.16,
+   "diffDb": 1.3,
+   "sideDb": 3.3,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "play",
+   "key": "rate",
+   "scope": "global",
+   "specDb": 6.74,
+   "diffDb": 1.4,
+   "sideDb": 3.2,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "play",
+   "key": "spread",
+   "scope": "global",
+   "specDb": 3.16,
+   "diffDb": -1.7,
+   "sideDb": 0,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "play",
+   "key": "gain",
+   "scope": "global",
+   "specDb": 10.82,
+   "diffDb": 7.8,
+   "sideDb": 9.5,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "play",
+   "key": "fade",
+   "scope": "global",
+   "specDb": 1.44,
+   "diffDb": 0.7,
+   "sideDb": 2.4,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "play",
+   "key": "slant",
+   "scope": "global",
+   "specDb": 1.08,
+   "diffDb": 1.4,
+   "sideDb": 3.4,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "play",
+   "key": "ease",
+   "scope": "global",
+   "specDb": 0.28,
+   "diffDb": -18,
+   "sideDb": -16.1,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "play",
+   "key": "declick",
+   "scope": "global",
+   "specDb": 1.04,
+   "diffDb": -0.2,
+   "sideDb": 2.3,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "play",
+   "key": "loop",
+   "scope": "global",
+   "specDb": 6.02,
+   "diffDb": -2.2,
+   "sideDb": -0.5,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "play",
+   "key": "all",
+   "scope": "global",
+   "specDb": 6.77,
+   "diffDb": -1.7,
+   "sideDb": 0,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "play",
+   "key": "mix",
+   "scope": "global",
+   "specDb": 4.58,
+   "diffDb": 3.6,
+   "sideDb": 0.1,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "play",
+   "key": "start",
+   "scope": "unit",
+   "specDb": 4.28,
+   "diffDb": -1.7,
+   "sideDb": 0.1,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "play",
+   "key": "pitch",
+   "scope": "unit",
+   "specDb": 4.58,
+   "diffDb": -1.6,
+   "sideDb": 0.3,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "play",
+   "key": "gain",
+   "scope": "unit",
+   "specDb": 9.61,
+   "diffDb": 8.6,
+   "sideDb": 10.5,
+   "finite": true,
+   "pass": true
+  },
+  {
+   "type": "play",
+   "key": "play",
+   "scope": "unit",
+   "specDb": 4.28,
+   "diffDb": -4.7,
+   "sideDb": -2.8,
+   "finite": true,
+   "pass": true
+  }
+ ],
+ "modulators": [
+  {
+   "type": "agitation",
+   "key": "amp",
+   "rmsChange": 0.423,
+   "pass": true
+  },
+  {
+   "type": "agitation",
+   "key": "freq",
+   "rmsChange": 0.646,
+   "pass": true
+  },
+  {
+   "type": "agitation",
+   "key": "ease",
+   "rmsChange": 0.468,
+   "pass": true
+  },
+  {
+   "type": "agitation",
+   "key": "slant",
+   "rmsChange": 0.631,
+   "pass": true
+  },
+  {
+   "type": "agitation",
+   "key": "cyclic",
+   "rmsChange": 0.83,
+   "pass": true
+  },
+  {
+   "type": "agitation",
+   "key": "jitter",
+   "rmsChange": 0.595,
+   "pass": true
+  },
+  {
+   "type": "agitation",
+   "key": "running",
+   "rmsChange": 0.434,
+   "pass": true
+  },
+  {
+   "type": "control",
+   "key": "value",
+   "rmsChange": 0.83,
+   "pass": true
+  },
+  {
+   "type": "control",
+   "key": "smooth",
+   "rmsChange": 0.488,
+   "pass": true
+  },
+  {
+   "type": "control",
+   "key": "slant",
+   "rmsChange": 0.403,
+   "pass": true
+  },
+  {
+   "type": "control",
+   "key": "delay",
+   "rmsChange": 0.567,
+   "pass": true
+  },
+  {
+   "type": "control",
+   "key": "loop",
+   "rmsChange": 0.406,
+   "pass": true
+  },
+  {
+   "type": "control",
+   "key": "running",
+   "rmsChange": 0.311,
+   "pass": true
+  },
+  {
+   "type": "peak",
+   "key": "time",
+   "rmsChange": 0.523,
+   "pass": true
+  },
+  {
+   "type": "peak",
+   "key": "slant",
+   "rmsChange": 0.494,
+   "pass": true
+  },
+  {
+   "type": "peak",
+   "key": "ease",
+   "rmsChange": 0.234,
+   "pass": true
+  },
+  {
+   "type": "peak",
+   "key": "delay",
+   "rmsChange": 0.603,
+   "pass": true
+  },
+  {
+   "type": "peak",
+   "key": "repeat",
+   "rmsChange": 0.435,
+   "pass": true
+  },
+  {
+   "type": "peak",
+   "key": "chance",
+   "rmsChange": 0.386,
+   "pass": true
+  },
+  {
+   "type": "peak",
+   "key": "amp",
+   "rmsChange": 0.603,
+   "pass": true
+  },
+  {
+   "type": "peak",
+   "key": "hold",
+   "rmsChange": 0.395,
+   "pass": true
+  },
+  {
+   "type": "peak",
+   "key": "infinite",
+   "rmsChange": 0.552,
+   "pass": true
+  },
+  {
+   "type": "peak",
+   "key": "running",
+   "rmsChange": 0.603,
+   "pass": true
+  }
+ ],
+ "combos": {
+  "patches": 60,
+  "nonFinite": 0,
+  "slowestRT": 3.25,
+  "worstBlockMs": 3.247,
+  "peak": 0.891
+ },
+ "cpu": [
+  {
+   "lanes": 2,
+   "module": "band",
+   "units": 16,
+   "rt": 29.6,
+   "worstBlockMs": 0.378
+  },
+  {
+   "lanes": 2,
+   "module": "time",
+   "units": 32,
+   "rt": 13.4,
+   "worstBlockMs": 0.379
+  },
+  {
+   "lanes": 2,
+   "module": "pitch",
+   "units": 8,
+   "rt": 16.3,
+   "worstBlockMs": 0.488
+  },
+  {
+   "lanes": 2,
+   "module": "comb",
+   "units": 16,
+   "rt": 25.6,
+   "worstBlockMs": 0.294
+  },
+  {
+   "lanes": 2,
+   "module": "gen",
+   "units": 16,
+   "rt": 19.8,
+   "worstBlockMs": 0.273
+  },
+  {
+   "lanes": 4,
+   "module": "band",
+   "units": 16,
+   "rt": 17.8,
+   "worstBlockMs": 0.413
+  },
+  {
+   "lanes": 4,
+   "module": "time",
+   "units": 32,
+   "rt": 9.2,
+   "worstBlockMs": 0.467
+  },
+  {
+   "lanes": 4,
+   "module": "pitch",
+   "units": 8,
+   "rt": 14.2,
+   "worstBlockMs": 0.545
+  },
+  {
+   "lanes": 4,
+   "module": "comb",
+   "units": 16,
+   "rt": 17.2,
+   "worstBlockMs": 0.516
+  },
+  {
+   "lanes": 4,
+   "module": "gen",
+   "units": 16,
+   "rt": 18,
+   "worstBlockMs": 0.307
+  },
+  {
+   "lanes": 8,
+   "module": "band",
+   "units": 16,
+   "rt": 9.3,
+   "worstBlockMs": 0.465
+  },
+  {
+   "lanes": 8,
+   "module": "time",
+   "units": 32,
+   "rt": 5.5,
+   "worstBlockMs": 1.401
+  },
+  {
+   "lanes": 8,
+   "module": "pitch",
+   "units": 8,
+   "rt": 10.4,
+   "worstBlockMs": 0.67
+  },
+  {
+   "lanes": 8,
+   "module": "comb",
+   "units": 16,
+   "rt": 10,
+   "worstBlockMs": 2.137
+  },
+  {
+   "lanes": 8,
+   "module": "gen",
+   "units": 16,
+   "rt": 14.1,
+   "worstBlockMs": 0.408
+  }
+ ]
+}
