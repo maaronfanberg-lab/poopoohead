@@ -61,7 +61,7 @@ canvas.viz { width:100%; height:150px; display:block; background:#0e1014; border
   <h1>ATELIER</h1>
   <button id="go" class="acc">Start audio</button>
   <button id="ab">Processing on</button>
-  <button id="undo" class="small" aria-label="undo">↶</button><button id="redo" class="small" aria-label="redo">↷</button>
+  <button id="undo" class="small" aria-label="undo">↶</button><button id="redo" class="small" aria-label="redo">↷</button><button id="resetBtn" class="small">Reset</button>
   <button id="stepBtn" class="small">Step: fine</button>
   <div class="meter" title="output peak"><i id="outMeter"></i></div>
   <span id="lat" class="status" style="margin:0"></span>
@@ -103,7 +103,7 @@ const API = 'https://api.audius.co/v1', APP = 'AtelierIris';
 let loadWarned = false, liveTick = 0, curTrackUrl = '', recChunks = null, recBlobUrl = '';
 var S = null; // { patch, snaps:{id:[8]}, locks:{}, morph, ramt, sel:{id:unitIdx}, collapsed:{}, nid }
 // every patch replacement goes through here: stops morphs, repairs missing fields, gives the engine a fresh start
-function adopt(ns) { if (!ns || !ns.patch || !Array.isArray(ns.patch.procs) || !Array.isArray(ns.patch.mods) || !Array.isArray(ns.patch.wires)) throw new Error('not a patch');
+function adopt(ns) { if (!ns || !ns.patch || !Array.isArray(ns.patch.procs) || !Array.isArray(ns.patch.mods) || !Array.isArray(ns.patch.wires)) throw new Error('not a patch'); if (typeof S !== 'undefined' && S && S.patch && S !== ns) remember(true); /* a factory already set S to the new patch; its caller saved the old one */
   morphs = []; clearInterval(morphTimer); morphTimer = 0; saveMode = {}; lastSplit = null; if (typeof stopEvolve === 'function' && evolveTimer) { clearInterval(evolveTimer); evolveTimer = 0; }
   if (ns.evolve && typeof ns.evolve === 'object') { if (!(ns.evolve.amount >= 0)) ns.evolve.amount = 0.3; if (!(ns.evolve.tau > 0)) ns.evolve.tau = 120; if (!ns.evolve.home || typeof ns.evolve.home !== 'object') ns.evolve.home = {}; for (const k in ns.evolve.home) if (!Number.isFinite(ns.evolve.home[k])) delete ns.evolve.home[k]; } evRngs = {};
   const d = freshState(); for (const k of ['snaps', 'locks', 'sel', 'collapsed']) if (!ns[k] || typeof ns[k] !== 'object') ns[k] = {};
@@ -478,7 +478,11 @@ function renderOut() { const b = $('outBody'); b.innerHTML = ''; const o = S.pat
   f = flex(); btn(f, 'Randomize whole patch', () => randomize([...S.patch.procs.filter(p => p.type !== 'viz'), ...S.patch.mods])); btn(f, 'New seed', () => { S.patch.seed = (Math.random() * 1e9) | 0; sendPatch(); renderOut(); });
   const sd = document.createElement('span'); sd.className = 'status'; sd.textContent = 'seed ' + S.patch.seed; f.appendChild(sd);
   sect('Patches'); f = flex(); const sel = document.createElement('select'); sel.innerHTML = '<option value="">Factory patch…</option>' + Object.keys(FACTORY).map(k => `<option>${esc(k)}</option>`).join(''); f.appendChild(sel);
-  btn(f, 'Load', () => { if (sel.value && confirm('Replace the current patch?')) adopt(FACTORY[sel.value]()); });
+  btn(f, 'Load', () => { if (sel.value && confirm('Replace the current patch?')) { remember(true); adopt(FACTORY[sel.value]()); } }); /* factories overwrite S while building, so the sound playing is saved first */
+  sect('Recent sounds'); f = flex(); const rl = recentList(), rsel = document.createElement('select'); rsel.id = 'recentSel'; rsel.style.maxWidth = '100%';
+  if (!rl.length) { const o = document.createElement('option'); o.textContent = 'Sounds you play will be listed here'; rsel.appendChild(o); }
+  rl.forEach((e, i) => { const o = document.createElement('option'); o.value = i; const d = new Date(e.t); o.textContent = `${d.toLocaleDateString([], { month: 'short', day: 'numeric' })} ${d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} · ${e.label}`; rsel.appendChild(o); });
+  f.appendChild(rsel); if (rl.length) btn(f, 'Restore', () => { const e = recentList()[+rsel.value]; if (!e) return; const st = freshState(); st.patch = JSON.parse(e.j); st.patch.gen = newGen(); adopt(st); status('Restored: ' + e.label); });
   f = flex(); for (let i = 1; i <= 4; i++) { btn(f, 'Save ' + i, () => { try { localStorage.setItem('atelier-iris-slot' + i, JSON.stringify(S)); status('Saved to slot ' + i); } catch (e) { status('Could not save: ' + e.message, true); } });
     btn(f, 'Load ' + i, () => { try { const t = localStorage.getItem('atelier-iris-slot' + i); if (!t) { status('Slot ' + i + ' is empty.', true); return; } adopt(JSON.parse(t)); } catch (e) { status('Could not load: ' + e.message, true); } }); }
   f = flex(); const ta = document.createElement('textarea'); ta.style.display = 'none';
@@ -561,10 +565,17 @@ const countBits = (m, C) => { let n = 0; for (let c = 0; c < C; c++) if ((m >> c
 let saveT = 0; function save() { try { localStorage.setItem('atelier-iris-current', JSON.stringify(S)); } catch (e) {} recordSoon(); } function saveSoon() { clearTimeout(saveT); saveT = setTimeout(save, 400); }
 // undo / redo: patch states recorded 700 ms after edits settle (morph steps fold into one entry); engine state kept (same patch identity)
 let hist = [], fut = [], histT = 0, applying = false;
-function recordSoon() { if (applying) return; clearTimeout(histT); histT = setTimeout(() => { if (morphs.length) { recordSoon(); return; } const j = JSON.stringify(S.patch); if (hist[hist.length - 1] === j) return; if (hist.length && hist[hist.length - 1].includes('"gen":"' + S.patch.gen + '"') === false) hist = []; hist.push(j); if (hist.length > 60) hist.shift(); fut = []; undoUI(); }, 700); }
+function soundLabel(p) { const names = p.procs.filter(q => !q.bypass && q.type !== 'viz').map(q => NAMES[q.type] || q.type); return (names.length ? names.join(' · ') : 'Original sound') + (p.mods.length ? ` + ${p.mods.length} mod` : ''); }
+function remember(force) { try { const r = JSON.parse(localStorage.getItem('atelier-recent') || '[]'), j = JSON.stringify(S.patch), now = Date.now();
+    if (r.length && soundKey(r[0].j) === soundKey(j)) return; if (!force && r.length && now - r[0].t < 60000 && r[0].gen === S.patch.gen) r.shift(); // one entry per minute of tweaking the same patch
+    r.unshift({ t: now, gen: S.patch.gen, label: soundLabel(S.patch), j }); while (r.length > 30) r.pop(); localStorage.setItem('atelier-recent', JSON.stringify(r)); } catch (e) {} }
+const soundKey = j => { try { const p = JSON.parse(j); delete p.gen; if (p.out && p.out.sum === undefined) p.out.sum = 0; return JSON.stringify(p); } catch (e) { return j; } }; // the same sound regardless of the version tag and defaults a load adds
+function recentList() { try { const g = S && S.patch ? S.patch.gen : null, seen = new Set(); return JSON.parse(localStorage.getItem('atelier-recent') || '[]').filter(e => { if (e.gen === g) return false; const k = soundKey(e.j); if (seen.has(k)) return false; seen.add(k); return true; }); } catch (e) { return []; } } // earlier sounds only (not the patch playing now), each once
+function recordSoon() { if (applying) return; clearTimeout(histT); histT = setTimeout(() => { if (morphs.length) { recordSoon(); return; } const j = JSON.stringify(S.patch); if (hist[hist.length - 1] === j) return; if (hist.length && hist[hist.length - 1].includes('"gen":"' + S.patch.gen + '"') === false) hist = []; hist.push(j); if (hist.length > 60) hist.shift(); fut = []; undoUI(); remember(false); }, 700); }
 function applyHist(j) { applying = true; morphs = []; S.patch = JSON.parse(j); lastSplit = splitsBands(S.patch); sendPatch(); if (node && !bypassAll) node.port.postMessage({ t: 'out', out: S.patch.out }); render(); applying = false; undoUI(); }
 function undoUI() { $('undo').disabled = hist.length < 2; $('redo').disabled = !fut.length; }
 $('undo').addEventListener('click', () => { if (hist.length < 2) return; fut.push(hist.pop()); applyHist(hist[hist.length - 1]); });
+$('resetBtn').addEventListener('click', () => { remember(true); adopt(FACTORY['Clean start (Viz only)']()); status('Reset to the original sound. The previous sound is first in Recent sounds (Output card).'); });
 $('redo').addEventListener('click', () => { if (!fut.length) return; const j = fut.pop(); hist.push(j); applyHist(j); });
 addBar();
 let booted = false; try { const t = localStorage.getItem('atelier-iris-current'); if (t) { S = freshState(); adopt(JSON.parse(t)); booted = true; } } catch (e) { booted = false; }

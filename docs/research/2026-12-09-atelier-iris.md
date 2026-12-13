@@ -322,3 +322,11 @@ Independent review of stage 13: 2 critical, 3 major, 7 minor findings; all fixed
 Totals: offline 122/122, audit 0 flags, soak 12/12, browser 150/150 controls with 364 wires, Speaker tune UI 9/9, lossless UI 5/5, Room UI 3/3, stage-10 UI 7/7, stage-7 UI 6/6, robot 1,200 actions with 0 errors.
 
 Stage 13 follow-up (2026-12-13): Alex's Bose speakers are on Bluetooth. Bluetooth speakers with a call microphone can become the default input, and recording through them pulls the link down to call quality (narrowband). After permission, the app now lists the inputs and, if the active one looks like a Bluetooth/hands-free microphone, reopens with the phone's own microphone. It shows which microphone was used. The narrowband detection stays as the safety net. Browser check, with a stand-in "Bose SoundLink Hands-Free" default and an "iPhone Microphone": all 3 measurements switched to the iPhone microphone; the other Speaker tune checks still pass (9/9). Whether iOS keeps the high-quality Bluetooth link while the built-in microphone records can only be known on the phone; the app reports it either way.
+
+## Reset and Recent sounds (2026-12-13)
+
+Added a **Reset** button in the header that returns to the clean, unprocessed sound. Also added **Recent sounds** in the Output card: the last 30 distinct sounds, saved on the device and kept across reloads. Reset and Load save the current sound first, so you can always get back to it.
+
+Bug found while testing: the factory patch builders assign the global `S` before they call `adopt()`. Because of that, the "previous" sound was really the new one. The fix saves the current sound before calling a factory, and `adopt()` skips saving when `S` is already the incoming patch.
+
+Duplicates are detected by sound content, ignoring the load tag (`gen`) and default fields. Checks: reset_ui A–E pass, UI audit 150/150, 600 random taps with 0 errors, room_ui pass.
