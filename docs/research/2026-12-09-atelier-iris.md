@@ -330,3 +330,14 @@ Added a **Reset** button in the header that returns to the clean, unprocessed so
 Bug found while testing: the factory patch builders assign the global `S` before they call `adopt()`. Because of that, the "previous" sound was really the new one. The fix saves the current sound before calling a factory, and `adopt()` skips saving when `S` is already the incoming patch.
 
 Duplicates are detected by sound content, ignoring the load tag (`gen`) and default fields. Checks: reset_ui A–E pass, UI audit 150/150, 600 random taps with 0 errors, room_ui pass.
+
+## Simple view: Room + EQ (2026-12-13)
+
+Alex asked to keep only Room and add an EQ. The app now opens in a **Simple** view: Source, the Room card (On button only) and a 7-band EQ. The header shows **Full studio**, which brings back every other control, and nothing was deleted.
+
+EQ details:
+- Bands: low shelf at 60 Hz, peaks at 150 / 400 / 1k / 2.5k / 6k Hz (Q 1), and a high shelf at 12 kHz.
+- Controls: 1 dB taps from −12 to +12 dB, plus On/Off and Flat. All are buttons, with no dragging.
+- Signal path: the EQ runs on the existing output peaking stage, after any speaker correction. The headroom equals the largest boost of the combined curve, so boosts don't push the limiter.
+
+In Simple view, Reset returns Room to its starting settings. Checks: simple_ui 12/12, measured band gains (+6 dB peak at centre, half at the shelf corners, 0 far away), full-studio UI audit 150/150, 600 random taps with 0 errors, offline tests 122/122.

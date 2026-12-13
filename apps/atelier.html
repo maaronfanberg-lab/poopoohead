@@ -26,6 +26,8 @@ textarea { width:100%; min-height:120px; font:12px ui-monospace, monospace; colo
 .card > .hd .name small { color:var(--quiet); font-weight:400; margin-left:6px; }
 .card > .bd { padding:8px 10px 10px; }
 .card.collapsed > .bd { display:none; }
+body.simple #addProc, body.simple #modRack, body.simple #addMod, body.simple #outCard, body.simple #stepBtn, body.simple #undo, body.simple #redo, body.simple .card[data-type]:not([data-type="room"]), body.simple .card[data-type="room"] > .hd button:not(.keep) { display:none; }
+.eqrow { display:flex; align-items:center; gap:8px; margin:6px 0; } .eqrow .f { width:64px; color:var(--quiet); } .eqrow .v { width:58px; text-align:center; font-variant-numeric:tabular-nums; } .eqrow button { min-width:44px; min-height:38px; font-size:18px; }
 .row { display:grid; grid-template-columns: 1fr 40px 96px 40px 34px; gap:6px; align-items:center; padding:3px 0; }
 .row .lab { color:var(--quiet); font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .row .val { text-align:center; font-variant-numeric:tabular-nums; font-size:14px; background:#101217; border:1px solid var(--line); border-radius:8px; padding:6px 2px; min-height:36px; display:flex; align-items:center; justify-content:center; position:relative; }
@@ -61,7 +63,7 @@ canvas.viz { width:100%; height:150px; display:block; background:#0e1014; border
   <h1>ATELIER</h1>
   <button id="go" class="acc">Start audio</button>
   <button id="ab">Processing on</button>
-  <button id="undo" class="small" aria-label="undo">↶</button><button id="redo" class="small" aria-label="redo">↷</button><button id="resetBtn" class="small">Reset</button>
+  <button id="undo" class="small" aria-label="undo">↶</button><button id="redo" class="small" aria-label="redo">↷</button><button id="resetBtn" class="small">Reset</button><button id="modeBtn" class="small">Full studio</button>
   <button id="stepBtn" class="small">Step: fine</button>
   <div class="meter" title="output peak"><i id="outMeter"></i></div>
   <span id="lat" class="status" style="margin:0"></span>
@@ -77,6 +79,7 @@ canvas.viz { width:100%; height:150px; display:block; background:#0e1014; border
     </div></div>
 
   <div id="rack"></div>
+  <div class="card" id="eqCard"><div class="hd"><span class="name">EQ</span><button id="eqOn" class="small on">On</button><button id="eqFlat" class="small">Flat</button></div><div class="bd" id="eqBody"></div></div>
   <div class="addbar" id="addProc"></div>
   <div id="modRack"></div>
   <div class="addbar" id="addMod"></div>
@@ -154,7 +157,8 @@ async function rebuildAudio() { const src = audio ? audio.src : '', t = audio ? 
 function engineView() { // what the worklet receives (A/B bypass sends a pass-through patch)
   const p = JSON.parse(JSON.stringify(S.patch));
   if (bypassAll) { p.procs.forEach(x => x.bypass = true); p.out.guard = 0; p.out.limit = 0; p.out.gain = 0; p.out.match = 0; p.out.sum = 0; p.out.pan = []; p.out.lev = []; } // a true pass-through, whatever the lane settings
-  if (tune && tune.filters && tune.filters.length) { p.out.peq = tune.on ? tune.filters : []; p.out.peqPre = tune.preGain; } else { delete p.out.peq; delete p.out.peqPre; } // Correction off keeps the headroom: the comparison is tone, not loudness // the speaker correction belongs to the playback system: it stays on for the Processing on/off comparison
+  if (tune && tune.filters && tune.filters.length) { p.out.peq = tune.on ? tune.filters : []; p.out.peqPre = tune.preGain; } else { delete p.out.peq; delete p.out.peqPre; }
+  const ef = eqFilters(); if (ef.length) { p.out.peq = (p.out.peq || []).concat(ef); p.out.peqPre = (p.out.peqPre || 0) - eqBoost(ef); } /* the listener's EQ rides on the same output filter stage, with headroom for its boosts */ // Correction off keeps the headroom: the comparison is tone, not loudness // the speaker correction belongs to the playback system: it stays on for the Processing on/off comparison
   return p; }
 // a Band that splits one band per lane pair across every pair: lanes then add back to the whole, so the output must sum rather than average
 function splitsBands(pt) { const C = pt.lanes; return C >= 4 && pt.procs.some(p => p.type === 'band' && !p.bypass && p.flags && p.flags.pairs && (p.lanes === undefined || (p.lanes & ((1 << C) - 1)) === (1 << C) - 1) && p.units.length >= 2 && (C / 2) % p.units.length === 0); } // one band per pair, or each band repeated on an equal number of pairs
@@ -302,11 +306,11 @@ function addBar() {
     b.addEventListener('click', () => { S.patch.mods.push(newMod(t)); sendPatch(); render(); }); m.appendChild(b); }); }
 function laneLabel(c) { return (c & 1 ? 'R' : 'L') + ((c >> 1) + 1); }
 function renderRack() { const rack = $('rack'); rack.innerHTML = '';
-  S.patch.procs.forEach((p, idx) => { const d = DEF[p.type]; const card = document.createElement('div'); card.className = 'card' + (S.collapsed[p.id] ? ' collapsed' : ''); rows[p.id] = [];
+  S.patch.procs.forEach((p, idx) => { const d = DEF[p.type]; const card = document.createElement('div'); card.className = 'card' + (S.collapsed[p.id] ? ' collapsed' : ''); card.dataset.type = p.type; rows[p.id] = [];
     const hd = document.createElement('div'); hd.className = 'hd';
     hd.innerHTML = `<span class="name">${NAMES[p.type]}<small>${d.max ? p.units.length + '/' + d.max : ''}</small></span>`;
     const mk = (t, fn, cls) => { const b = document.createElement('button'); b.className = 'small' + (cls ? ' ' + cls : ''); b.textContent = t; b.addEventListener('click', fn); hd.appendChild(b); return b; };
-    const bp = mk(p.bypass ? 'Off' : 'On', () => { p.bypass = !p.bypass; sendPatch(); render(); }, p.bypass ? '' : 'on');
+    const bp = mk(p.bypass ? 'Off' : 'On', () => { p.bypass = !p.bypass; sendPatch(); render(); }, (p.bypass ? '' : 'on') + ' keep');
     mk('↑', () => { if (idx > 0) { [S.patch.procs[idx - 1], S.patch.procs[idx]] = [S.patch.procs[idx], S.patch.procs[idx - 1]]; sendPatch(); render(); } }).disabled = idx === 0;
     mk('↓', () => { if (idx < S.patch.procs.length - 1) { [S.patch.procs[idx + 1], S.patch.procs[idx]] = [S.patch.procs[idx], S.patch.procs[idx + 1]]; sendPatch(); render(); } }).disabled = idx === S.patch.procs.length - 1;
     mk(S.collapsed[p.id] ? 'Show' : 'Hide', () => { S.collapsed[p.id] = !S.collapsed[p.id]; render(); });
@@ -575,11 +579,31 @@ function recordSoon() { if (applying) return; clearTimeout(histT); histT = setTi
 function applyHist(j) { applying = true; morphs = []; S.patch = JSON.parse(j); lastSplit = splitsBands(S.patch); sendPatch(); if (node && !bypassAll) node.port.postMessage({ t: 'out', out: S.patch.out }); render(); applying = false; undoUI(); }
 function undoUI() { $('undo').disabled = hist.length < 2; $('redo').disabled = !fut.length; }
 $('undo').addEventListener('click', () => { if (hist.length < 2) return; fut.push(hist.pop()); applyHist(hist[hist.length - 1]); });
-$('resetBtn').addEventListener('click', () => { remember(true); adopt(FACTORY['Clean start (Viz only)']()); status('Reset to the original sound. The previous sound is first in Recent sounds (Output card).'); });
+$('resetBtn').addEventListener('click', () => { if (simple) { roomPatch(); status('Room reset to its starting settings.'); return; } remember(true); adopt(FACTORY['Clean start (Viz only)']()); status('Reset to the original sound. The previous sound is first in Recent sounds (Output card).'); });
 $('redo').addEventListener('click', () => { if (!fut.length) return; const j = fut.pop(); hist.push(j); applyHist(j); });
+/* EQ: 7 bands, 1 dB taps, ±12 dB; shelves at the ends, ~1.3-octave peaks between */
+const EQB = [[60, 'low', 0.7, '60 Hz'], [150, 'peak', 1, '150 Hz'], [400, 'peak', 1, '400 Hz'], [1000, 'peak', 1, '1 kHz'], [2500, 'peak', 1, '2.5 kHz'], [6000, 'peak', 1, '6 kHz'], [12000, 'high', 0.7, '12 kHz']];
+let eq = { on: true, g: EQB.map(() => 0) }; try { const t = JSON.parse(localStorage.getItem('atelier-eq') || 'null'); if (t && Array.isArray(t.g) && t.g.length === EQB.length) eq = { on: t.on !== false, g: t.g.map(v => Math.max(-12, Math.min(12, Math.round(+v || 0)))) }; } catch (e) {}
+function eqFilters() { return eq.on ? EQB.map((b, i) => ({ type: b[1], f: b[0], q: b[2], g: eq.g[i] })).filter(f => f.g !== 0) : []; }
+function eqBoost(ef) { let m = 0; for (let k = 0; k <= 96; k++) m = Math.max(m, Tune.eqDb(ef, 20 * Math.pow(1000, k / 96), 48000)); return m; }
+function renderEQ() { const b = $('eqBody'); b.innerHTML = ''; EQB.forEach((band, i) => { const r = document.createElement('div'); r.className = 'eqrow';
+    r.innerHTML = `<span class="f">${band[3]}</span><button aria-label="less ${band[3]}">−</button><span class="v">${eq.g[i] > 0 ? '+' : ''}${eq.g[i]} dB</span><button aria-label="more ${band[3]}">+</button>`;
+    const [lo, hi] = r.querySelectorAll('button'); lo.addEventListener('click', () => setEq(i, eq.g[i] - 1)); hi.addEventListener('click', () => setEq(i, eq.g[i] + 1)); b.appendChild(r); });
+  $('eqOn').textContent = eq.on ? 'On' : 'Off'; $('eqOn').classList.toggle('on', eq.on); }
+function eqChanged() { try { localStorage.setItem('atelier-eq', JSON.stringify(eq)); } catch (e) {} renderEQ(); sendOut(); }
+function setEq(i, v) { eq.g[i] = Math.max(-12, Math.min(12, v)); eqChanged(); }
+$('eqOn').addEventListener('click', () => { eq.on = !eq.on; eqChanged(); });
+$('eqFlat').addEventListener('click', () => { eq.g = EQB.map(() => 0); eqChanged(); });
+/* Simple view: just Room and EQ; everything else stays one tap away under Full studio */
+let simple = true; try { simple = localStorage.getItem('atelier-simple') !== '0'; } catch (e) {}
+function roomPatch() { remember(true); adopt(FACTORY['Headphones: out of your head (Room)']()); }
+function setMode(v) { simple = v; document.body.classList.toggle('simple', v); $('modeBtn').textContent = v ? 'Full studio' : 'Simple'; try { localStorage.setItem('atelier-simple', v ? '1' : '0'); } catch (e) {}
+  if (v && !S.patch.procs.some(q => q.type === 'room')) roomPatch(); }
+$('modeBtn').addEventListener('click', () => setMode(!simple));
 addBar();
 let booted = false; try { const t = localStorage.getItem('atelier-iris-current'); if (t) { S = freshState(); adopt(JSON.parse(t)); booted = true; } } catch (e) { booted = false; }
 if (!booted) { S = freshState(); adopt(FACTORY['Headphones: out of your head (Room)']()); } /* Room is the sound Alex wants first */
+setMode(simple); renderEQ();
 connectSource('audius'); requestAnimationFrame(draw);
 </script>
 </body>
