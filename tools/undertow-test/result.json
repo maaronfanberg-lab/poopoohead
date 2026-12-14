@@ -1,16 +1,17 @@
 {
- "when": "2026-12-14T16:15:24.058Z",
+ "when": "2026-12-14T16:17:04.028Z",
  "page": "live",
+ "skip_audius": false,
  "audius_stream_headers": {
   "status": 206,
-  "finalUrl": "https://validator.eeba4a6ca56a0d87af802270217c2a51.r2.cloudflarestorage.com/ybjdg/baeaaaiqsebvmrkgegt47znlio23vlr46pjsav2koy5e3oreo4vdzd6gvybjdg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=79889b5430a0f0386b0853859defc17a%2F20261214%2FENAM%2Fs3%2Faws4_request&X-Amz-Date=20261214T161525Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=1b8e1e979171acbc92933726aed7e04a7bac5d3d3fb0c58847025195de375049",
+  "finalUrl": "https://validator.eeba4a6ca56a0d87af802270217c2a51.r2.cloudflarestorage.com/ybjdg/baeaaaiqsebvmrkgegt47znlio23vlr46pjsav2koy5e3oreo4vdzd6gvybjdg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=79889b5430a0f0386b0853859defc17a%2F20261214%2FENAM%2Fs3%2Faws4_request&X-Amz-Date=20261214T161705Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=20115322da93d81f88c113939864b007bec581d00287e95fabecc3f65bdca3cb",
   "acao": "*",
   "type": "audio/mpeg"
  },
  "archive_item": "GregorianChantMass",
  "archive_download_headers": {
   "status": 206,
-  "finalUrl": "https://ia601609.us.archive.org/2/items/GregorianChantMass/02Track2.mp3",
+  "finalUrl": "https://dn721802.ca.archive.org/0/items/GregorianChantMass/02Track2.mp3",
   "acao": "*",
   "type": "audio/mpeg"
  },
@@ -20,15 +21,26 @@
   "played_s": 8.01,
   "audioError": null,
   "src": "https://api.audius.co/v1/tracks/bpP18AM/stream?app_name=undertow",
-  "out_dB": -8.2,
+  "out_dB": -8,
   "bass_dB": -8.8,
-  "hi_dB": -8.7,
+  "hi_dB": -8.9,
   "samples": 80,
   "title": "Baila - Rixx",
   "msg": "Trending on Audius"
  },
+ "archive_search_msg": "Internet Archive: “Gregorian chant” — tap an item to open it",
  "archive_play": {
-  "error": "TimeoutError: page.waitForFunction: Timeout 30000ms exceeded."
+  "engineReady": true,
+  "ctxState": "running",
+  "played_s": 8,
+  "audioError": null,
+  "src": "https://archive.org/download/GregorianChantMass/02Track2.mp3",
+  "out_dB": -23.3,
+  "bass_dB": -36.7,
+  "hi_dB": -19.2,
+  "samples": 80,
+  "title": "02 Track 2",
+  "msg": "Gregorian Chant Mass · 8 tracks"
  },
  "page_errors": []
 }
