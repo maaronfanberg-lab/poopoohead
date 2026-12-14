@@ -1,0 +1,26 @@
+{
+ "when": "2026-12-14T15:55:20.730Z",
+ "page": "not updated yet",
+ "audius_stream_headers": {
+  "status": 206,
+  "finalUrl": "https://validator.eeba4a6ca56a0d87af802270217c2a51.r2.cloudflarestorage.com/ybjdg/baeaaaiqsebvmrkgegt47znlio23vlr46pjsav2koy5e3oreo4vdzd6gvybjdg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=79889b5430a0f0386b0853859defc17a%2F20261214%2FENAM%2Fs3%2Faws4_request&X-Amz-Date=20261214T160022Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=6c98403cac156d9bff43eae669df8ff9bed593108e59c6318f347f0aadba9335",
+  "acao": "*",
+  "type": "audio/mpeg"
+ },
+ "archive_item": "GregorianChantMass",
+ "archive_download_headers": {
+  "status": 206,
+  "finalUrl": "https://dn721802.ca.archive.org/0/items/GregorianChantMass/02Track2.mp3",
+  "acao": "*",
+  "type": "audio/mpeg"
+ },
+ "audius_play": {
+  "error": "TimeoutError: page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#trend')\n"
+ },
+ "archive_play": {
+  "error": "TimeoutError: page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#play')\n"
+ },
+ "page_errors": [
+  "Failed to load resource: the server responded with a status of 404 ()"
+ ]
+}
