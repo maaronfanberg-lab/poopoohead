@@ -1,0 +1,23 @@
+name: Undertow live test
+on:
+  push:
+    paths: ['tools/undertow-test/live.js', 'tools/undertow-test/run.txt']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: undertow-live-test
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: npm i --no-save playwright@1.47.2 && npx playwright install --with-deps chromium
+      - run: node tools/undertow-test/live.js
+      - run: |
+          git config user.name "undertow-test"
+          git config user.email "actions@users.noreply.github.com"
+          git add tools/undertow-test/result.json
+          git commit -m "Undertow live test result" || exit 0
+          git pull --rebase origin main && git push origin HEAD:main

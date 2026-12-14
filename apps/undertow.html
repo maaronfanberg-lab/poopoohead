@@ -471,6 +471,7 @@ function draw(){
  g2.textAlign='right';g2.fillText('Bass '+(bdb>-119?bdb.toFixed(0)+' dB':'—'),W-12,20);
  requestAnimationFrame(draw);
 }
+window.__ut=()=>({eng,au,ctx,S});
 render();requestAnimationFrame(draw);
 load('/tracks/trending','Trending on Audius');
 })();
