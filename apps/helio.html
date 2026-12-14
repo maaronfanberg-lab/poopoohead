@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Helio</title>
+<meta name="claude:search" content="A Supermassive-style feedback-delay-network reverb and echo (Sol mode) for Audius streams, Internet Archive recordings or phone files: Mix, Width, Delay, Warp, Feedback, Density, Mod rate and depth, high and low cut, Clear. Tap buttons only. A live picture shows the eight delay lines and the measured decay of the wet signal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b24;--panel:#3b3aa8;--panel2:#2c2b86;--edge:#6d6be0;--ink:#f1f0ff;--dim:#c3c1f2;--acc:#ffffff;--knob:#050512}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.4 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--edge);border-radius:10px;min-height:44px;padding:0 10px;cursor:pointer;touch-action:manipulation}
+button:active{background:#4a48c4}
+button.on{background:#fff;color:#1d1c6b;border-color:#fff;font-weight:700}
+.wrap{padding-left:max(4vw,14px,env(safe-area-inset-left,0px));padding-right:max(4vw,14px,env(safe-area-inset-right,0px));padding-block:12px 40px;max-width:1240px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:env(safe-area-inset-top,0px)}
+h1{font-size:30px;margin:6px 0;letter-spacing:-.02em;font-weight:700}
+h1 span{color:#a9a6ff;font-weight:500}
+.grid{display:grid;gap:16px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}}
+.fig{position:relative;height:clamp(220px,34vh,340px);border:1px solid var(--edge);border-radius:14px;overflow:hidden;background:#07071a}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.transport{display:flex;align-items:center;gap:10px;margin-top:12px}
+.transport .meta{flex:1}
+#tTitle{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tArtist{color:var(--dim);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#play{width:56px;height:56px;border-radius:50%;font-size:20px}
+.prog{height:28px;display:flex;align-items:center;cursor:pointer;touch-action:manipulation}
+.prog div{height:4px;flex:1;background:#2a2970;border-radius:2px;position:relative}
+.prog i{position:absolute;left:0;top:0;bottom:0;background:#fff;border-radius:2px;width:0}
+.times{display:flex;justify-content:space-between;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+form{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+input[type=search]{flex:1 1 180px;font:inherit;font-size:16px;color:var(--ink);background:#07071a;border:1px solid var(--edge);border-radius:10px;padding:10px 12px;min-height:44px}
+ol{list-style:none;margin:10px 0 0;padding:0;max-height:320px;overflow:auto;border-top:1px solid #2a2970}
+li{display:flex;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid #2a2970;cursor:pointer}
+li.cur{color:#a9a6ff}
+li .t{flex:1}
+li .t b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+li .t span{color:var(--dim);font-size:13px}
+li .d{color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+#msg{color:var(--dim);font-size:14px;margin-top:8px;min-height:1.2em}
+.sec{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:10px;margin-bottom:10px}
+.sec h2{margin:0 0 6px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.knobs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:620px){.knobs.k3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.k{background:var(--panel2);border-radius:12px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.k .lab{font-weight:700;font-size:15px;letter-spacing:.04em}
+.k svg{width:64px;height:64px;pointer-events:none}
+.k.big svg{width:92px;height:92px}
+.k .val{font-variant-numeric:tabular-nums;color:var(--dim);font-size:15px}
+.k .bt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;width:100%}
+.k .bt button{padding:0;font-size:15px;min-height:44px}
+.foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}
+.foot .lbl{font-weight:700;letter-spacing:.04em}
+.foot .nm{color:#a9a6ff;font-weight:700;margin-right:auto}
+#clear{background:#fff;color:#1d1c6b;font-weight:700;border-color:#fff}
+#clear:active{background:#d8d6ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Helio<span> · Sol</span></h1><button id="bypass">Bypass</button></header>
+<div class="grid">
+ <section>
+  <div class="fig"><canvas id="cv"></canvas></div>
+  <div class="transport">
+   <button id="play" aria-label="Play">▶</button>
+   <div class="meta"><div id="tTitle">Nothing playing</div><div id="tArtist">Pick a track below</div></div>
+   <button id="next" aria-label="Next">Next</button>
+  </div>
+  <div class="prog" id="prog"><div><i id="progFill"></i></div></div>
+  <div class="times"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
+  <form id="searchF"><input id="q" type="search" placeholder="Search Audius" autocomplete="off"><button>Search</button><button type="button" id="trend">Trending</button><button type="button" id="iaB">Archive</button><button type="button" id="filesB">Your files</button><input id="files" type="file" accept="audio/*,.flac,.m4a,.mp3,.wav,.aac,.ogg" multiple hidden></form>
+  <div id="msg"></div>
+  <ol id="list"></ol>
+ </section>
+ <section>
+  <div class="sec"><div class="knobs" id="g-io"></div></div>
+  <div class="sec"><div class="knobs" id="g-time"></div><div class="foot" style="margin-top:8px"><button id="clear" style="flex:1">CLEAR</button></div></div>
+  <div class="sec"><div class="knobs" id="g-fb"></div></div>
+  <div class="sec"><h2>Mod</h2><div class="knobs" id="g-mod"></div></div>
+  <div class="sec"><h2>EQ</h2><div class="knobs" id="g-eq"></div></div>
+  <div class="sec"><div class="foot"><span class="lbl">MODE:</span><span class="nm">Sol</span><span class="lbl">PRESET:</span></div><div class="foot" id="presets" style="margin-top:6px"></div></div>
+ </section>
+</div>
+</div>
+
+<script type="text/plain" id="proc">
+/* Sol-style feedback delay network. Every number below is a pure function of the parameters and the input. */
+const N=8;
+const Q=[1,0.7393,0.5471,0.4049,0.2981,0.2207,0.1631,0.1201]; // shortest/longest ratios at WARP 100%
+const AP=[0.00131,0.00213,0.00347,0.00557]; // input diffuser lengths, seconds
+class Sol extends AudioWorkletProcessor{
+ constructor(){super();const fs=sampleRate;this.fs=fs;
+  this.size=Math.ceil(2.15*fs)+8;this.buf=[];for(let i=0;i<N;i++)this.buf.push(new Float32Array(this.size));
+  this.w=0;this.lp=new Float32Array(N);this.dc=new Float32Array(N);this.dcx=new Float32Array(N);
+  this.len=new Float64Array(N);this.lenT=new Float64Array(N);this.ph=0;
+  this.ap=[0,1].map(()=>AP.map(t=>({b:new Float32Array(Math.ceil(t*fs)+2),n:Math.round(t*fs),i:0})));
+  this.ohp=[0,0];this.ohx=[0,0];this.olp=[0,0];this.olx=[0,0];this.en=new Float64Array(N+1);this.cnt=0;
+  this.p={mix:1,width:1,delay:0.145,warp:0.724,feedback:0.85,density:1,rate:0.39,depth:0.5,high:8500,low:10,bypass:false};
+  this.init=false;
+  this.port.onmessage=e=>{const d=e.data;if(d.clear)this.clear();if(d.p){Object.assign(this.p,d.p);if(d.snap)this.init=false}};
+ }
+ clear(){for(const b of this.buf)b.fill(0);this.lp.fill(0);this.dc.fill(0);this.dcx.fill(0);for(const s of this.ap)for(const a of s)a.b.fill(0);this.ohp=[0,0];this.ohx=[0,0];this.olp=[0,0];this.olx=[0,0]}
+ targets(){const p=this.p;const apd=p.density*AP.reduce((a,b)=>a+b,0);for(let i=0;i<N;i++)this.lenT[i]=Math.max(2/this.fs,p.delay*(1-p.warp*(1-Q[i]))-apd)*this.fs;
+  if(!this.init){this.len.set(this.lenT);this.init=true}}
+ read(b,d){let x=this.w-d;while(x<0)x+=this.size;const i=x|0,f=x-i,S=this.size;
+  const y0=b[(i-1+S)%S],y1=b[i],y2=b[(i+1)%S],y3=b[(i+2)%S];
+  const c1=0.5*(y2-y0),c2=y0-2.5*y1+2*y2-0.5*y3,c3=0.5*(y3-y0)+1.5*(y1-y2);
+  return((c3*f+c2)*f+c1)*f+y1}
+ process(ins,outs){
+  const inp=ins[0],out=outs[0];const oL=out[0],oR=out[1]||out[0];const n=oL.length;
+  const iL=inp&&inp[0]?inp[0]:null,iR=inp&&inp[1]?inp[1]:iL;
+  const p=this.p,fs=this.fs;
+  if(p.bypass||(p.mix===0)){for(let k=0;k<n;k++){oL[k]=iL?iL[k]:0;if(out[1])oR[k]=iR?iR[k]:0}this.tick(n,null);return true}
+  this.targets();
+  const g=Math.min(1,p.feedback),D=p.delay*fs,dens=p.density;
+  const gl=new Float64Array(N);
+  const sm=1-Math.exp(-1/(0.12*fs)); // ~120 ms glide on delay length
+  const damp=1-Math.exp(-2*Math.PI*7000/fs); // in-loop damping, natural filtered decay
+  const dcA=1-2*Math.PI*12/fs;
+  const amp=p.depth*0.004*fs/(2*Math.PI*Math.max(0.01,p.rate)); // pitch deviation fixed by depth, not rate
+  const A=Math.min(amp,0.04*fs);const dph=2*Math.PI*p.rate/fs;
+  const apg=0.62*dens;
+  const kh=Math.tan(Math.PI*Math.min(p.low,0.45*fs)/fs),kl=Math.tan(Math.PI*Math.min(p.high,0.45*fs)/fs);const hb=1/(1+kh),ha=(kh-1)/(kh+1),lb=kl/(1+kl),la=(kl-1)/(kl+1);
+  const v=new Float64Array(N),y=new Float64Array(N);const r8=1/Math.sqrt(8);
+  for(let k=0;k<n;k++){
+   for(let i=0;i<N;i++){this.len[i]+=(this.lenT[i]-this.len[i])*sm;gl[i]=g>=1?1:Math.pow(g,this.len[i]/D)}
+   // input diffusion
+   let xl=iL?iL[k]:0,xr=iR?iR[k]:0;
+   for(let c=0;c<2;c++){const x0=c?xr:xl;let x=x0;for(const a of this.ap[c]){const j=(a.i-a.n+a.b.length)%a.b.length;const dl=a.b[j];const u=x+apg*dl;a.b[a.i]=u;x=dl-apg*u;a.i=(a.i+1)%a.b.length}x=(1-dens)*x0+dens*x;if(c)xr=x;else xl=x}
+   // read lines
+   for(let i=0;i<N;i++){const m=A*Math.sin(this.ph+2*Math.PI*i/N);let d=this.len[i]+m;if(d<2)d=2;if(d>this.size-4)d=this.size-4;
+    let s=this.read(this.buf[i],d);
+    this.lp[i]+=(s-this.lp[i])*damp;s=this.lp[i];
+    const hp=s-this.dcx[i]+dcA*this.dc[i];this.dcx[i]=s;this.dc[i]=hp;y[i]=hp}
+   // mixing: density blends parallel (identity) with full Hadamard mixing
+   const h0=y[0]+y[1],h1=y[0]-y[1],h2=y[2]+y[3],h3=y[2]-y[3],h4=y[4]+y[5],h5=y[4]-y[5],h6=y[6]+y[7],h7=y[6]-y[7];
+   const a0=h0+h2,a1=h1+h3,a2=h0-h2,a3=h1-h3,a4=h4+h6,a5=h5+h7,a6=h4-h6,a7=h5-h7;
+   const H=[a0+a4,a1+a5,a2+a6,a3+a7,a0-a4,a1-a5,a2-a6,a3-a7];
+   for(let i=0;i<N;i++)v[i]=(1-dens)*y[i]+dens*H[i]*r8;
+   const w=this.w;
+   for(let i=0;i<N;i++){const inj=(i&1)?xr:xl;let s=inj*0.5+gl[i]*v[i];if(!(s>-8&&s<8))s=s>0?8:s<0?-8:0;this.buf[i][w]=s}
+   this.w=(w+1)%this.size;this.ph+=dph;if(this.ph>6.283185307179586)this.ph-=6.283185307179586;
+   // outputs: even lines left, odd lines right
+   let wl=(y[0]+y[2]+y[4]+y[6])*0.5,wr=(y[1]+y[3]+y[5]+y[7])*0.5;
+   // output EQ: -6 dB/oct low cut and high cut, outside the loop
+   const W=[wl,wr];for(let c=0;c<2;c++){const x=W[c];const h=hb*(x-this.ohx[c])-ha*this.ohp[c];this.ohx[c]=x;this.ohp[c]=h;const l=lb*(h+this.olx[c])-la*this.olp[c];this.olx[c]=h;this.olp[c]=l;W[c]=l}
+   const M=(W[0]+W[1])*0.5,Sd=(W[0]-W[1])*0.5*p.width;wl=M+Sd;wr=M-Sd;
+   for(let i=0;i<N;i++)this.en[i]+=y[i]*y[i];this.en[N]+=wl*wl+wr*wr;
+   const dl=iL?iL[k]:0,dr=iR?iR[k]:0;
+   oL[k]=dl*(1-p.mix)+wl*p.mix;if(out[1])oR[k]=dr*(1-p.mix)+wr*p.mix;
+  }
+  this.tick(n,true);return true}
+ tick(n,live){this.cnt+=n;if(this.cnt>=2048){const e=Array.from(this.en,x=>x/this.cnt);this.port.postMessage({e,live:!!live,len:Array.from(this.len,x=>x/this.fs)});this.en.fill(0);this.cnt=0}}
+}
+registerProcessor('sol',Sol);
+</script>
+
+<script>
+(()=>{
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const $=id=>document.getElementById(id);
+const pct=v=>Math.round(v*1000)/10+' %';
+const hz=v=>v>=1000?(v/1000).toFixed(v>=10000?1:2).replace(/\.?0+$/,'')+' kHz':Math.round(v)+' Hz';
+const logStep=(v,s,lo,hi)=>clamp(Math.round(v*Math.pow(2,s)),lo,hi);
+// lin: [fine, coarse]; log: steps in octaves
+const CTRL={
+ mix:{g:'io',label:'MIX',min:0,max:1,st:[0.01,0.1],fmt:pct},
+ width:{g:'io',label:'WIDTH',min:-1,max:1,st:[0.01,0.1],fmt:pct},
+ delay:{g:'time',label:'DELAY',min:0.001,max:2,st:[0.001,0.05],fmt:v=>(v*1000).toFixed(1)+' ms',big:1},
+ warp:{g:'time',label:'WARP',min:0,max:1,st:[0.001,0.05],fmt:pct,big:1},
+ feedback:{g:'fb',label:'FEEDBACK',min:0,max:1,st:[0.01,0.05],fmt:pct},
+ density:{g:'fb',label:'DENSITY',min:0,max:1,st:[0.01,0.1],fmt:pct},
+ rate:{g:'mod',label:'Rate',min:0.01,max:10,log:1,st:[1/12,0.5],fmt:v=>v.toFixed(v<1?2:1)+' Hz'},
+ depth:{g:'mod',label:'Depth',min:0,max:1,st:[0.01,0.1],fmt:pct},
+ high:{g:'eq',label:'High',min:200,max:20000,log:1,st:[1/12,1/3],fmt:hz},
+ low:{g:'eq',label:'Low',min:10,max:2000,log:1,st:[1/12,1/3],fmt:hz},
+};
+const PRESETS={
+ 'Sol Grand Hall':{mix:1,width:1,delay:0.145,warp:0.724,feedback:0.85,density:1,rate:0.39,depth:0.5,high:8500,low:10},
+ 'Still Hall':{mix:1,width:1,delay:0.145,warp:0.724,feedback:0.85,density:1,rate:0.39,depth:0,high:8500,low:180},
+ 'Single Echo':{mix:0.5,width:1,delay:0.4,warp:0,feedback:0.5,density:0,rate:0.39,depth:0,high:8500,low:10},
+ 'Cathedral':{mix:0.6,width:1,delay:0.6,warp:0.85,feedback:0.94,density:1,rate:0.2,depth:0.3,high:5000,low:60},
+};
+const DEF=Object.assign({preset:'Sol Grand Hall'},PRESETS['Sol Grand Hall']);
+let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('helio')||'{}'))}catch(e){S=Object.assign({},DEF)}
+S.bypass=false;
+const save=()=>{try{localStorage.setItem('helio',JSON.stringify(S))}catch(e){}};
+let ctx=null,node=null,srcNode=null,stats=null,hist=[];
+const params=()=>{const o={};for(const k in CTRL)o[k]=S[k];o.bypass=S.bypass;return o};
+const update=()=>{if(node)node.port.postMessage({p:params()});save();render()};
+
+function dial(c,v){const f=(v-c.min)/(c.max-c.min);const fr=c.log?Math.log(v/c.min)/Math.log(c.max/c.min):f;
+ const a=(-135+270*fr)*Math.PI/180;const x=50+34*Math.sin(a),y=50-34*Math.cos(a),x2=50+12*Math.sin(a),y2=50-12*Math.cos(a);
+ return '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#050512"/><line x1="'+x2.toFixed(1)+'" y1="'+y2.toFixed(1)+'" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#fff" stroke-width="9" stroke-linecap="square"/></svg>'}
+function build(){for(const k in CTRL){const c=CTRL[k];const host=$('g-'+c.g);const d=document.createElement('div');d.className='k'+(c.big?' big':'');d.dataset.k=k;
+ d.innerHTML='<div class="lab"></div><div class="dv"></div><div class="val"></div><div class="bt"><button type="button">−−</button><button type="button">−</button><button type="button">+</button><button type="button">++</button></div>';
+ d.querySelector('.lab').textContent=c.label;
+ const bs=d.querySelectorAll('.bt button');[[-1,1],[-1,0],[1,0],[1,1]].forEach(([sg,co],j)=>bs[j].onclick=()=>{
+  const s=c.st[co]*sg;S[k]=c.log?clamp(Math.round(S[k]*Math.pow(2,s)*100)/100,c.min,c.max):clamp(Math.round((S[k]+s)*10000)/10000,c.min,c.max);S.preset='';update()});
+ host.appendChild(d)}
+ if($('g-time').children.length)$('g-time').classList.add('k2');
+ const ph=$('presets');Object.keys(PRESETS).forEach(nm=>{const b=document.createElement('button');b.type='button';b.textContent=nm;b.dataset.p=nm;b.onclick=()=>{Object.assign(S,PRESETS[nm]);S.preset=nm;update()};ph.appendChild(b)})}
+function render(){for(const k in CTRL){const d=document.querySelector('.k[data-k="'+k+'"]');d.querySelector('.dv').innerHTML=dial(CTRL[k],S[k]);d.querySelector('.val').textContent=CTRL[k].fmt(S[k])}
+ document.querySelectorAll('#presets button').forEach(b=>b.className=b.dataset.p===S.preset?'on':'');$('bypass').className=S.bypass?'on':''}
+build();render();
+$('bypass').onclick=()=>{S.bypass=!S.bypass;update()};
+$('clear').onclick=()=>{if(node)node.port.postMessage({clear:1});hist=[]};
+
+async function ensureAudio(){
+ if(ctx)return;
+ ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'playback'});ctx.resume();
+ const url=URL.createObjectURL(new Blob([$('proc').textContent],{type:'text/javascript'}));
+ await ctx.audioWorklet.addModule(url);
+ node=new AudioWorkletNode(ctx,'sol',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'});
+ node.port.onmessage=e=>{stats=e.data;const db=10*Math.log10(e.data.e[8]+1e-12);hist.push(e.data.live?db:null);if(hist.length>400)hist.shift()};
+ node.port.postMessage({p:params(),snap:1});
+ srcNode=ctx.createMediaElementSource(au);srcNode.connect(node);node.connect(ctx.destination);
+}
+const au=new Audio();au.crossOrigin='anonymous';au.playsInline=true;au.preload='auto';
+
+/* ---------- sources: Audius, Internet Archive, phone files ---------- */
+const APP='helio';let tracks=[],cur=-1;const HOST='https://api.audius.co';
+async function api(p){const r=await fetch(HOST+'/v1'+p+(p.includes('?')?'&':'?')+'app_name='+APP);if(!r.ok)throw new Error('HTTP '+r.status);return(await r.json()).data}
+const mmss=t=>{t=Math.max(0,t|0);return(t/60|0)+':'+String(t%60).padStart(2,'0')};
+function list(){const ol=$('list');ol.innerHTML='';tracks.forEach((t,i)=>{const li=document.createElement('li');if(i===cur)li.className='cur';
+ const a=document.createElement('div');a.className='t';const b=document.createElement('b');b.textContent=t.title;const s=document.createElement('span');s.textContent=t.user&&t.user.name||'';a.append(b,s);
+ const d=document.createElement('div');d.className='d';d.textContent=t.duration?mmss(t.duration):'';li.append(a,d);li.onclick=()=>playIdx(i);ol.appendChild(li)})}
+async function load(p,label){$('msg').textContent='Loading…';try{tracks=(await api(p)).filter(t=>t&&t.id&&t.is_streamable!==false);$('msg').textContent=tracks.length?label:'No tracks found';list()}catch(e){$('msg').textContent='Audius did not answer ('+e.message+'). Try again.'}}
+async function playIdx(i){if(!tracks[i])return;const t=tracks[i];if(t.ia&&!t.url){iaOpen(t);return}cur=i;
+ const pr=ensureAudio();if(au._url){URL.revokeObjectURL(au._url);au._url=null}
+ if(t.file){au._url=URL.createObjectURL(t.file);au.src=au._url}else if(t.url){au.src=t.url}else{au.src=HOST+'/v1/tracks/'+encodeURIComponent(t.id)+'/stream?app_name='+APP}
+ try{await au.play()}catch(e){$('msg').textContent='Tap play to start'}
+ $('tTitle').textContent=t.title;$('tArtist').textContent=t.user&&t.user.name||'';list();await pr}
+$('searchF').addEventListener('submit',e=>{e.preventDefault();const q=$('q').value.trim();if(q)load('/tracks/search?query='+encodeURIComponent(q),'Results for “'+q+'”')});
+$('trend').onclick=()=>load('/tracks/trending','Trending on Audius');
+async function iaSearch(q){$('msg').textContent='Searching the Internet Archive…';
+ const qq=q?'('+q+') AND mediatype:audio':'collection:georgeblood AND mediatype:audio';
+ try{const r=await fetch('https://archive.org/advancedsearch.php?q='+encodeURIComponent(qq)+'&fl[]=identifier&fl[]=title&fl[]=creator&sort[]=downloads+desc&rows=40&output=json');
+  const docs=(await r.json()).response.docs;
+  tracks=docs.map(d=>({ia:d.identifier,title:d.title||d.identifier,user:{name:[].concat(d.creator||'Internet Archive').join(', ')},duration:0}));cur=-1;
+  $('msg').textContent=tracks.length?'Internet Archive — tap an item to open it':'Nothing found in the Archive';list()}
+ catch(e){$('msg').textContent='The Internet Archive did not answer. Try again.'}}
+const iaLen=v=>{if(!v)return 0;if(String(v).includes(':'))return String(v).split(':').reduce((a,x)=>a*60+parseFloat(x),0);return parseFloat(v)||0};
+async function iaOpen(t){$('msg').textContent='Opening '+t.title+'…';
+ try{const m=await(await fetch('https://archive.org/metadata/'+encodeURIComponent(t.ia))).json();
+  let fs=(m.files||[]).filter(f=>/\.mp3$/i.test(f.name));const vbr=fs.filter(f=>/VBR MP3/i.test(f.format||''));if(vbr.length)fs=vbr;
+  if(!fs.length){$('msg').textContent='That item has no playable MP3s. Try another.';return}
+  const album=t.title;tracks=fs.map(f=>({title:f.title||f.name.replace(/\.mp3$/i,''),user:{name:album},duration:iaLen(f.length),url:'https://archive.org/download/'+encodeURIComponent(t.ia)+'/'+f.name.split('/').map(encodeURIComponent).join('/')}));
+  $('msg').textContent=album+' · '+tracks.length+' track'+(tracks.length>1?'s':'');cur=-1;list();playIdx(0)}
+ catch(e){$('msg').textContent='Could not open that item. Try another.'}}
+$('iaB').onclick=()=>iaSearch($('q').value.trim());
+$('filesB').onclick=()=>$('files').click();
+$('files').addEventListener('change',e=>{const fs=[...e.target.files];if(!fs.length)return;
+ tracks=fs.map(f=>({id:'local',title:f.name.replace(/\.[^.]+$/,''),user:{name:'On this phone'},duration:0,file:f}));cur=-1;$('msg').textContent=fs.length+' file'+(fs.length>1?'s':'')+' from this phone';list();playIdx(0);e.target.value=''});
+$('play').onclick=async()=>{if(cur<0){if(tracks.length)playIdx(0);return}ensureAudio();if(ctx)ctx.resume();if(au.paused)au.play().catch(()=>{});else au.pause()};
+$('next').onclick=()=>{if(tracks.length)playIdx((cur+1)%tracks.length)};
+au.addEventListener('ended',()=>$('next').onclick());
+au.addEventListener('play',()=>$('play').textContent='❚❚');au.addEventListener('pause',()=>$('play').textContent='▶');
+au.addEventListener('error',()=>{$('msg').textContent='That track would not stream. Trying the next one.';setTimeout(()=>$('next').onclick(),800)});
+au.addEventListener('timeupdate',()=>{$('tCur').textContent=mmss(au.currentTime);$('tDur').textContent=mmss(au.duration||0);$('progFill').style.width=(au.duration?au.currentTime/au.duration*100:0)+'%'});
+$('prog').addEventListener('click',e=>{if(!au.duration)return;const r=e.currentTarget.getBoundingClientRect();au.currentTime=clamp((e.clientX-r.left)/r.width,0,1)*au.duration});
+
+/* ---------- picture: the eight delay lines and the wet level, from the engine ---------- */
+const cv=$('cv'),g=cv.getContext('2d');
+const Q=[1,0.7393,0.5471,0.4049,0.2981,0.2207,0.1631,0.1201];
+function draw(){
+ const W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(2,devicePixelRatio||1);
+ if(cv.width!==W*dpr||cv.height!==H*dpr){cv.width=W*dpr;cv.height=H*dpr}
+ g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+ const cx=W*0.3,cy=H*0.5,R=Math.min(W*0.27,H*0.42);
+ const lens=stats?stats.len:Q.map(q=>S.delay*(1-S.warp*(1-q)));const mx=Math.max(...lens,1e-6);
+ for(let i=0;i<8;i++){const e=stats?stats.e[i]:0;const db=10*Math.log10(e+1e-12);const a=clamp((db+70)/60,0.06,1);
+  g.strokeStyle=i&1?'rgba(255,190,150,'+a+')':'rgba(180,175,255,'+a+')';g.lineWidth=2+5*a;
+  g.beginPath();g.arc(cx,cy,R*lens[i]/mx,0,7);g.stroke()}
+ // wet level history (dB), right half
+ const x0=W*0.6,x1=W-14,y0=18,y1=H-30;g.strokeStyle='#2a2970';g.lineWidth=1;
+ for(let d=0;d>=-60;d-=20){const y=y0+(-d/60)*(y1-y0);g.beginPath();g.moveTo(x0,y);g.lineTo(x1,y);g.stroke();g.fillStyle='#8784c9';g.font='12px Hanken Grotesk,sans-serif';g.textAlign='right';g.fillText(d+' dB',x0-4,y+4)}
+ g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();let st=false;
+ hist.forEach((v,i)=>{if(v==null){st=false;return}const x=x0+(x1-x0)*i/399,y=y0+clamp(-v/60,0,1)*(y1-y0);if(!st){g.moveTo(x,y);st=true}else g.lineTo(x,y)});g.stroke();
+ const rt=S.feedback>=1?'∞':(S.feedback<=0?'0':(-3*S.delay/Math.log10(S.feedback)).toFixed(1));
+ g.fillStyle='#c3c1f2';g.font='13px Hanken Grotesk,sans-serif';g.textAlign='left';
+ g.fillText('Decay (RT60) '+rt+' s'+(rt==='∞'?'':''),12,H-10);g.textAlign='right';g.fillText(S.bypass?'Bypassed':'Wet level',W-12,H-10);
+ requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+window.__helio=()=>({ctx,node,S,stats});
+load('/tracks/trending','Trending on Audius');
+})();
+</script>
+</body>
+</html>
