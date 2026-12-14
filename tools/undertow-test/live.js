@@ -35,6 +35,7 @@ async function measure(page, ms) {
   }
   if (!out.page) out.page = 'not updated yet';
 
+  out.skip_audius = false;
   // 2. raw CORS headers from each source
   try {
     const tr = await (await fetch('https://api.audius.co/v1/tracks/trending?limit=1&app_name=undertow')).json();
@@ -63,7 +64,8 @@ async function measure(page, ms) {
   try {
     await page.click('#play'); // pause
     await page.fill('#q', 'Gregorian chant'); await page.click('#iaB');
-    await page.waitForFunction(() => /Internet Archive/.test(document.getElementById('msg').textContent), null, { timeout: 30000 });
+    await page.waitForFunction(() => /tap an item|Nothing found|did not answer/.test(document.getElementById('msg').textContent), null, { timeout: 30000 });
+    out.archive_search_msg = await page.$eval('#msg', e => e.textContent);
     await page.click('#list li');
     await page.waitForFunction(() => /track/.test(document.getElementById('msg').textContent) || /no playable|Could not/.test(document.getElementById('msg').textContent), null, { timeout: 30000 });
     await page.waitForTimeout(6000);
