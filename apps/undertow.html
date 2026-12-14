@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Undertow</title>
-<meta name="claude:search" content="A dark, single-screen audio player that streams Audius tracks or music files from the phone through a headphone externalization engine: two fixed virtual speakers in a modelled room, dry mono bass with a sub-octave generator, separate left and right ten-band EQ, an adjustable left/right delay and an echo tone control. A top-down room diagram shows the speakers, wall reflections and live bass level.">
+<meta name="claude:search" content="A dark, single-screen audio player that streams Audius tracks, Internet Archive recordings or music files from the phone through a headphone externalization engine: two fixed virtual speakers in a modelled room, dry mono bass with a sub-octave generator, separate left and right ten-band EQ, an adjustable left/right delay and an echo tone control. A top-down room diagram shows the speakers, wall reflections and live bass level.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -84,7 +84,7 @@ li .d{color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
   </div>
   <div class="prog" id="prog"><div><i id="progFill"></i></div></div>
   <div class="times"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
-  <form id="searchF"><input id="q" type="search" placeholder="Search Audius" autocomplete="off"><button>Search</button><button type="button" id="trend">Trending</button><button type="button" id="filesB">Your files</button><input id="files" type="file" accept="audio/*,.flac,.m4a,.mp3,.wav,.aac,.ogg" multiple hidden></form>
+  <form id="searchF"><input id="q" type="search" placeholder="Search Audius" autocomplete="off"><button>Search</button><button type="button" id="trend">Trending</button><button type="button" id="iaB">Archive</button><button type="button" id="filesB">Your files</button><input id="files" type="file" accept="audio/*,.flac,.m4a,.mp3,.wav,.aac,.ogg" multiple hidden></form>
   <div id="msg"></div>
   <ol id="list"></ol>
  </section>
@@ -396,13 +396,30 @@ function list(){const ol=$('list');ol.innerHTML='';tracks.forEach((t,i)=>{const 
  const a=document.createElement('div');a.className='t';const b=document.createElement('b');b.textContent=t.title;const s=document.createElement('span');s.textContent=t.user&&t.user.name||'';a.append(b,s);
  const d=document.createElement('div');d.className='d';d.textContent=t.duration?mmss(t.duration):'';li.append(a,d);li.onclick=()=>playIdx(i);ol.appendChild(li)})}
 async function load(p,label){$('msg').textContent='Loading…';try{tracks=(await api(p)).filter(t=>t&&t.id&&t.is_streamable!==false);$('msg').textContent=tracks.length?label:'No tracks found';list()}catch(e){$('msg').textContent='Audius did not answer ('+e.message+'). Try again.'}}
-async function playIdx(i){if(!tracks[i])return;cur=i;const t=tracks[i];
+async function playIdx(i){if(!tracks[i])return;const t=tracks[i];if(t.ia&&!t.url){iaOpen(t);return}cur=i;
  const pr=ensureAudio();if(au._url){URL.revokeObjectURL(au._url);au._url=null}
- if(t.file){au._url=URL.createObjectURL(t.file);au.src=au._url}else{const h=await getHost();au.src=h+'/v1/tracks/'+encodeURIComponent(t.id)+'/stream?app_name='+APP}
+ if(t.file){au._url=URL.createObjectURL(t.file);au.src=au._url}else if(t.url){au.src=t.url}else{const h=await getHost();au.src=h+'/v1/tracks/'+encodeURIComponent(t.id)+'/stream?app_name='+APP}
  try{await au.play()}catch(e){$('msg').textContent='Tap play to start'}
  $('tTitle').textContent=t.title;$('tArtist').textContent=t.user&&t.user.name||'';list();await pr}
 $('searchF').addEventListener('submit',e=>{e.preventDefault();const q=$('q').value.trim();if(q)load('/tracks/search?query='+encodeURIComponent(q),'Results for “'+q+'”')});
 $('trend').onclick=()=>load('/tracks/trending','Trending on Audius');
+// Internet Archive: search audio items, open one to list its MP3 tracks
+async function iaSearch(q){$('msg').textContent='Searching the Internet Archive…';
+ const qq=q?'('+q+') AND mediatype:audio':'collection:georgeblood AND mediatype:audio';
+ try{const r=await fetch('https://archive.org/advancedsearch.php?q='+encodeURIComponent(qq)+'&fl[]=identifier&fl[]=title&fl[]=creator&sort[]=downloads+desc&rows=40&output=json');
+  const docs=(await r.json()).response.docs;
+  tracks=docs.map(d=>({ia:d.identifier,title:d.title||d.identifier,user:{name:[].concat(d.creator||'Internet Archive').join(', ')},duration:0}));cur=-1;
+  $('msg').textContent=tracks.length?(q?'Internet Archive: “'+q+'” — tap an item to open it':'Internet Archive: Great 78 Project — tap an item to open it'):'Nothing found in the Archive';list()}
+ catch(e){$('msg').textContent='The Internet Archive did not answer. Try again.'}}
+const iaLen=v=>{if(!v)return 0;if(String(v).includes(':')){return String(v).split(':').reduce((a,x)=>a*60+parseFloat(x),0)}return parseFloat(v)||0};
+async function iaOpen(t){$('msg').textContent='Opening '+t.title+'…';
+ try{const m=await(await fetch('https://archive.org/metadata/'+encodeURIComponent(t.ia))).json();
+  let fs=(m.files||[]).filter(f=>/\.mp3$/i.test(f.name));const vbr=fs.filter(f=>/VBR MP3/i.test(f.format||''));if(vbr.length)fs=vbr;
+  if(!fs.length){$('msg').textContent='That item has no playable MP3s. Try another.';return}
+  const album=t.title;tracks=fs.map(f=>({title:f.title||f.name.replace(/\.mp3$/i,''),user:{name:album},duration:iaLen(f.length),url:'https://archive.org/download/'+encodeURIComponent(t.ia)+'/'+f.name.split('/').map(encodeURIComponent).join('/')}));
+  $('msg').textContent=album+' · '+tracks.length+' track'+(tracks.length>1?'s':'');cur=-1;list();playIdx(0)}
+ catch(e){$('msg').textContent='Could not open that item. Try another.'}}
+$('iaB').onclick=()=>iaSearch($('q').value.trim());
 $('filesB').onclick=()=>$('files').click();
 $('files').addEventListener('change',e=>{const fs=[...e.target.files];if(!fs.length)return;
  tracks=fs.map(f=>({id:'local',title:f.name.replace(/\.[^.]+$/,''),user:{name:'On this phone'},duration:0,file:f}));cur=-1;$('msg').textContent=fs.length+' file'+(fs.length>1?'s':'')+' from this phone';list();playIdx(0);e.target.value=''});
