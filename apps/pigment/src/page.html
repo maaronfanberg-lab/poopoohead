@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pigment</title>
+<meta name="claude:search" content="A playable granular synthesizer on an eight by eight canvas. Each column is a recording running top to bottom; four colored emitters spray tiny grains of sound from wherever they are painted. Includes a keyboard, grain, voice, motion and effects controls, sample loading, resampling, and a Takes page that cuts new performances from your own track. Black canvas with glowing blue, red, yellow and sea-green circles.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b0c10;--pan:#15171d;--fill:#23262f;--line:#363a46;--ink:#f4f1e8;--soft:#aeb2bd;--e1:#5b8cff;--e2:#ff5a40;--e3:#ffce2e;--e4:#46d3bd;--em:var(--e1)}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.25 Jost,Futura,"Century Gothic",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-text-size-adjust:100%}
+button,select{font:inherit;color:inherit;background:var(--fill);border:0;border-radius:8px;min-height:44px;min-width:44px;padding:0 12px;touch-action:manipulation;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible,select:focus-visible,.tr:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:#0b0c10}button:disabled{opacity:.4}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#top{display:flex;gap:6px;padding:6px 12px;align-items:center;flex:none}#top button{padding:0 10px;flex:none}
+#nm{flex:1;text-align:center;line-height:1.05}#nm b{display:block;font-weight:600;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#nm span{font-size:13px;color:var(--soft)}
+#stage{position:relative;flex:1 1 0;min-height:150px;margin:0 12px}body:not(.play) #stage{flex:0 0 clamp(140px,27vh,300px)}.t-Takes #stage,.t-Takes #keys,.t-Takes #ems,.t-Tracks #ems,.t-FX #ems,.t-Motion #ems,.t-Voice #ems{display:none}body:not(.play) #stage{margin-bottom:6px}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#go{position:absolute;inset:0;width:100%;height:100%;background:#0b0c10b8;font-size:26px;font-weight:600;border-radius:0}
+#ems{display:grid;grid-template-columns:repeat(4,44px) minmax(0,1fr) auto;gap:6px;padding:6px 12px;flex:none}
+#ems select{padding:0 8px}#ems .em{padding:0;background:none;display:grid;place-items:center}#ems .em i{width:26px;height:26px;border-radius:50%;background:var(--c);transition:.15s}#ems .em[aria-pressed=true]{background:var(--fill)}#ems .em[aria-pressed=true] i{width:34px;height:34px;box-shadow:0 0 0 2px #0b0c10,0 0 0 4px var(--c)}
+</style>
+<header id="top"><button id="pv" aria-label="Previous canvas">◀</button><div id="nm" aria-live="polite"><b></b><span></span></div><button id="nx" aria-label="Next canvas">▶</button><button id="un" aria-label="Undo">Undo</button><button id="sv">Save</button></header>
+<section id="stage"><canvas id="cv" role="img" aria-label="Eight by eight canvas. Each column is a sound, top to bottom. Touch a cell to place the selected color."></canvas><button id="go">Tap to begin</button></section>
+<div id="ems"></div>
+<style>
+#panel{flex:1 1 0;overflow-y:auto;padding:2px 12px 14px;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));column-gap:28px;align-content:start;background:var(--pan)}.play #panel{flex:0 0 auto;background:none;padding:0 12px 6px}
+#panel h2{grid-column:1/-1;margin:14px 0 2px;font-size:18px;font-weight:600}#panel p{grid-column:1/-1;margin:4px 0;color:var(--soft);font-size:15px}
+.full{grid-column:1/-1}
+.row{display:grid;grid-template-columns:92px 44px minmax(0,1fr) 44px;gap:6px;align-items:center;padding:3px 0}.row>span{line-height:1.1;font-size:15px}.row>button{padding:0;font-size:20px}
+.tr{height:44px;position:relative;background:var(--fill);border-radius:8px;touch-action:pan-y;cursor:pointer;overflow:hidden}.tr i{position:absolute;inset:0 auto 0 0;background:var(--em);opacity:.5}.tr u{position:absolute;top:0;bottom:0;width:2px;background:#f4f1e866;left:50%}.tr b{position:absolute;inset:0;display:grid;place-items:center;font-weight:500;pointer-events:none;text-shadow:0 0 4px #000}
+.row.off{opacity:.35;pointer-events:none}
+.bt{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0;grid-column:1/-1}.bt>*{flex:1 1 auto}
+.two{display:grid;grid-template-columns:92px minmax(0,1fr);gap:6px;align-items:center;padding:3px 0}.two>span{font-size:15px}
+</style>
+<main id="panel"></main>
+<style>
+#keys{flex:none;display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px;padding:6px 12px;background:var(--bg)}#keys .sd{display:grid;gap:5px}#keys .sd button{padding:0;font-size:14px}
+#kb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#kb div{min-height:42px;border-radius:8px;background:var(--ink);color:#0b0c10;display:grid;place-items:center;font-size:14px;font-weight:500;cursor:pointer}#kb div.r{background:#cfcabb}#kb div.d{background:var(--em)}
+body:not(.play) #kb div:nth-child(-n+8),body:not(.play) #ou,body:not(.play) #od{display:none}
+#tabs{display:grid;grid-template-columns:repeat(7,minmax(44px,auto));flex:none;padding:0 6px calc(4px + env(safe-area-inset-bottom,0px));background:var(--bg)}#tabs button{padding:0 2px;background:none;border-radius:0;font-size:14px;border-top:3px solid var(--line);min-width:0;color:var(--ink)}#tabs button[aria-pressed=true]{border-top-color:var(--e2);font-weight:600}
+</style>
+<footer id="keys"><div class="sd"><button id="hold" aria-pressed="true">Hold</button><button id="ou" aria-label="Octave up">+8</button></div><div id="kb" role="group" aria-label="Keyboard"></div></footer>
+<nav id="tabs"></nav>
+<style>
+.wv{display:block;width:100%;height:64px;background:#0b0c10;border-radius:8px}.tk{display:grid;grid-template-columns:44px minmax(0,1fr) 62px;gap:6px;align-items:center;padding:3px 0;grid-column:1/-1}.tk .wv{height:44px}.tk button{padding:0}.ss{display:grid;grid-template-columns:44px 64px minmax(0,1fr) 64px;gap:6px;grid-column:1/-1;padding:4px 0}.ss button{padding:0}
+#clk{font-weight:600;font-size:20px;font-variant-numeric:tabular-nums;display:grid;place-items:center}.sel2{width:100%}.trk{grid-column:1/-1;display:grid;grid-template-columns:30px minmax(0,1fr) auto;text-align:left;align-items:center;gap:8px;margin:2px 0}.trk span{color:inherit;opacity:.7;font-size:14px}.trk b{font-weight:500}
+</style>
+<input type="file" id="fi" accept="audio/*,video/mp4,.wav,.mp3,.m4a,.aac,.flac,.ogg" hidden><input type="file" id="fm" multiple accept="audio/*,video/mp4,.wav,.mp3,.m4a,.aac,.flac,.ogg" hidden>
+<audio id="unlock" loop playsinline></audio>
+<script id="dsp">/*ENGINE*/</script>
+<script id="tk">/*TAKES*/</script>
+<script id="wl" type="text/plain">/*WORKLET*/</script>
+<script id="wk" type="text/plain">/*WORKER*/</script>
+<script>/*PATCH*/
+/*PRESETS*/</script>
+<script>/*APP*/</script>
+</body></html>
