@@ -6,3 +6,8 @@ Chosen here (the manual gives no numbers): all ranges and curves, grain loudness
 Takes: half-beat slices compared by pitch class, loudness and brightness; adherence 1 is bit-identical to the source.
 Not built: live-input grains, macros, MIDI, cell nudging, step LFO, audio follower, BPM-matched tracks, mid-side pan.
 Tests: src/test.js, test2.js, test3.js (level, sweep), test_ui.py.
+
+## Curve lanes (Motion > Curves)
+After Stride Engine (stridehub.io, Dubspot first look, AltWire review, product screenshot). Documented: Chaos, Neuro, Reflector, Sample & Hold, Prism, Bloom, Mutate, Shuffle, lane lock, 2-32 bars, Smooth/Depth/Floor/Ceiling.
+Chosen here: Chaos is a real Lorenz orbit cut at a near return so it loops; Drift appears only in the screenshot, so its settling behavior is a guess.
+src/test4.js: with no lanes the engine output is bit-identical to the previous version.

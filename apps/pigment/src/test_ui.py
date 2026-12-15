@@ -18,6 +18,21 @@ async def main():
     bx=await p.locator('#cv').bounding_box(); n0=await p.evaluate('__pig.P.cells.filter(x=>x).length'); await p.touchscreen.tap(bx['x']+bx['width']*.94,bx['y']+bx['height']*.94); ok('tap paints a cell',await p.evaluate('__pig.P.cells[63]')==1)
     await p.touchscreen.tap(bx['x']+bx['width']*.94,bx['y']+bx['height']*.94); ok('tap again lifts it',await p.evaluate('__pig.P.cells[63]')==0)
     await p.wait_for_timeout(500)
+    # curves
+    await p.locator('#tabs button',has_text='Motion').tap(); await p.wait_for_timeout(300); await p.locator('#panel button',has_text='Map for me').tap(); await p.wait_for_timeout(1500)
+    L=lambda:p.evaluate('JSON.stringify(__pig.P.lanes.map(l=>l.d))'); nl=await p.evaluate('__pig.P.lanes.length'); ok('map makes lanes',nl>=4,nl); await p.screenshot(path='/tmp/k1.png')
+    ink=await p.evaluate("[...document.querySelectorAll('.ln canvas')].map(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i])n++;return n/(d.length/4)})"); ok('every lane is drawn',min(ink)>.05,f'least {min(ink):.2f}')
+    dead=[]
+    for n in ['Chaos','Neuro','Steps','Mirror','Drift','Bloom','Prism','Mutate','Shuffle']:
+      a=await L(); await p.locator('#panel button',has_text=n).first.tap(); await p.wait_for_timeout(150)
+      if a==await L(): dead.append(n)
+    ok('nine curve buttons change lanes',not dead,str(dead)); await p.locator('#panel button',has_text='Neuro').tap(); await p.wait_for_timeout(900)
+    s1=await p.evaluate('__pig.st.ly.slice(0,4)'); await p.wait_for_timeout(700); s2=await p.evaluate('__pig.st.ly.slice(0,4)'); ok('lanes are running',s1!=s2,str([round(x,2) for x in s2]))
+    await p.locator('.ln.s canvas').scroll_into_view_if_needed(); a=await L(); await p.locator('.ln.s canvas').click(position={'x':100,'y':30}); ok('tap edits the curve',a!=await L()); await p.screenshot(path='/tmp/k2.png')
+    for t in ('Lowest','Highest','Depth','Smooth','Bloom spread'):
+      a=await p.evaluate('JSON.stringify(__pig.P)'); r=p.locator('#panel .row',has_text=t); await r.locator('button').nth(1 if t=='Smooth' else 0).click(); ok('lane '+t,a!=await p.evaluate('JSON.stringify(__pig.P)'),await r.locator('b').inner_text())
+    await p.locator('#panel button',has_text='Map by touch').scroll_into_view_if_needed(); await p.locator('#panel button',has_text='Map by touch').tap(); await p.locator('#tabs button',has_text='FX').tap(); await p.wait_for_timeout(300); await p.screenshot(path='/tmp/k3.png'); await p.locator('#panel .row span',has_text='Flange').tap(); ok('map by touch',await p.evaluate("__pig.P.lanes.some(l=>l.t==='chFb')")); await p.locator('#tabs button',has_text='Motion').tap(); await p.locator('#panel button',has_text='Tap any control').tap()
+    ok('curves fit',await p.evaluate("(()=>{const q=document.querySelector('#panel');return q.scrollWidth<=q.clientWidth})()")); await p.locator('#panel button',has_text='Clear lanes').tap(); await p.locator('#panel button',has_text='Modulators').tap()
     tabs=['Grains','Voice','Motion','FX','Tracks','Takes']; tot=0; bad=[]
     for t in tabs:
       await p.locator('#tabs button',has_text=t).first.tap(); await p.wait_for_timeout(6500 if t=='Takes' else 300); await p.screenshot(path=f'/tmp/t_{t}.png')
@@ -34,13 +49,13 @@ async def main():
           if z==y: bad.append(t+':'+lab+' bar')
     ok(f'{tot} rows respond to -, + and tap',not bad,str(bad))
     sc=await p.evaluate('({r:__pig.S.ready,b:__pig.S.det,n:__pig.S.takes.map(t=>t&&t.map.filter((x,i)=>x!==i).length+"/"+t.map.length)})'); ok('takes are cut',sc['r'],json.dumps(sc))
-    await p.locator('.tk button').first.tap(); await p.wait_for_timeout(1500); a=await p.evaluate('__pig.st.tp'); await p.wait_for_timeout(1000); d=(await p.evaluate('__pig.st.tp'))-a; ok('take plays',abs(d-1)<.15,f'{d:.2f}s per s'); await p.screenshot(path='/tmp/t_Takes2.png')
+    await p.locator('.tk button').first.tap(); await p.wait_for_timeout(1500); a=await p.evaluate('__pig.st.tp'); await p.wait_for_timeout(1000); d=(await p.evaluate('__pig.st.tp'))-a; ok('clock moves',await p.locator('#clk').inner_text()!='00:00',await p.locator('#clk').inner_text()); ok('take plays',abs(d-1)<.15,f'{d:.2f}s per s'); await p.screenshot(path='/tmp/t_Takes2.png')
     await p.locator('#panel').evaluate('e=>e.scrollTop=9999'); await p.wait_for_timeout(200); await p.screenshot(path='/tmp/t_Takes3.png')
     await p.locator('.tk button',has_text='Paint').nth(1).tap(); await p.wait_for_timeout(3000); ok('take painted over columns',await p.evaluate("__pig.T.every(t=>t.own&&t.name.startsWith('Take 2'))")); await p.screenshot(path='/tmp/s2.png')
     await p.tap('#sv'); await p.wait_for_timeout(2500); ok('saved with own audio',await p.evaluate("__pig.P.name")=='Mine 1')
     await p.reload(); await p.wait_for_timeout(4000); ok('reopens with own audio',await p.evaluate("__pig.P.name+__pig.T.filter(t=>t&&t.own).length")=='Mine 18')
     await p.tap('#go'); await p.wait_for_timeout(1500)
-    for k in range(13):
+    for k in range(14):
       await p.tap('#nx'); await p.wait_for_timeout(1800); q=await p.evaluate('[__pig.P.name,__pig.st.ng,__pig.st.load,__pig.T.every(Boolean)]'); ok('canvas',q[1]>0 and q[3] or q[0]=='Blank canvas',str(q))
       if k in(2,5): await p.screenshot(path=f'/tmp/c{k}.png')
     for k in range(8): await p.locator('#panel button',has_text='Surprise').tap(); await p.wait_for_timeout(700)

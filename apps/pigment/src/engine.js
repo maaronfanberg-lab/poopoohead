@@ -45,6 +45,15 @@ function makeEngine(sr,seed){
   const AL=[142,107,379,277].map(x=>Math.round(x*sr/29761)),AP=[0,1].map(c=>AL.map(n=>({b:new Float32Array(n+(c?23:0)),p:0})));
   const C={};let cInit=false;const LA=Math.round(sr*.003),lb=mk(LA+1);let lp=0,lg=1,lh=0,dc=new Float64Array(4);
   const ev=[],EVM=240;let evn=0;const evb=new Float32Array(EVM*6);
+  // curve lanes run on one shared clock and take the place of a control's setting
+  const eb=[0,1,2,3].map(()=>new Float64Array(NP)),lo={},LX=[],LY=[],LI=[];let lbeat=0;
+  function laneAt(d,x,i){if(i>=d.length||d[i][0]>x)i=0;while(i+1<d.length&&d[i+1][0]<=x)i++;laneAt.i=i;const a=d[i],c=a[2];if(c===9)return a[1];const b=d[i+1],x1=b?b[0]:1,y1=b?b[1]:d[0][1];let u=(x-a[0])/(x1-a[0]);if(c>0)u=Math.pow(u,1+c*3);else if(c<0)u=1-Math.pow(1-u,1-c*3);return a[1]+(y1-a[1])*u}
+  function lanes(){for(let e=0;e<4;e++)eb[e].set(em[e].base);for(const k in lo)delete lo[k];const L=P.lanes;if(!L||!L.length)return;const n=P.lb*4,k1=P.ls>0?1-Math.exp(-B/(sr*.6*P.ls*P.ls)):1;
+    for(let i=0;i<L.length;i++){const l=L[i];if(!l.on||!l.d.length)continue;const x=(lbeat/n*l.r)%1;let y=laneAt(l.d,x,LI[i]||0);LI[i]=laneAt.i;y=.5+(y-.5)*P.ld;LY[i]=LY[i]===undefined?y:LY[i]+(y-LY[i])*k1;y=LY[i];LX[i]=x;
+      const k=EP[l.t],d=k!==undefined?EMP[k]:VP.find(q=>q[0]===l.t)||FXP.find(q=>q[0]===l.t);if(!d)continue;let v=den(d,l.lo+(l.hi-l.lo)*y);
+      if(l.t==='tune'&&P.lq){let b=0,bd=99;const w=Math.round(v);for(let z=w-6;z<=w+6;z++)if(key.indexOf(((z%12)+12)%12)>=0&&Math.abs(z-v)<bd){bd=Math.abs(z-v);b=z}v=b}
+      if(k!==undefined){for(let e=0;e<4;e++)if(l.e===4||l.e===e)eb[e][k]=v}else lo[l.t]=v}
+    lbeat+=B/sr*P.bpm/60}
   function setPatch(p){P=p;
     for(let e=0;e<4;e++){const q=p.em[e],E=em[e];for(let i=0;i<NP;i++)E.base[i]=q[EMP[i][0]];E.sync=!!q.sync;E.div=q.div;E.snap=q.snap|0;E.align=!!q.align;E.atk=!!q.atk;E.pat=euclid(q.ek,q.en,q.er)}
     for(let i=0;i<8;i++){tr[i].vol=p.tv[i];tr[i].tune=p.tt[i]}
@@ -62,7 +71,7 @@ function makeEngine(sr,seed){
   const panic=()=>{for(const v of V)v.gate=false};
   function kill(g){ng--;if(g!==ng)for(const k in G)G[k][g]=G[k][ng]}
   function mods(v){ // ten modulators per voice; each may bend the size or speed of the next one
-    const pv=v.pv;for(let e=0;e<4;e++)pv.set(em[e].base,e*NP);v.cut=C.cut;v.res=C.res;let nsz=0,nsp=0;
+    const pv=v.pv;for(let e=0;e<4;e++)pv.set(eb[e],e*NP);v.cut=C.cut;v.res=C.res;let nsz=0,nsp=0;
     for(let m=0;m<10;m++){const M=P.mods[m];if(!M||!M.src){nsz=nsp=0;continue}
       const sp=M.sp*Math.pow(2,nsp*4),sz=Math.max(-1,Math.min(1,M.sz+nsz));nsz=nsp=0;let x=0;const s=M.src,dt=B/sr;
       if(s<=6||s===9){const o=v.ph[m];v.ph[m]+=sp*dt;let wrap=false;if(v.ph[m]>=1){v.ph[m]-=Math.floor(v.ph[m]);wrap=true}const f=v.ph[m];
@@ -160,7 +169,7 @@ function makeEngine(sr,seed){
         const pk=Math.max(Math.abs(l),Math.abs(r));cenv+=(pk>cenv?at:re)*(pk-cenv);const g=Math.pow(Math.max(1,cenv/.06),-.75*cp)*(1+cp*2.2);L[i]+=m*(l*g-L[i]);R[i]+=m*(r*g-R[i])}}}
   function block(oL,oR){
     outL.fill(0);outR.fill(0);sl0.fill(0);sr0.fill(0);if(!P)return;
-    const cs=1-Math.exp(-B/(.02*sr));for(const d of VP)C[d[0]]+=(P.v[d[0]]-C[d[0]])*(cInit?cs:1);for(const d of FXP)C[d[0]]+=(P.fx[d[0]]-C[d[0]])*(cInit?cs:1);cInit=true;
+    const cs=1-Math.exp(-B/(.02*sr));lanes();for(const d of VP){const k=d[0];C[k]+=((lo[k]===undefined?P.v[k]:lo[k])-C[k])*(cInit?cs:1)}for(const d of FXP){const k=d[0];C[k]+=((lo[k]===undefined?P.fx[k]:lo[k])-C[k])*(cInit?cs:1)}cInit=true;
     for(let c=0;c<64;c++)if(cg[c]!==cgt[c]){const q=em[cem[c]].base,T=q[cgt[c]>cg[c]?EP.fin:EP.fout],s=B/sr/T;cg[c]=cgt[c]>cg[c]?Math.min(1,cg[c]+s):Math.max(0,cg[c]-s)}
     const envs=[];for(let i=0;i<NV;i++){const v=V[i];if(!v.on)continue;mods(v);const e0=v.env,dt=B/sr;
       if(!v.gate)v.env*=Math.exp(-dt/(P.v.r/4));else if(v.st===1){v.env+=dt/P.v.a;if(v.env>=1){v.env=1;v.st=2}}else v.env+=(P.v.s-v.env)*(1-Math.exp(-dt/(P.v.d/3)));
@@ -178,7 +187,7 @@ function makeEngine(sr,seed){
   return{block,setPatch,setCells,noteOn,noteOff,panic,setTrack(i,t){for(let g=ng-1;g>=0;g--)if(G.t[g]===i)kill(g);Object.assign(tr[i],t)},setCap(n){cap=Math.max(24,Math.min(MAXG,n))},
     setTape(t){if(!t){tape=null;return}tape={p:t.p||0,n:t.n,d:t.d.map(d=>({L:d.L,R:d.R,g:d.g,c:0}))}},tapeGain(i,g){if(tape&&tape.d[i])tape.d[i].g=g},
     startRec(s){rec={L:new Float32Array(Math.round(s*sr)),R:new Float32Array(Math.round(s*sr)),i:0}},stopRec(){const r=rec;rec=null;return r&&{L:r.L.subarray(0,r.i),R:r.R.subarray(0,r.i)}},recDone:()=>rec&&rec.done,recPos:()=>rec?rec.i/sr:0,
-    events(){const e=evb.slice(0,evn*6);evn=0;return e},stats:()=>({ng,cap,dropped,voices:V.filter(v=>v.on).length,clock,tp:tape?tape.p/sr:0,mod:(v=>v?Array.from({length:10},(_,m)=>v['m'+m]||0):null)(V.find(v=>v.on&&v.gate))}),V,G,tr,em,C}}
+    events(){const e=evb.slice(0,evn*6);evn=0;return e},stats:()=>({lx:LX.slice(0,P&&P.lanes?P.lanes.length:0),ly:LY.slice(0,12),lbeat,ng,cap,dropped,voices:V.filter(v=>v.on).length,clock,tp:tape?tape.p/sr:0,mod:(v=>v?Array.from({length:10},(_,m)=>v['m'+m]||0):null)(V.find(v=>v.on&&v.gate))}),V,G,tr,em,C}}
 // half-band copies for clean upward pitch shifts
 function mips(L,R){const out=[[L,R]];const K=15,h=[];let sm=0;for(let i=-K;i<=K;i++){const s=i?Math.sin(Math.PI*i*.46)/(Math.PI*i):.46,w=.42+.5*Math.cos(Math.PI*i/(K+1))+.08*Math.cos(2*Math.PI*i/(K+1));h.push(s*w);sm+=s*w}
   for(let l=1;l<4;l++){out.push(out[l-1].map(x=>{const n=(x.length>>1)+4,y=new Float32Array(n);for(let i=0;i<n;i++){let a=0,c=i*2;for(let k=-K;k<=K;k++){const j=c+k;if(j>=0&&j<x.length)a+=x[j]*h[k+K]}y[i]=a/sm}return y}))}return out}
