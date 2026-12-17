@@ -1,0 +1,2 @@
+const fs=require('fs'),r=f=>fs.readFileSync(__dirname+'/'+f,'utf8');let h=r('page.html');for(const[k,f]of[['ENGINE','engine.js'],['PRESETS','presets.js'],['LENS','lens.js'],['UI','ui.js']]){const a='/*'+k+'*/';if(h.split(a).length!==2)throw k;h=h.replace(a,()=>r(f))}
+if(/<\/script/i.test(r('engine.js')+r('ui.js')+r('lens.js')))throw'script end tag in source';fs.writeFileSync(__dirname+'/../../apps/halation.html',h);console.log(h.length,'bytes');
