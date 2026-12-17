@@ -1,3 +1,6 @@
+const HN=[8,12,16,24,32,40];
+// frequencies of the tubes in the hall, lowest first: whole-number multiples, a chain of pure 3:2, powers of the golden ratio, primes, whole-number divisions
+function hallF(t,N,r,F){const PR=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,163,167,173];for(let i=0;i<N;i++){let f;if(t===0)f=r*(i+1);else if(t===1){const o=Math.log2(1.5)*(i%7);f=r*Math.pow(2,o-Math.floor(o)+Math.floor(i/7))}else if(t===2){const o=i*Math.log2(1.6180339887)/4.6;f=r*Math.pow(2,(o-Math.floor(o))*4.6)}else if(t===3)f=r*PR[i]/2;else f=r*N/(i+1);F[i]=f}const G=Array.from(F.slice(0,N)).sort((a,b)=>a-b);for(let i=0;i<N;i++){let f=G[i];while(f>2300)f/=2;F[i]=f}}
 // HALATION engine. Core: Umbra, stereo-per-voice hybrid synth falling into a 16-line orthogonal feedback-delay void.
 const LIST=(()=>{const L=[];
 const c=(id,g,n,min,max,def,tap,unit)=>L.push({id,g,n,min,max,def,tap:tap||0,unit:unit||'%'});
@@ -56,6 +59,7 @@ e('cH','Chord','Chord',['Off','Octave','Fifth','Power','Minor','Major','Sus 2','
 const NUM=[...Array(16)].map((_,i)=>i+1+'');e('pN','Arp','Pattern length',NUM,15);e('pK','Arp','Pulses',NUM,15);e('pRo','Arp','Rotate',['0','1','2','3','4','5','6','7'],0);c('pSw','Arp','Swing',0,.6,0);
 const SQ=['rest'];for(let i=-12;i<=12;i++)SQ.push((i>0?'+':i<0?'−':'')+Math.abs(i));e('sqN','Riff','Riff length',NUM,7);for(let i=0;i<16;i++)e('sq'+i,'_sq','Step '+(i+1),SQ,[13,0,16,20,0,25,23,20,13,0,15,18,0,20,25,18][i]);
 c('dMix','Echo','Mix',0,1,0);e('dT','Echo','Time',['1/32','1/16','1/8 T','1/8','1/8 dot','1/4','1/4 dot','1/2'],4);c('dFb','Echo','Feedback',0,.96,.45);c('dTone','Echo','Tone',0,1,.6);c('dPP','Echo','Ping pong',0,1,1);c('dWob','Echo','Wobble',0,1,.15);
+e('yOn','_path','Play',['Off','On'],0);e('yP','Path','Path',['Lorenz','Rössler','Duffing','Drift'],0);c('yPc','Path','Pace',.04,3,.17,1,'x');e('yK','Path','Tubes at once',['1','2','3','4'],1);e('yW','Path','Paths',['One','Two','Three'],1);e('yT','Path','Tube lengths',['Harmonic','Pure fifths','Golden','Primes','Undertone'],1);e('yN','Path','Tubes in hall',HN.map(String),3);c('yR','Path','Longest tube',25,130,55,1,'Hz');e('yM','Path','Root moves',['Never','1 min','2 min','5 min','10 min'],2);c('yG','Path','Gusts',0,1,.5);
 c('oBas','Output','Bass',0,12,0,0,'dB');c('oMon','Output','Bass to centre',0,1,0);
 return L})();
 const IX={};LIST.forEach((p,i)=>IX[p.id]=i);
@@ -130,7 +134,7 @@ function start1(note,vel,root){let v=null;for(const u of V)if(u.on&&u.note===not
 function noteOn(n,v){if(latch&&phys.size===0){for(const h of held)stop(h.n);held.length=0}phys.add(n);if(!held.some(h=>h.n===n))held.push({n,v});if(P[I.pM]<.5)start(n,v);else if(held.length===1)arpT=0}
 function noteOff(n){phys.delete(n);if(latch)return;const i=held.findIndex(h=>h.n===n);if(i>=0)held.splice(i,1);if(P[I.pM]<.5)stop(n)}
 function setLatch(b){latch=b;if(!b){for(let i=held.length-1;i>=0;i--)if(!phys.has(held[i].n)){stop(held[i].n);held.splice(i,1)}}}
-function allOff(){pend.length=0;held.length=0;phys.clear();arpOff.length=0;for(const u of V)u.gate=false}
+function allOff(){for(const w of yw)w.c.length=0;yHold.clear();pend.length=0;held.length=0;phys.clear();arpOff.length=0;for(const u of V)u.gate=false}
 let arpWas=0;const h0=h=>h[0].v*(arpI%4?.82:1);
 function arp(){const m=P[I.pM]|0;if(m!==arpWas){if(arpWas===0){for(const h of held)stop(h.n);arpT=0}else if(m===0){for(const a of arpOff)stop(a.n);arpOff.length=0;for(const h of held)start(h.n,h.v)}arpWas=m}
  if(!m)return;for(let i=arpOff.length-1;i>=0;i--)if((arpOff[i].t-=CB)<=0){stop(arpOff[i].n);arpOff.splice(i,1)}
@@ -330,6 +334,30 @@ function strum(){for(let i=pend.length-1;i>=0;i--)if((pend[i].t-=CB)<=0){const q
 const euclid=i=>{const n=(P[I.pN]|0)+1,k=Math.min(n,(P[I.pK]|0)+1);if(k===n)return true;i=((i+(P[I.pRo]|0))%n+n)%n;return(i*k)%n<k};
 // ---- bass shelf and mono floor
 const lz=new Float64Array(2);const lkS=1-Math.exp(-TAU*105/sr);
+
+// ---- the player: chaotic paths wander over the floor of the hall; whichever tubes stand nearest are the ones that sound
+const yX=[],yD=[];for(let i=0;i<40;i++){const a=i*.6180339887+.31,b=i*.7548776662+.17;yX.push((a-Math.floor(a))*2-1);yD.push(b-Math.floor(b))}
+const yw=[0,1,2].map(()=>({s:[0,0,0],t:0,x:0,d:.5,sp:0,c:[]})),yHold=new Map(),yH=new Float64Array(40);let yRo=1,yRt=0,yC=0,yR0=1;
+const yrn=()=>(yR0=(yR0*16807)%2147483647)/2147483647;
+function reseed(s){yR0=(Math.abs(s|0)%2147483000)+1;for(let i=0;i<5;i++)yrn();yRo=1;yRt=0;for(const w of yw){w.s=[yrn()*2-1,yrn()*2-1,yrn()];w.t=yrn()*400;w.seed=true}}
+const yDX=(p,s,t)=>{const[x,y,z]=s;return p===0?[10*(y-x),x*(28-z)-y,x*y-8/3*z]:p===1?[-y-z,x+.2*y,.2+z*(x-5.7)]:[y,x-x*x*x-.2*y+.3*Math.cos(t),0]};
+function yMove(w,j,dt){const p=P[I.yP]|0,pace=S[I.yPc]*[1,.4,.66][j],ox=w.x,od=w.d;
+ if(p===3){w.t+=dt*pace*.8;const t=w.t;w.x=.6*Math.sin(t)+.38*Math.sin(t*Math.SQRT2+1.1+j);w.d=.5+.3*Math.sin(t*PH*.5+j*2)+.19*Math.sin(t*Math.sqrt(3)+.4)}
+ else{let T=dt*pace*[.34,1.7,1.5][p];if(w.seed||w.p!==p){w.p=p;w.seed=false;w.s=p===0?[w.s[0]%1*8+1,w.s[1]%1*8,20]:p===1?[w.s[0]%1*4+1,w.s[1]%1*4,.1]:[w.s[0]%1,w.s[1]%1*.5,0];for(let i=0;i<2500;i++)yRK(w,p,.01)}
+  const n=Math.max(1,Math.ceil(T/.01));for(let i=0;i<n;i++)yRK(w,p,T/n);const s=w.s;if(!(Math.abs(s[0])+Math.abs(s[1])+Math.abs(s[2])<1e3)){w.s=[1,1,p===0?20:.1]}
+  if(p===0){w.x=s[0]/20;w.d=(s[2]-3)/44}else if(p===1){w.x=(s[0]-1.2)/10;w.d=(s[1]+10.5)/18.5}else{w.x=s[0]/1.5;w.d=.5+s[1]/2.2}}
+ w.x=cl(w.x,-1,1);w.d=cl(w.d,0,1);const v=Math.hypot((w.x-ox)*.5,w.d-od)/dt/Math.max(.02,pace);w.sp+=(Math.min(1,v*2.2)-w.sp)*.2}
+function yRK(w,p,h){const s=w.s,k1=yDX(p,s,w.t),a=s.map((v,i)=>v+h/2*k1[i]),k2=yDX(p,a,w.t+h/2),b=s.map((v,i)=>v+h/2*k2[i]),k3=yDX(p,b,w.t+h/2),c=s.map((v,i)=>v+h*k3[i]),k4=yDX(p,c,w.t+h);for(let i=0;i<3;i++)s[i]+=h/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i]);w.t+=h}
+const yOff=i=>{const h=yHold.get(i);if(h&&--h.c<=0){yHold.delete(i);noteOff(h.n)}};
+function wind(){if(P[I.yOn]<.5){for(const w of yw){for(const c of w.c)yOff(c.i);w.c.length=0}return}
+ if(++yC<8)return;yC=0;const dt=CB*8/sr,N=HN[P[I.yN]|0],M=[0,1,2,5,10][P[I.yM]|0]*60;
+ if(M){yRt+=dt;if(yRt>=M){yRt=0;yRo*=[1.5,2/3,4/3,.75,1.25,.8][Math.floor(yrn()*6)];while(yRo>1.42)yRo/=2;while(yRo<.71)yRo*=2}}else yRo=1;
+ hallF(P[I.yT]|0,N,S[I.yR]*yRo,yH);const nw=(P[I.yW]|0)+1;
+ for(let j=0;j<3;j++){const w=yw[j];if(j>=nw){for(const c of w.c)yOff(c.i);w.c.length=0;continue}yMove(w,j,dt);
+  const lo=j===2?N>>1:0,hi=j===1?Math.max(3,Math.round(N*.22)):N,k=j?1:(P[I.yK]|0)+1,near=[];
+  for(let i=lo;i<hi;i++){const on=w.c.some(c=>c.i===i);let d=Math.hypot((yX[i]-w.x)*.5,yD[i]-w.d)*(on?.82:1);near.push([d,i])}near.sort((a,b)=>a[0]-b[0]);near.length=k;
+  for(let q=w.c.length-1;q>=0;q--){const c=w.c[q];c.t+=dt;if(c.t>.3&&!near.some(a=>a[1]===c.i)||c.i>=N){yOff(c.i);w.c.splice(q,1)}}
+  for(const[,i]of near)if(w.c.length<k&&!w.c.some(c=>c.i===i)){w.c.push({i,t:0});const h=yHold.get(i);if(h)h.c++;else{const n=69+12*Math.log2(yH[i]/440),g=S[I.yG],v=cl(.72+g*(w.sp-.45)*1.1,.12,1)*(j===2?.75:1);yHold.set(i,{n,c:1});noteOn(n,v)}}}}
 // ==== THE VOID ====
 const NL=16,DN=32768,DM=DN-1,D=[],dl=new Float64Array(NL),dT=new Float64Array(NL),gL=new Float64Array(NL).fill(.9),gM=new Float64Array(NL).fill(.9),gH=new Float64Array(NL).fill(.9),z1=new Float64Array(NL),z2=new Float64Array(NL),x=new Float64Array(NL),eL=new Float64Array(NL);
 for(let i=0;i<NL;i++)D.push(new Float32Array(DN));
@@ -397,7 +425,7 @@ const pbL=new Float64Array(CB),pbR=new Float64Array(CB);let pk0=0,lg0=1,hold=1;c
 let mx0=S[I.vMix],vo0=0,quiet=0;
 function block(oL,oR,off){clock+=CB;
  for(let i=0;i<S.length;i++)if(smooth[i]){const d=P[i]-S[i];if(d!==0)S[i]=Math.abs(d)<1e-6*(1+Math.abs(P[i]))?P[i]:S[i]+d*kS}else S[i]=P[i];
- if(pend.length)strum();arp();lfo(0);lfo(1);lfo(2);lfo(3);ran();bl.fill(0);br.fill(0);bl2o=bl;br2=br;for(const v of V){if(v.on)voice(v);else if(v.tb.E>0){tI[0].fill(0);tI[1].fill(0)}if(v.tmx>1e-4||v.tb.E>0)tube(v)}
+ if(P[I.yOn]>.5||yHold.size)wind();if(pend.length)strum();arp();lfo(0);lfo(1);lfo(2);lfo(3);ran();bl.fill(0);br.fill(0);bl2o=bl;br2=br;for(const v of V){if(v.on)voice(v);else if(v.tb.E>0){tI[0].fill(0);tI[1].fill(0)}if(v.tmx>1e-4||v.tb.E>0)tube(v)}
  const a=lastV.modL,b=lastV.modR;const q=1-Math.exp(-CB/(.03*sr));
  if(!lastV.on)mods(lastV);gMix+=((a[12]+b[12])*.5-gMix)*q;gEdge+=((a[13]+b[13])*.5-gEdge)*q;gSize+=((a[14]+b[14])*.5-gSize)*q;gEch+=((a[26]+b[26])*.5-gEch)*q;echo();
  voidBlock();
@@ -410,5 +438,5 @@ function clearVoid(){for(const B of D)B.fill(0);z1.fill(0);z2.fill(0);hc.fill(0)
 function tubeInfo(){const L=V.filter(v=>v.tb.E>1e-7&&v.tb.tuned);const o=new Float32Array(L.length*86);L.forEach((v,i)=>{const b=i*86,t=v.tb;o[b]=v.note;o[b+1]=CS/(2*t.f[0]);o[b+2]=t.two>1e-3?CS/(2*t.f[1]):0;o[b+3]=t.rf;o[b+4]=t.a;o[b+5]=t.E;snapTube(v,0,o,b+6);if(t.two>1e-3)snapTube(v,1,o,b+46)});return o}
 function reset(){clearVoid();for(const v of V){v.on=false;v.z.fill(0);v.zx.fill(0);v.odc.fill(0);v.ip.fill(0);v.fp.fill(0)}lz.fill(0)}
 return{P,S,V,block,noteOn,noteOff,setLatch,allOff,clearVoid,set(i,v){if(v===v)P[i]=v<LIST[i].min?LIST[i].min:v>LIST[i].max?LIST[i].max:v},snap(){S.set(P)},setCap(n){cap=n},getCap:()=>cap,
- info:()=>({lines:Array.from(eL,e=>Math.sqrt(e/CB)),v:V.filter(v=>v.on).length,n:V.filter(v=>v.on&&v.gate).map(v=>v.note),lfo:[LL[0],LR[0],LL[1],LR[1]],tb:tubeInfo(),vv:V.filter(v=>v.on).map(v=>[v.note,v.env]),m:[lastV.mL[0],lastV.mR[0],lastV.mL[1],lastV.mR[1]],mt:lastV.mt.slice(),on:lastV.on,gr:lg0,tail:tailE.slice(),frz}),
- _wt:WT,_coef:tubeCoef,_loss:lossNp,_void:{D,dl,x}}}
+ info:()=>({lines:Array.from(eL,e=>Math.sqrt(e/CB)),v:V.filter(v=>v.on).length,n:V.filter(v=>v.on&&v.gate).map(v=>v.note),lfo:[LL[0],LR[0],LL[1],LR[1]],ro:yRo,w:yw.slice(0,(P[I.yW]|0)+1).map(w=>[w.x,w.d,w.sp]),tb:tubeInfo(),vv:V.filter(v=>v.on).map(v=>[v.note,v.env]),m:[lastV.mL[0],lastV.mR[0],lastV.mL[1],lastV.mR[1]],mt:lastV.mt.slice(),on:lastV.on,gr:lg0,tail:tailE.slice(),frz}),
+ _wt:WT,reseed,_yw:yw,_coef:tubeCoef,_loss:lossNp,_void:{D,dl,x}}}

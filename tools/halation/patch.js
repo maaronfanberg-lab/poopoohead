@@ -2,6 +2,10 @@
 const fs=require('fs'),d=__dirname;let s=fs.readFileSync(d+'/umbra-core.js','utf8');let n=0;
 const ed=(a,b)=>{const k=s.split(a).length-1;if(k!==1)throw new Error('edit '+n+' matched '+k+' times: '+a.slice(0,80));s=s.replace(a,()=>b);n++};
 ed("// UMBRA engine:","// HALATION engine. Core: Umbra,");
+s=`const HN=[8,12,16,24,32,40];
+// frequencies of the tubes in the hall, lowest first: whole-number multiples, a chain of pure 3:2, powers of the golden ratio, primes, whole-number divisions
+function hallF(t,N,r,F){const PR=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,163,167,173];for(let i=0;i<N;i++){let f;if(t===0)f=r*(i+1);else if(t===1){const o=Math.log2(1.5)*(i%7);f=r*Math.pow(2,o-Math.floor(o)+Math.floor(i/7))}else if(t===2){const o=i*Math.log2(1.6180339887)/4.6;f=r*Math.pow(2,(o-Math.floor(o))*4.6)}else if(t===3)f=r*PR[i]/2;else f=r*N/(i+1);F[i]=f}const G=Array.from(F.slice(0,N)).sort((a,b)=>a-b);for(let i=0;i<N;i++){let f=G[i];while(f>2300)f/=2;F[i]=f}}
+`+s;
 const TABS="['Saw Square','Bessel','Formant','Primes','Weierstrass','Logistic','Zeta','Thue Morse','Chebyshev','Kepler','Van der Pol','Cantor']";
 ed("e('wTab','Wave','Table',['Saw Square','Bessel','Formant','Primes','Weierstrass','Logistic'],0);","const TN="+TABS+";e('wTab','Wave','Table',TN,0);");
 ed("['Off','Low pass','Band pass','High pass','Comb']","['Off','Low pass','Band pass','High pass','Comb','Low pass 24','Notch','Vowel']");
@@ -27,6 +31,7 @@ e('cH','Chord','Chord',['Off','Octave','Fifth','Power','Minor','Major','Sus 2','
 const NUM=[...Array(16)].map((_,i)=>i+1+'');e('pN','Arp','Pattern length',NUM,15);e('pK','Arp','Pulses',NUM,15);e('pRo','Arp','Rotate',['0','1','2','3','4','5','6','7'],0);c('pSw','Arp','Swing',0,.6,0);
 const SQ=['rest'];for(let i=-12;i<=12;i++)SQ.push((i>0?'+':i<0?'−':'')+Math.abs(i));e('sqN','Riff','Riff length',NUM,7);for(let i=0;i<16;i++)e('sq'+i,'_sq','Step '+(i+1),SQ,[13,0,16,20,0,25,23,20,13,0,15,18,0,20,25,18][i]);
 c('dMix','Echo','Mix',0,1,0);e('dT','Echo','Time',['1/32','1/16','1/8 T','1/8','1/8 dot','1/4','1/4 dot','1/2'],4);c('dFb','Echo','Feedback',0,.96,.45);c('dTone','Echo','Tone',0,1,.6);c('dPP','Echo','Ping pong',0,1,1);c('dWob','Echo','Wobble',0,1,.15);
+e('yOn','_path','Play',['Off','On'],0);e('yP','Path','Path',['Lorenz','Rössler','Duffing','Drift'],0);c('yPc','Path','Pace',.04,3,.17,1,'x');e('yK','Path','Tubes at once',['1','2','3','4'],1);e('yW','Path','Paths',['One','Two','Three'],1);e('yT','Path','Tube lengths',['Harmonic','Pure fifths','Golden','Primes','Undertone'],1);e('yN','Path','Tubes in hall',HN.map(String),3);c('yR','Path','Longest tube',25,130,55,1,'Hz');e('yM','Path','Root moves',['Never','1 min','2 min','5 min','10 min'],2);c('yG','Path','Gusts',0,1,.5);
 c('oBas','Output','Bass',0,12,0,0,'dB');c('oMon','Output','Bass to centre',0,1,0);
 return L})();
 const IX`);
@@ -54,7 +59,7 @@ ed("if(n<cap)for(const u of V)if(!u.on){v=u;break}","if(n<cap)for(const u of V)i
 ed("v.mt[0]=v.mt[1]=0;v.te=1;","v.mt[0]=v.mt[1]=v.mt[2]=v.mt[3]=0;v.te=1;v.root=root;v.e3s=0;v.e3w=0;v.e3=0;");
 ed("v.ampL=v.ampR=0;v.fresh=true;","v.ampL=v.ampR=0;v.fresh=v.fresh2=true;v.zx.fill(0);v.odc.fill(0);v.ip.fill(0);v.fp.fill(0);v.ih.fill(0);v.ic.fill(0);");
 ed("function stop(note){for(const u of V)if(u.on&&u.note===note)u.gate=false}\n","");
-ed("function allOff(){held.length=0;","function allOff(){pend.length=0;held.length=0;");
+ed("function allOff(){held.length=0;","function allOff(){for(const w of yw)w.c.length=0;yHold.clear();pend.length=0;held.length=0;");
 ed("/60/S[I.bpm]*sr;arpT+=len;".replace('/60','*60'),"*60/S[I.bpm]*sr;arpT+=S[I.pSw]>0?len*(1+(arpI&1?-1:1)*S[I.pSw]):len;");
 ed("if(rnd()<=P[I.pP]&&P[I.pP]>0){","if(rnd()<=P[I.pP]&&P[I.pP]>0&&euclid(arpI)){");
 ed("play(walk)}else{const o=12*(arpI%oc);","play(walk)}else if(m===5){const q=P[I.sq0+arpI%((P[I.sqN]|0)+1)]|0;if(q){const n=hs[0].n+q-13+12*(Math.floor(arpI/((P[I.sqN]|0)+1))%oc);for(let i=arpOff.length-1;i>=0;i--)if(arpOff[i].n===n)arpOff.splice(i,1);start(n,h0(hs));arpOff.push({n,t:len*P[I.pG]})}}else{const o=12*(arpI%oc);");
@@ -76,15 +81,15 @@ ed("sp=S[b0+4]*.5;\n","sp=S[b0+4]*.5,dq=S[q?I.q2D:I.q1D];if(dq>1e-3)driveX(v,q,d
 ed("   else{const bi=q*2+c,B=v.cb[bi]","   else if(ty>4)filtX(v,o,ty,q*12+c*6,f,rs);\n   else{const bi=q*2+c,B=v.cb[bi]");
 ed(" if(!v.gate)v.st=3;\n"," if(!v.gate)v.st=3;v.tmx=cl(S[I.tM]+(mL[22]+mR[22])*.5,0,1);const td=v.tmx>1e-4?Math.cos(v.tmx*Math.PI/2):1,iL=tI[0],iR=tI[1];\n");
 ed("bl[i]+=vl[i]*e*aL;br[i]+=vr[i]*e*aR}","const q=vl[i]*e*aL,r=vr[i]*e*aR;iL[i]=q;iR[i]=r;bl[i]+=td*q;br[i]+=td*r}");
-ed("// ==== THE VOID ====",fs.readFileSync(d+'/add.js','utf8').replace(/const mkTube=.*\n/,'')+"// ==== THE VOID ====");
+ed("// ==== THE VOID ====",fs.readFileSync(d+'/add.js','utf8').replace(/const mkTube=.*\n/,'')+fs.readFileSync(d+'/wind.js','utf8')+"// ==== THE VOID ====");
 // block
-ed("arp();lfo(0);lfo(1);ran();bl.fill(0);br.fill(0);for(const v of V)if(v.on)voice(v);","if(pend.length)strum();arp();lfo(0);lfo(1);lfo(2);lfo(3);ran();bl.fill(0);br.fill(0);bl2o=bl;br2=br;for(const v of V){if(v.on)voice(v);else if(v.tb.E>0){tI[0].fill(0);tI[1].fill(0)}if(v.tmx>1e-4||v.tb.E>0)tube(v)}");
+ed("arp();lfo(0);lfo(1);ran();bl.fill(0);br.fill(0);for(const v of V)if(v.on)voice(v);","if(P[I.yOn]>.5||yHold.size)wind();if(pend.length)strum();arp();lfo(0);lfo(1);lfo(2);lfo(3);ran();bl.fill(0);br.fill(0);bl2o=bl;br2=br;for(const v of V){if(v.on)voice(v);else if(v.tb.E>0){tI[0].fill(0);tI[1].fill(0)}if(v.tmx>1e-4||v.tb.E>0)tube(v)}");
 ed("gSize+=((a[14]+b[14])*.5-gSize)*q;","gSize+=((a[14]+b[14])*.5-gSize)*q;gEch+=((a[26]+b[26])*.5-gEch)*q;echo();");
 ed("br[i]=br[i]*d+wr[i]*e;const p=","br[i]=br[i]*d+wr[i]*e;if(bsh||bmo){lz[0]+=lkS*(bl[i]-lz[0]);lz[1]+=lkS*(br[i]-lz[1]);const m=(lz[0]-lz[1])*.5*bmo;bl[i]+=lz[0]*bsh-m;br[i]+=lz[1]*bsh+m}const p=");
 ed("let pk=0;const dm=","let pk=0;const bsh=S[I.oBas]>.01?Math.pow(10,S[I.oBas]/20)-1:0,bmo=S[I.oMon]>.001?S[I.oMon]:0;const dm=");
 ed("tailE[0]=tailE[1]=0;pxL=pxR=0}","tailE[0]=tailE[1]=0;pxL=pxR=0;eb[0].fill(0);eb[1].fill(0);ez.fill(0);for(const v of V){for(const b of v.tb.b)b.fill(0);v.tb.lp.fill(0);v.tb.E=0;v.tb.tuned=false}}");
 ed("v.on=false;v.z.fill(0)}","v.on=false;v.z.fill(0);v.zx.fill(0);v.odc.fill(0);v.ip.fill(0);v.fp.fill(0)}lz.fill(0)");
-ed("lfo:[LL[0],LR[0],LL[1],LR[1]]","lfo:[LL[0],LR[0],LL[1],LR[1]],tb:tubeInfo(),vv:V.filter(v=>v.on).map(v=>[v.note,v.env])");
+ed("lfo:[LL[0],LR[0],LL[1],LR[1]]","lfo:[LL[0],LR[0],LL[1],LR[1]],ro:yRo,w:yw.slice(0,(P[I.yW]|0)+1).map(w=>[w.x,w.d,w.sp]),tb:tubeInfo(),vv:V.filter(v=>v.on).map(v=>[v.note,v.env])");
 ed("function reset(){","function tubeInfo(){const L=V.filter(v=>v.tb.E>1e-7&&v.tb.tuned);const o=new Float32Array(L.length*86);L.forEach((v,i)=>{const b=i*86,t=v.tb;o[b]=v.note;o[b+1]=CS/(2*t.f[0]);o[b+2]=t.two>1e-3?CS/(2*t.f[1]):0;o[b+3]=t.rf;o[b+4]=t.a;o[b+5]=t.E;snapTube(v,0,o,b+6);if(t.two>1e-3)snapTube(v,1,o,b+46)});return o}\nfunction reset(){");
-ed("_wt:WT,","_wt:WT,_coef:tubeCoef,_loss:lossNp,");
+ed("_wt:WT,","_wt:WT,reseed,_yw:yw,_coef:tubeCoef,_loss:lossNp,");
 fs.writeFileSync(d+'/engine.js',s);console.log(n+' edits applied,',s.length,'bytes');
