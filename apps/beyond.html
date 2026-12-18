@@ -43,7 +43,7 @@ canvas{width:100%;height:190px;display:block}
  <canvas id="eqc" style="height:150px"></canvas>
  <div id="eqBands" class="seg" style="flex-wrap:wrap;margin-top:8px"></div>
  <div class="row"><span class="lb" id="eqSel">50 Hz</span><span class="st"><button id="eqM">−</button><span id="eqV">0 dB</span><button id="eqP">+</button></span></div>
- <div class="row"><span class="lb">Headroom</span><span id="eqHr" class="lb">0.0 dB</span></div>
+ <div class="row"><span class="lb">Limiter</span><span id="eqHr" class="lb">idle</span></div>
 </div>
 
 <div class="card">
@@ -363,7 +363,7 @@ function buildEQ(){eqIn=ctx.createGain();eqHead=ctx.createGain();
 const eqActive=()=>EQ.on&&EQ.g.some(v=>v!==0);
 function routeEQ(){if(!ctx||!eqIn)return;const want=eqActive();
  EQF.forEach((f,i)=>eqBq[i].gain.value=EQ.g[i]);
- const hr=want?-Math.max(0,eqPeak()):0;eqHead.gain.value=Math.pow(10,hr/20);$('eqHr').textContent=hr.toFixed(1)+' dB';
+ eqHead.gain.value=1; // no make-room cut: a boost raises its band and leaves the rest alone; the limiter catches peaks
  if(want===eqRouted)return;eqIn.disconnect();eqBq.forEach(b=>b.disconnect());eqHead.disconnect();
  if(want){let n=eqIn;for(const b of eqBq){n.connect(b);n=b}n.connect(eqHead);eqHead.connect(eqOut)}else eqIn.connect(eqOut);
  eqRouted=want}
@@ -390,6 +390,7 @@ $('eqM').onclick=()=>{EQ.g[EQ.sel]=clamp(EQ.g[EQ.sel]-1,-12,12);eqChanged()};
 $('eqP').onclick=()=>{EQ.g[EQ.sel]=clamp(EQ.g[EQ.sel]+1,-12,12);eqChanged()};
 $('eqFlat').onclick=()=>{EQ.g=EQF.map(()=>0);eqChanged()};
 $('eqOn').onclick=()=>{EQ.on=!EQ.on;eqChanged()};
+setInterval(()=>{if(!lim)return;const d=lim.reduction;$('eqHr').textContent=d<-0.1?d.toFixed(1)+' dB':'idle'},250);
 eqc.addEventListener('click',e=>{if(!eqc._x)return;const r=eqc.getBoundingClientRect(),px=e.clientX-r.left;let bi=0,bd=1e9;EQF.forEach((f,i)=>{const d=Math.abs(eqc._x(f)-px);if(d<bd){bd=d;bi=i}});EQ.sel=bi;eqUI()});
 
 /* ---------- prediction plot: separation at the ears, full head model taken as reality ---------- */
