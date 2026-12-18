@@ -39,6 +39,14 @@ canvas{width:100%;height:190px;display:block}
 <div class="card" id="ctl"></div>
 
 <div class="card">
+ <div class="row"><span class="lb">Equalizer</span><span class="st"><button id="eqFlat">Flat</button><button id="eqOn">On</button></span></div>
+ <canvas id="eqc" style="height:150px"></canvas>
+ <div id="eqBands" class="seg" style="flex-wrap:wrap;margin-top:8px"></div>
+ <div class="row"><span class="lb" id="eqSel">50 Hz</span><span class="st"><button id="eqM">−</button><span id="eqV">0 dB</span><button id="eqP">+</button></span></div>
+ <div class="row"><span class="lb">Headroom</span><span id="eqHr" class="lb">0.0 dB</span></div>
+</div>
+
+<div class="card">
  <div class="row"><span class="lb">Which speaker is which</span><span class="st"><button id="idL">L</button><button id="idR">R</button></span></div>
  <div class="row"><span class="lb">Blind test</span><span class="st"><button id="bx1">C</button><span>vs</span><button id="bx2">D</button></span></div>
  <div class="row"><button id="bGo" style="flex:1">New round</button></div>
@@ -327,10 +335,10 @@ let ctx=null,inp,tst=null,src,dry,conv=[],cg=[],lim,slot=0,ready=false;
 function ensureAudio(){if(ctx){ctx.resume();return}
  ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'playback'});
  src=ctx.createMediaElementSource(au);inp=ctx.createGain();src.connect(inp);
- lim=ctx.createDynamicsCompressor();lim.threshold.value=-2;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=0.002;lim.release.value=0.08;lim.connect(ctx.destination);
- dry=ctx.createGain();inp.connect(dry);dry.connect(lim);
+ lim=ctx.createDynamicsCompressor();lim.threshold.value=-2;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=0.002;lim.release.value=0.08;lim.connect(ctx.destination);buildEQ();
+ dry=ctx.createGain();inp.connect(dry);dry.connect(eqIn);
  for(let i=0;i<2;i++){const c=ctx.createConvolver();c.normalize=false;c.channelCount=2;c.channelCountMode='explicit';c.channelInterpretation='discrete';
-  const g=ctx.createGain();g.gain.value=0;inp.connect(c);c.connect(g);g.connect(lim);conv.push(c);cg.push(g)}
+  const g=ctx.createGain();g.gain.value=0;inp.connect(c);c.connect(g);g.connect(eqIn);conv.push(c);cg.push(g)}
  ready=true;apply(true)}
 let cache={};
 function filtersFor(m){const key=m+JSON.stringify(P)+(ctx?ctx.sampleRate:48000);if(cache.key===key)return cache;
@@ -344,6 +352,45 @@ function apply(now){
  const n=1-slot;conv[n].buffer=b;
  setTimeout(()=>{const t2=ctx.currentTime;cg[n].gain.setTargetAtTime(f.gain,t2,T);cg[slot].gain.setTargetAtTime(0,t2,T);dry.gain.setTargetAtTime(0,t2,T);slot=n},30);
 }
+
+/* ---------- equalizer: 13 peaking bands, 50 Hz – 12.5 kHz, ±12 dB. Flat or Off = chain bypassed entirely ---------- */
+const EQF=[50,80,125,200,315,500,800,1250,2000,3150,5000,8000,12500],EQQ=2.1;
+let EQ={on:true,g:EQF.map(()=>0),sel:0};try{const e=JSON.parse(localStorage.getItem('beyond.eq')||'null');if(e&&e.g&&e.g.length===EQF.length)EQ=e}catch(e){}
+let eqIn,eqBq=[],eqHead,eqOut,eqRouted=null;
+function buildEQ(){eqIn=ctx.createGain();eqHead=ctx.createGain();
+ eqBq=EQF.map(f=>{const b=ctx.createBiquadFilter();b.type='peaking';b.frequency.value=f;b.Q.value=EQQ;b.gain.value=0;return b});
+ eqOut=ctx.createGain();eqOut.connect(lim);routeEQ()}
+const eqActive=()=>EQ.on&&EQ.g.some(v=>v!==0);
+function routeEQ(){if(!ctx||!eqIn)return;const want=eqActive();
+ EQF.forEach((f,i)=>eqBq[i].gain.value=EQ.g[i]);
+ const hr=want?-Math.max(0,eqPeak()):0;eqHead.gain.value=Math.pow(10,hr/20);$('eqHr').textContent=hr.toFixed(1)+' dB';
+ if(want===eqRouted)return;eqIn.disconnect();eqBq.forEach(b=>b.disconnect());eqHead.disconnect();
+ if(want){let n=eqIn;for(const b of eqBq){n.connect(b);n=b}n.connect(eqHead);eqHead.connect(eqOut)}else eqIn.connect(eqOut);
+ eqRouted=want}
+// cascade response: the browser's own biquads once audio exists, else the same RBJ peaking formula
+function eqResp(F){const out=new Float64Array(F.length);
+ if(eqBq.length){const fr=Float32Array.from(F),m=new Float32Array(F.length),p=new Float32Array(F.length);eqBq.forEach((b,i)=>{b.gain.value=EQ.g[i];b.getFrequencyResponse(fr,m,p);for(let k=0;k<F.length;k++)out[k]+=20*Math.log10(m[k])});return out}
+ const sr=48000;EQF.forEach((f0,i)=>{const A=Math.pow(10,EQ.g[i]/40),w0=2*Math.PI*f0/sr,al=Math.sin(w0)/(2*EQQ),c=Math.cos(w0);
+  const b=[1+al*A,-2*c,1-al*A],a=[1+al/A,-2*c,1-al/A];
+  F.forEach((f,k)=>{const w=2*Math.PI*f/sr,h=q=>{const re=q[0]+q[1]*Math.cos(w)+q[2]*Math.cos(2*w),im=-q[1]*Math.sin(w)-q[2]*Math.sin(2*w);return re*re+im*im};out[k]+=10*Math.log10(h(b)/h(a))})});return out}
+function eqPeak(){const F=[];for(let f=20;f<20000;f*=1.01)F.push(f);return Math.max(...eqResp(F))}
+const eqc=$('eqc'),eg=eqc.getContext('2d');
+function drawEQ(){const W=eqc.clientWidth,H=eqc.clientHeight,dpr=Math.min(2,devicePixelRatio||1);eqc.width=W*dpr;eqc.height=H*dpr;eg.setTransform(dpr,0,0,dpr,0,0);eg.clearRect(0,0,W,H);
+ const x=f=>8+(W-16)*Math.log(f/30)/Math.log(20000/30),y=d=>H/2-d*(H/2-12)/14;
+ eg.strokeStyle='#1c2033';eg.fillStyle='#5d6385';eg.font='11px system-ui';
+ for(const d of [-12,-6,0,6,12]){eg.beginPath();eg.moveTo(8,y(d));eg.lineTo(W-8,y(d));eg.stroke();eg.fillText((d>0?'+':'')+d,10,y(d)-2)}
+ const F=[];for(let f=30;f<20000;f*=1.02)F.push(f);const R=eqResp(F);
+ eg.strokeStyle=EQ.on?'#9b8cff':'#5d6385';eg.lineWidth=2;eg.beginPath();F.forEach((f,i)=>i?eg.lineTo(x(f),y(R[i])):eg.moveTo(x(f),y(R[i])));eg.stroke();
+ EQF.forEach((f,i)=>{eg.fillStyle=i===EQ.sel?'#ffb08a':'#9b8cff';eg.beginPath();eg.arc(x(f),y(EQ.g[i]),i===EQ.sel?6:4,0,7);eg.fill()});eqc._x=x}
+const fmtF=f=>f>=1000?(f/1000)+' kHz':f+' Hz';
+function eqUI(){const bx=$('eqBands');bx.innerHTML='';EQF.forEach((f,i)=>{const b=document.createElement('button');b.textContent=f>=1000?(f/1000)+'k':f;b.style.flex='1 0 14%';b.style.padding='7px 0';if(i===EQ.sel)b.className='on';b.onclick=()=>{EQ.sel=i;eqUI()};bx.appendChild(b)});
+ $('eqSel').textContent=fmtF(EQF[EQ.sel]);const v=EQ.g[EQ.sel];$('eqV').textContent=(v>0?'+':'')+v+' dB';$('eqOn').className=EQ.on?'on':'';$('eqOn').textContent=EQ.on?'On':'Off';drawEQ()}
+function eqChanged(){try{localStorage.setItem('beyond.eq',JSON.stringify(EQ))}catch(e){}routeEQ();eqUI()}
+$('eqM').onclick=()=>{EQ.g[EQ.sel]=clamp(EQ.g[EQ.sel]-1,-12,12);eqChanged()};
+$('eqP').onclick=()=>{EQ.g[EQ.sel]=clamp(EQ.g[EQ.sel]+1,-12,12);eqChanged()};
+$('eqFlat').onclick=()=>{EQ.g=EQF.map(()=>0);eqChanged()};
+$('eqOn').onclick=()=>{EQ.on=!EQ.on;eqChanged()};
+eqc.addEventListener('click',e=>{if(!eqc._x)return;const r=eqc.getBoundingClientRect(),px=e.clientX-r.left;let bi=0,bd=1e9;EQF.forEach((f,i)=>{const d=Math.abs(eqc._x(f)-px);if(d<bd){bd=d;bi=i}});EQ.sel=bi;eqUI()});
 
 /* ---------- prediction plot: separation at the ears, full head model taken as reality ---------- */
 const cv=$('cv'),g=cv.getContext('2d');let curves=null;
@@ -411,7 +458,7 @@ $('testB').onclick=()=>{ensureAudio();au.pause();if(tst){tst.stop();tst=null;$('
  tst=ctx.createBufferSource();tst.buffer=testBuf();tst.loop=true;tst.connect(inp);tst.start();$('testB').className='on';$('tT').textContent='Test sounds';$('tA').textContent='left bursts, right bursts, clicks sweeping left to right'};
 $('filesB').onclick=()=>$('files').click();
 $('files').addEventListener('change',e=>{const fs=[...e.target.files];if(!fs.length)return;tracks=fs.map(f=>({id:'local',title:f.name.replace(/\.[^.]+$/,''),user:{name:'On this phone'},file:f}));cur=-1;list();playIdx(0);e.target.value=''});
-buildCtl();setMode(mode);addEventListener('resize',draw);
+buildCtl();setMode(mode);eqUI();addEventListener('resize',()=>{draw();drawEQ()});
 load('/tracks/trending','Trending on Audius');
-window.__b=()=>({P,mode,ctx,conv,cg,dry,filtersFor});
+window.__b=()=>({P,mode,ctx,conv,cg,dry,filtersFor,EQ,eqBq,eqHead,eqIn,eqOut,routeEQ,eqPeak,eqResp});
 </script></body></html>
