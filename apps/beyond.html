@@ -55,6 +55,7 @@ canvas{width:100%;height:190px;display:block}
 </div>
 
 <div class="card">
+ <div class="seg" id="srcSeg" style="margin-bottom:6px"><button data-s="audius">Audius</button><button data-s="archive">Internet Archive</button></div>
  <form id="sf"><input id="q" type="search" placeholder="Search Audius" autocomplete="off"><button>Search</button></form>
  <div class="seg" style="margin-top:6px"><button id="trend">Trending</button><button id="testB">Test sounds</button><button id="filesB">Files</button></div><input id="files" type="file" accept="audio/*" multiple hidden>
  <ol id="list"></ol>
@@ -437,12 +438,38 @@ const mmss=t=>{t=Math.max(0,t|0);return(t/60|0)+':'+String(t%60).padStart(2,'0')
 function list(){const ol=$('list');ol.innerHTML='';tracks.forEach((t,i)=>{const li=document.createElement('li');if(i===cur)li.className='cur';
  const a=document.createElement('div');a.textContent=t.title;const s=document.createElement('span');s.textContent=(t.user&&t.user.name||'')+(t.duration?' · '+mmss(t.duration):'');a.appendChild(document.createElement('br'));a.appendChild(s);li.appendChild(a);li.onclick=()=>playIdx(i);ol.appendChild(li)})}
 async function load(p,label){$('msg').textContent='Loading…';try{tracks=(await api(p)).filter(t=>t&&t.id&&t.is_streamable!==false);$('msg').textContent=tracks.length?label:'No tracks found';list()}catch(e){$('msg').textContent='Audius did not answer ('+e.message+'). Try again.'}}
-async function playIdx(i){if(!tracks[i])return;cur=i;const t=tracks[i];ensureAudio();if(tst){tst.stop();tst=null;$('testB').className=''}if(t.file){au.src=URL.createObjectURL(t.file)}else au.src=H+'/v1/tracks/'+encodeURIComponent(t.id)+'/stream?app_name='+APP;
+/* ---------- Internet Archive: search items, open one to list its MP3s; play from the file's own server (no redirect) ---------- */
+const IA='https://archive.org';let SRC='audius',iaResults=null;try{SRC=localStorage.getItem('beyond.src')||'audius'}catch(e){}
+const one=v=>Array.isArray(v)?v[0]:v;
+async function iaSearch(q,label){$('msg').textContent='Loading…';
+ try{const u=IA+'/advancedsearch.php?q='+encodeURIComponent('('+q+') AND mediatype:audio')+'&fl[]=identifier&fl[]=title&fl[]=creator&sort[]=downloads+desc&rows=40&output=json';
+  const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);const d=(await r.json()).response.docs||[];
+  tracks=iaResults=d.map(x=>({ia:x.identifier,title:one(x.title)||x.identifier,user:{name:one(x.creator)||'Internet Archive'},album:true}));cur=-1;
+  $('msg').textContent=tracks.length?label+' — tap one to open it':'Nothing found';list()}catch(e){$('msg').textContent='Internet Archive did not answer ('+e.message+'). Try again.'}}
+async function iaOpen(t){$('msg').textContent='Opening…';
+ try{const r=await fetch(IA+'/metadata/'+encodeURIComponent(t.ia));if(!r.ok)throw new Error('HTTP '+r.status);const m=await r.json();
+  const fs=(m.files||[]).filter(f=>/mp3/i.test(f.format||'')&&/\.mp3$/i.test(f.name));
+  const best=fs.filter(f=>/VBR/i.test(f.format)).length?fs.filter(f=>/VBR/i.test(f.format)):fs;
+  best.sort((a,b)=>(parseInt(a.track)||0)-(parseInt(b.track)||0)||a.name.localeCompare(b.name,undefined,{numeric:true}));
+  const path=f=>f.name.split('/').map(encodeURIComponent).join('/');
+  const base=m.d1&&m.dir?'https://'+m.d1+m.dir.split('/').map(encodeURIComponent).join('/'):IA+'/download/'+encodeURIComponent(t.ia);
+  const dur=v=>{if(!v)return 0;if(String(v).includes(':')){const p=String(v).split(':').map(Number);return p.reduce((a,b)=>a*60+b,0)}return +v};
+  if(!best.length){$('msg').textContent='No MP3s in that one — try another';return}
+  tracks=[{back:true,title:'‹ Back to results',user:{name:''}}].concat(best.map(f=>({url:base+'/'+path(f),title:f.title||f.name.replace(/\.mp3$/i,''),user:{name:one(f.creator)||t.user.name},duration:dur(f.length)})));
+  cur=-1;list();$('msg').textContent=t.title;playIdx(1)}catch(e){$('msg').textContent='Could not open it ('+e.message+')'}}
+function setSrc(s0){SRC=s0;try{localStorage.setItem('beyond.src',SRC)}catch(e){}
+ [...$('srcSeg').children].forEach(b=>b.className=b.dataset.s===SRC?'on':'');
+ $('q').placeholder=SRC==='audius'?'Search Audius':'Search Internet Archive';$('trend').textContent=SRC==='audius'?'Trending':'Debussy'}
+[...$('srcSeg').children].forEach(b=>b.onclick=()=>{setSrc(b.dataset.s);$('trend').onclick()});
+async function playIdx(i){if(!tracks[i])return;const t0=tracks[i];
+ if(t0.back){tracks=iaResults||[];cur=-1;list();$('msg').textContent='Internet Archive results';return}
+ if(t0.album){iaOpen(t0);return}
+ cur=i;const t=tracks[i];ensureAudio();if(tst){tst.stop();tst=null;$('testB').className=''}if(t.file){au.src=URL.createObjectURL(t.file)}else if(t.url){au.src=t.url}else au.src=H+'/v1/tracks/'+encodeURIComponent(t.id)+'/stream?app_name='+APP;
  try{await au.play()}catch(e){$('msg').textContent='Tap ▶ to start'}$('tT').textContent=t.title;$('tA').textContent=t.user&&t.user.name||'';list()}
-$('sf').addEventListener('submit',e=>{e.preventDefault();const q=$('q').value.trim();if(q)load('/tracks/search?query='+encodeURIComponent(q),'Results for “'+q+'”')});
-$('trend').onclick=()=>load('/tracks/trending','Trending on Audius');
+$('sf').addEventListener('submit',e=>{e.preventDefault();const q=$('q').value.trim();if(!q)return;if(SRC==='archive')iaSearch(q,'Results for “'+q+'”');else load('/tracks/search?query='+encodeURIComponent(q),'Results for “'+q+'”')});
+$('trend').onclick=()=>SRC==='archive'?iaSearch('debussy','Debussy'):load('/tracks/trending','Trending on Audius');setSrc(SRC);
 $('play').onclick=()=>{ensureAudio();if(cur<0){if(tracks.length)playIdx(0);return}if(au.paused)au.play().catch(()=>{});else au.pause()};
-$('next').onclick=()=>{if(tracks.length)playIdx((cur+1)%tracks.length)};
+$('next').onclick=()=>{const n=tracks.length;if(!n)return;for(let k=1;k<=n;k++){const j=(cur+k)%n;if(!tracks[j].back&&!tracks[j].album){playIdx(j);return}}};
 au.addEventListener('ended',()=>$('next').onclick());
 au.addEventListener('play',()=>$('play').textContent='❚❚');au.addEventListener('pause',()=>$('play').textContent='▶');
 au.addEventListener('error',()=>{if(cur<0)return;$('msg').textContent='That track would not stream. Trying the next one.';setTimeout(()=>$('next').onclick(),800)});
@@ -460,6 +487,6 @@ $('testB').onclick=()=>{ensureAudio();au.pause();if(tst){tst.stop();tst=null;$('
 $('filesB').onclick=()=>$('files').click();
 $('files').addEventListener('change',e=>{const fs=[...e.target.files];if(!fs.length)return;tracks=fs.map(f=>({id:'local',title:f.name.replace(/\.[^.]+$/,''),user:{name:'On this phone'},file:f}));cur=-1;list();playIdx(0);e.target.value=''});
 buildCtl();setMode(mode);eqUI();addEventListener('resize',()=>{draw();drawEQ()});
-load('/tracks/trending','Trending on Audius');
+$('trend').onclick();
 window.__b=()=>({P,mode,ctx,conv,cg,dry,filtersFor,EQ,eqBq,eqHead,eqIn,eqOut,routeEQ,eqPeak,eqResp});
 </script></body></html>
