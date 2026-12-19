@@ -31,7 +31,7 @@ canvas{width:100%;height:190px;display:block}
 <h1>Beyond</h1>
 
 <div class="card">
- <div class="seg" id="modes"><button data-m="A">A Plain</button><button data-m="B">B Widen</button><button data-m="C">C Simple</button><button data-m="D">D Head</button></div>
+ <div class="seg" id="modes"><button data-m="A">A Plain</button><button data-m="B">B Widen</button><button data-m="C">C Simple</button><button data-m="D">D Head</button><button data-m="E">E Other head</button></div>
  <canvas id="cv"></canvas>
  <div class="num"><div><b id="nA">–</b><small>plain stereo</small></div><div><b id="nM">–</b><small id="nML">this mode</small></div><div><b id="nR">–</b><small>head 2 cm off</small></div></div>
 </div>
@@ -91,7 +91,7 @@ const XTC = (() => {
   // H = -(rho/mu) e^{-i mu rho} Σ (2m+1) P_m(cos th) h_m(mu rho) / h'_m(mu)   (normalised to free field at the centre)
   function sphereH(mu, rho, th) {
     if (mu < 1e-6) return [1, 0];
-    const M = Math.min(260, Math.ceil(mu * 1.3 + 40));
+    const M = Math.min(1600, Math.ceil(mu * 1.3 + 40));
     const [ar, ai] = hankel(mu * rho, M), [br, bi] = hankel(mu, M + 1);
     const x = Math.cos(th);
     let P0 = 1, P1 = x, sr = 0, si = 0, small = 0;
@@ -175,6 +175,19 @@ const XTC = (() => {
     return out;
   }
 
+  // Binaural matrix of an imagined head: B[i][j] = ear i of a rigid sphere of radius av, virtual source j at ±az, rho radii away.
+  // Normalised to free field at the head centre (DFT convention), so only the head's own delays and shadowing remain.
+  function plantVirtual(av, az, f, rho) {
+    const mu = 2 * Math.PI * f / C * av, out = [[0, 0], [0, 0]];
+    const src = [[Math.sin(az), -Math.cos(az)], [-Math.sin(az), -Math.cos(az)]]; // 0 = listener's left, facing -y
+    const ears = [[Math.sin(EAR_AZ), -Math.cos(EAR_AZ)], [-Math.sin(EAR_AZ), -Math.cos(EAR_AZ)]];
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+      const th = Math.acos(Math.max(-1, Math.min(1, src[j][0] * ears[i][0] + src[j][1] * ears[i][1])));
+      const h = sphereH(mu, rho, th); out[i][j] = [h[0], -h[1]];
+    }
+    return out;
+  }
+
   // ---- 2x2 complex helpers: matrices as [[[re,im],[re,im]],[...]]
   const cm = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
   const cc = a => [a[0], -a[1]];
@@ -226,11 +239,16 @@ const XTC = (() => {
     if (inv) for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
   }
 
-  const NFFT = 1024, TAPS = 512, DELAY = 160;
+  const XTC_NFFT = 1024, XTC_TAPS = 512, XTC_DELAY = 160;
 
   // Design the 4 FIRs for a mode. Returns {taps:[w00,w01,w10,w11] Float32Array(TAPS), spec, info}
   // mode: 'A' identity, 'B' conventional widening, 'C' symmetric simple-model XTC, 'D' asymmetric head-aware XTC
   function design(p, sr, mode) {
+    let NFFT = XTC_NFFT, TAPS = XTC_TAPS, DELAY = XTC_DELAY;
+    if (mode === 'E') { // room for the imagined head's lead and lag
+      const lead = Math.ceil(1.6 * p.vhead / C * sr), lag = Math.ceil(2.2 * p.vhead / C * sr);
+      DELAY = 160 + lead; TAPS = 512; while (TAPS < DELAY + lag + 512) TAPS *= 2; NFFT = 2 * TAPS;
+    }
     const nb = NFFT / 2 + 1, Wspec = [];
     const G = Math.pow(10, p.boost / 20), s = p.strength;
     let lamMax = 0, capped = 0;
@@ -240,6 +258,13 @@ const XTC = (() => {
       const bw = bandW(f, p.fc, p.fu) * s;
       let W;
       if (mode === 'A' || bw === 0 || f === 0) W = I;
+      else if (mode === 'E') {
+        const H = plantFull(p, f), B = plantVirtual(p.vhead, 30 * Math.PI / 180, f, 20);
+        const T = [[cm(B[0][0], dl), cm(B[0][1], dl)], [cm(B[1][0], dl), cm(B[1][1], dl)]];
+        const r = cappedInv(H, T, G);
+        if (r.lam > 1e-10) capped++;
+        W = [[0, 1].map(j => ca(cm([bw, 0], r.W[0][j]), cm([1 - bw, 0], I[0][j]))), [0, 1].map(j => ca(cm([bw, 0], r.W[1][j]), cm([1 - bw, 0], I[1][j])))];
+      }
       else if (mode === 'B') {
         const g = p.widen * bw / 2; // L' = L + g(L-R), R' = R + g(R-L)
         W = [[cm([1 + g, 0], dl), cm([-g, 0], dl)], [cm([-g, 0], dl), cm([1 + g, 0], dl)]];
@@ -261,12 +286,12 @@ const XTC = (() => {
       fft(re, im, true);
       const t = new Float32Array(TAPS); let lost = 0, tot = 0;
       for (let n = 0; n < NFFT; n++) { tot += re[n] * re[n]; if (n >= TAPS) lost += re[n] * re[n]; }
-      const fade = 96;
+      const fade = Math.min(96, TAPS >> 3);
       for (let n = 0; n < TAPS; n++) { const w = n >= TAPS - fade ? 0.5 + 0.5 * Math.cos(Math.PI * (n - (TAPS - fade)) / fade) : 1; t[n] = re[n] * w; }
       t.lost = tot > 0 ? lost / tot : 0;
       taps.push(t);
     }
-    return { taps, info: { capped, nb, lamMax, lost: Math.max(...taps.map(t => t.lost)) } };
+    return { taps, info: { capped, nb, lamMax, NFFT, TAPS, DELAY, lost: Math.max(...taps.map(t => t.lost)) } };
   }
 
   // Frequency response of FIR taps at f
@@ -293,15 +318,13 @@ const XTC = (() => {
   // worst-case peak gain of each output row (sum |taps|)
   function peakDb(taps) { const r0 = taps[0].reduce((s, x) => s + Math.abs(x), 0) + taps[1].reduce((s, x) => s + Math.abs(x), 0); const r1 = taps[2].reduce((s, x) => s + Math.abs(x), 0) + taps[3].reduce((s, x) => s + Math.abs(x), 0); return 20 * Math.log10(Math.max(r0, r1)); }
 
-  return { C, sphereH, brownDuda, piston, geometry, plantFull, plantSimple, design, firAt, tapsMatrixAt, separationAt, matchGain, peakDb, sigmaMax, bandW, fft, mm, NFFT, TAPS, DELAY };
+  return { C, plantVirtual, NFFT: XTC_NFFT, TAPS: XTC_TAPS, DELAY: XTC_DELAY, sphereH, brownDuda, piston, geometry, plantFull, plantSimple, design, firAt, tapsMatrixAt, separationAt, matchGain, peakDb, sigmaMax, bandW, fft, mm };
 })();
-
-
 </script>
 <script>
 const $=id=>document.getElementById(id),clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const PHONES={se:0.125,e17:0.135};
-const P={sep:0.125,dist:0.35,off:0,head:0.0875,earpieceLeft:true,rEar:0.003,rBot:0.005,bal:0,directivity:true,model:'series',fc:500,fu:8000,boost:6,strength:1,widen:1};
+const P={vhead:1.0,sep:0.125,dist:0.35,off:0,head:0.0875,earpieceLeft:true,rEar:0.003,rBot:0.005,bal:0,directivity:true,model:'series',fc:500,fu:8000,boost:6,strength:1,widen:1};
 try{Object.assign(P,JSON.parse(localStorage.getItem('beyond.p')||'{}'))}catch(e){}
 let mode='D';try{mode=localStorage.getItem('beyond.m')||'D'}catch(e){}
 const save=()=>{try{localStorage.setItem('beyond.p',JSON.stringify(P));localStorage.setItem('beyond.m',mode)}catch(e){}};
@@ -318,7 +341,12 @@ const CTL=[
  ['Strength','strength',0,1,0.1,v=>Math.round(v*100)+'%'],
  ['Bottom vs earpiece','bal',-6,6,0.5,v=>(v>0?'+':'')+v+' dB'],
 ];
+const HEADS=[[0.01,'Mouse 1 cm'],[0.03,'Cat 3 cm'],[0.0875,'Human 8.75 cm'],[0.15,'Horse 15 cm'],[0.4,'Elephant 40 cm'],[1.0,'Giant 1 m'],[2.0,'Titan 2 m']];
 function buildCtl(){const c=$('ctl');c.innerHTML='';
+ {const r=document.createElement('div');r.className='row';r.innerHTML='<span class="lb">Other head (mode E)</span><span class="st"><button>−</button><span style="min-width:118px"></span><button>+</button></span>';
+  const [m,,p]=r.querySelectorAll('.st > *'),sp=r.querySelector('.st span');let i=HEADS.findIndex(h=>Math.abs(h[0]-P.vhead)<1e-6);if(i<0)i=5;
+  const show=()=>sp.textContent=HEADS[i][1];show();const go=d=>{i=clamp(i+d,0,HEADS.length-1);P.vhead=HEADS[i][0];show();if(mode!=='E')setMode('E');else changed()};
+  m.onclick=()=>go(-1);p.onclick=()=>go(1);c.appendChild(r)}
  for(const [lb,k,lo,hi,st,fmt] of CTL){const r=document.createElement('div');r.className='row';
   r.innerHTML='<span class="lb">'+lb+'</span><span class="st"><button>−</button><span></span><button>+</button></span>';
   const [m,,p]=r.querySelectorAll('.st > *'),sp=r.querySelector('.st span');
@@ -347,7 +375,7 @@ function filtersFor(m){const key=m+JSON.stringify(P)+(ctx?ctx.sampleRate:48000);
 function apply(now){
  if(!ready)return;const t=ctx.currentTime,T=now?0.005:0.06;
  if(mode==='A'){dry.gain.setTargetAtTime(1,t,T);cg.forEach(g=>g.gain.setTargetAtTime(0,t,T));return}
- const f=filtersFor(mode),b=ctx.createBuffer(4,XTC.TAPS,f.sr);
+ const f=filtersFor(mode),b=ctx.createBuffer(4,f.d.taps[0].length,f.sr);
  // true-stereo convolver (measured in Chrome): ch0 L→L, ch1 L→R, ch2 R→L, ch3 R→R; taps = [W00, W01, W10, W11]
  b.copyToChannel(f.d.taps[0],0);b.copyToChannel(f.d.taps[2],1);b.copyToChannel(f.d.taps[1],2);b.copyToChannel(f.d.taps[3],3);
  const n=1-slot;conv[n].buffer=b;
@@ -413,7 +441,7 @@ function draw(){const W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(2,devicePi
  const ln=(s,c,dash)=>{g.strokeStyle=c;g.lineWidth=2;g.setLineDash(dash||[]);g.beginPath();F.forEach((f,i)=>i?g.lineTo(x(f),y(s[i])):g.moveTo(x(f),y(s[i])));g.stroke();g.setLineDash([])};
  ln(sA,'#5d6385');ln(sR,'#ffb08a',[5,5]);ln(sM,'#9b8cff')}
 
-let tmr=null;function changed(){save();clearTimeout(tmr);tmr=setTimeout(()=>{predict();apply()},150)}
+let tmr=null;function changed(){save();clearTimeout(tmr);tmr=setTimeout(()=>{const t0=performance.now();predict();apply();window.__lastMs=performance.now()-t0},150)}
 function setMode(m){mode=m;[...$('modes').children].forEach(b=>b.className=b.dataset.m===m&&!blind?'on':'');save();predict();apply()}
 [...$('modes').children].forEach(b=>b.onclick=()=>{blind=null;$('bAns').style.display='none';setMode(b.dataset.m)});
 
@@ -441,8 +469,8 @@ async function load(p,label){$('msg').textContent='Loading…';try{tracks=(await
 /* ---------- Internet Archive: search items, open one to list its MP3s; play from the file's own server (no redirect) ---------- */
 const IA='https://archive.org';let SRC='audius',iaResults=null;try{SRC=localStorage.getItem('beyond.src')||'audius'}catch(e){}
 const one=v=>Array.isArray(v)?v[0]:v;
-async function iaSearch(q,label){$('msg').textContent='Loading…';
- try{const u=IA+'/advancedsearch.php?q='+encodeURIComponent('('+q+') AND mediatype:audio')+'&fl[]=identifier&fl[]=title&fl[]=creator&sort[]=downloads+desc&rows=40&output=json';
+async function iaSearch(q,label,page){$('msg').textContent='Loading…';
+ try{const u=IA+'/advancedsearch.php?q='+encodeURIComponent('('+q+') AND mediatype:audio')+'&fl[]=identifier&fl[]=title&fl[]=creator&sort[]=downloads+desc&rows=40&output=json'+(page?'&page='+page:'');
   const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);const d=(await r.json()).response.docs||[];
   tracks=iaResults=d.map(x=>({ia:x.identifier,title:one(x.title)||x.identifier,user:{name:one(x.creator)||'Internet Archive'},album:true}));cur=-1;
   $('msg').textContent=tracks.length?label+' — tap one to open it':'Nothing found';list()}catch(e){$('msg').textContent='Internet Archive did not answer ('+e.message+'). Try again.'}}
@@ -459,7 +487,7 @@ async function iaOpen(t){$('msg').textContent='Opening…';
   cur=-1;list();$('msg').textContent=t.title;playIdx(1)}catch(e){$('msg').textContent='Could not open it ('+e.message+')'}}
 function setSrc(s0){SRC=s0;try{localStorage.setItem('beyond.src',SRC)}catch(e){}
  [...$('srcSeg').children].forEach(b=>b.className=b.dataset.s===SRC?'on':'');
- $('q').placeholder=SRC==='audius'?'Search Audius':'Search Internet Archive';$('trend').textContent=SRC==='audius'?'Trending':'Debussy'}
+ $('q').placeholder=SRC==='audius'?'Search Audius':'Search Internet Archive';$('trend').textContent=SRC==='audius'?'Trending':'Surprise me'}
 [...$('srcSeg').children].forEach(b=>b.onclick=()=>{setSrc(b.dataset.s);$('trend').onclick()});
 async function playIdx(i){if(!tracks[i])return;const t0=tracks[i];
  if(t0.back){tracks=iaResults||[];cur=-1;list();$('msg').textContent='Internet Archive results';return}
@@ -467,7 +495,7 @@ async function playIdx(i){if(!tracks[i])return;const t0=tracks[i];
  cur=i;const t=tracks[i];ensureAudio();if(tst){tst.stop();tst=null;$('testB').className=''}if(t.file){au.src=URL.createObjectURL(t.file)}else if(t.url){au.src=t.url}else au.src=H+'/v1/tracks/'+encodeURIComponent(t.id)+'/stream?app_name='+APP;
  try{await au.play()}catch(e){$('msg').textContent='Tap ▶ to start'}$('tT').textContent=t.title;$('tA').textContent=t.user&&t.user.name||'';list()}
 $('sf').addEventListener('submit',e=>{e.preventDefault();const q=$('q').value.trim();if(!q)return;if(SRC==='archive')iaSearch(q,'Results for “'+q+'”');else load('/tracks/search?query='+encodeURIComponent(q),'Results for “'+q+'”')});
-$('trend').onclick=()=>SRC==='archive'?iaSearch('debussy','Debussy'):load('/tracks/trending','Trending on Audius');setSrc(SRC);
+$('trend').onclick=()=>SRC==='archive'?iaSearch('collection:(etree OR georgeblood OR audio_music OR netlabels)','Surprise',1+Math.floor(Math.random()*50)):load('/tracks/trending','Trending on Audius');setSrc(SRC);
 $('play').onclick=()=>{ensureAudio();if(cur<0){if(tracks.length)playIdx(0);return}if(au.paused)au.play().catch(()=>{});else au.pause()};
 $('next').onclick=()=>{const n=tracks.length;if(!n)return;for(let k=1;k<=n;k++){const j=(cur+k)%n;if(!tracks[j].back&&!tracks[j].album){playIdx(j);return}}};
 au.addEventListener('ended',()=>$('next').onclick());
