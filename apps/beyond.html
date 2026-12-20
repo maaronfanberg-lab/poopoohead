@@ -36,6 +36,8 @@ canvas{width:100%;height:190px;display:block}
  <div class="num"><div><b id="nA">–</b><small>plain stereo</small></div><div><b id="nM">–</b><small id="nML">this mode</small></div><div><b id="nR">–</b><small>head 2 cm off</small></div></div>
 </div>
 
+<div class="card"><div class="row"><span class="lb">Polarity</span><span class="st"><button id="flL">Flip L</button><button id="flR">Flip R</button></span></div></div>
+
 <div class="card" id="ctl"></div>
 
 <div class="card">
@@ -363,11 +365,11 @@ const au=new Audio();au.crossOrigin='anonymous';au.playsInline=true;au.preload='
 let ctx=null,inp,tst=null,src,dry,conv=[],cg=[],lim,slot=0,ready=false;
 function ensureAudio(){if(ctx){ctx.resume();return}
  ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'playback'});
- src=ctx.createMediaElementSource(au);inp=ctx.createGain();src.connect(inp);
+ src=ctx.createMediaElementSource(au);inp=ctx.createGain();inp.channelCount=2;inp.channelCountMode='explicit';inp.channelInterpretation='speakers';src.connect(inp);buildPol();
  lim=ctx.createDynamicsCompressor();lim.threshold.value=-2;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=0.002;lim.release.value=0.08;lim.connect(ctx.destination);buildEQ();
- dry=ctx.createGain();inp.connect(dry);dry.connect(eqIn);
+ dry=ctx.createGain();pre.connect(dry);dry.connect(eqIn);
  for(let i=0;i<2;i++){const c=ctx.createConvolver();c.normalize=false;c.channelCount=2;c.channelCountMode='explicit';c.channelInterpretation='discrete';
-  const g=ctx.createGain();g.gain.value=0;inp.connect(c);c.connect(g);g.connect(eqIn);conv.push(c);cg.push(g)}
+  const g=ctx.createGain();g.gain.value=0;pre.connect(c);c.connect(g);g.connect(eqIn);conv.push(c);cg.push(g)}
  ready=true;apply(true)}
 let cache={};
 function filtersFor(m){const key=m+JSON.stringify(P)+(ctx?ctx.sampleRate:48000);if(cache.key===key)return cache;
@@ -516,5 +518,14 @@ $('filesB').onclick=()=>$('files').click();
 $('files').addEventListener('change',e=>{const fs=[...e.target.files];if(!fs.length)return;tracks=fs.map(f=>({id:'local',title:f.name.replace(/\.[^.]+$/,''),user:{name:'On this phone'},file:f}));cur=-1;list();playIdx(0);e.target.value=''});
 buildCtl();setMode(mode);eqUI();addEventListener('resize',()=>{draw();drawEQ()});
 $('trend').onclick();
-window.__b=()=>({P,mode,ctx,conv,cg,dry,filtersFor,EQ,eqBq,eqHead,eqIn,eqOut,routeEQ,eqPeak,eqResp});
+/* ---------- polarity: flip each input side before processing. Neither flipped = wired straight through ---------- */
+let pre,polSp,polG=[],polMg,polRouted=null;
+function buildPol(){pre=ctx.createGain();polSp=ctx.createChannelSplitter(2);polMg=ctx.createChannelMerger(2);
+ polG=[0,1].map(i=>{const g=ctx.createGain();polSp.connect(g,i);g.connect(polMg,0,i);return g});routePol()}
+function routePol(){$('flL').className=P.flipL?'on':'';$('flR').className=P.flipR?'on':'';if(!ctx||!pre)return;
+ polG[0].gain.value=P.flipL?-1:1;polG[1].gain.value=P.flipR?-1:1;const want=!!(P.flipL||P.flipR);if(want===polRouted)return;
+ inp.disconnect();polMg.disconnect();if(want){inp.connect(polSp);polMg.connect(pre)}else inp.connect(pre);
+ if(tst)tst.connect(inp);polRouted=want}
+$('flL').onclick=()=>{P.flipL=!P.flipL;save();routePol()};$('flR').onclick=()=>{P.flipR=!P.flipR;save();routePol()};routePol();
+window.__b=()=>({pre,inp,routePol,P,mode,ctx,conv,cg,dry,filtersFor,EQ,eqBq,eqHead,eqIn,eqOut,routeEQ,eqPeak,eqResp});
 </script></body></html>
