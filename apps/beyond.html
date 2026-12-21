@@ -177,15 +177,37 @@ const XTC = (() => {
     return out;
   }
 
+  // ---- media for the imagined head.
+  // Mars (Maurice et al., Nature 2022): ~240 m/s below 240 Hz, ~251 m/s above (single CO2 relaxation, fR ≈ 240 Hz);
+  // amplitude attenuation α (1/m) fitted to the measured bands 0.21 (3–6 kHz), 0.34 (6–11 kHz), 0.43 (11–15 kHz): α = −1.538 + 0.2078 ln f, ≥ 0.
+  // Water: 1480 m/s, and the head is acoustically transparent (tissue ≈ water impedance): ears are bare points, no shadow.
+  const MEDIA = {
+    air:   { c: () => C, alpha: () => 0, transparent: false },
+    mars:  { c: f => 240 + 11 / (1 + (240 / Math.max(f, 1)) ** 2), alpha: f => Math.max(0, -1.538 + 0.2078 * Math.log(Math.max(f, 1))), transparent: false },
+    water: { c: () => 1480, alpha: () => 0, transparent: true },
+  };
+  const SRC_DIST = 3; // metres from the imagined head to the virtual players
+  // what the medium does on the way from the players to the head, the same for both ears: absorption and dispersion
+  // (referenced to the medium's fastest speed so it stays causal)
+  function mediumPath(medium, f) {
+    const M = MEDIA[medium] || MEDIA.air; if (medium !== 'mars' || f <= 0) return [1, 0];
+    const a = Math.exp(-M.alpha(f) * SRC_DIST), ph = -2 * Math.PI * f * SRC_DIST * (1 / M.c(f) - 1 / 251);
+    return [a * Math.cos(ph), a * Math.sin(ph)];
+  }
+
   // Binaural matrix of an imagined head: B[i][j] = ear i of a rigid sphere of radius av, virtual source j at ±az, rho radii away.
   // Normalised to free field at the head centre (DFT convention), so only the head's own delays and shadowing remain.
-  function plantVirtual(av, az, f, rho) {
-    const mu = 2 * Math.PI * f / C * av, out = [[0, 0], [0, 0]];
+  function plantVirtual(av, az, f, rho, medium) {
+    const M = MEDIA[medium] || MEDIA.air, c = M.c(f), mu = 2 * Math.PI * f / c * av, out = [[0, 0], [0, 0]];
     const src = [[Math.sin(az), -Math.cos(az)], [-Math.sin(az), -Math.cos(az)]]; // 0 = listener's left, facing -y
     const ears = [[Math.sin(EAR_AZ), -Math.cos(EAR_AZ)], [-Math.sin(EAR_AZ), -Math.cos(EAR_AZ)]];
     for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
       const th = Math.acos(Math.max(-1, Math.min(1, src[j][0] * ears[i][0] + src[j][1] * ears[i][1])));
-      const h = sphereH(mu, rho, th); out[i][j] = [h[0], -h[1]];
+      if (M.transparent) { // bare points at the ear positions; path difference relative to the centre
+        const R = rho * av, sx = src[j][0] * R, sy = src[j][1] * R, ex = ears[i][0] * av, ey = ears[i][1] * av;
+        const r1 = Math.hypot(sx - ex, sy - ey), ph = -2 * Math.PI * f / c * (r1 - R);
+        out[i][j] = [R / r1 * Math.cos(ph), R / r1 * Math.sin(ph)];
+      } else { const h = sphereH(mu, rho, th); out[i][j] = [h[0], -h[1]]; }
     }
     return out;
   }
@@ -248,7 +270,8 @@ const XTC = (() => {
   function design(p, sr, mode) {
     let NFFT = XTC_NFFT, TAPS = XTC_TAPS, DELAY = XTC_DELAY;
     if (mode === 'E') { // room for the imagined head's lead and lag
-      const lead = Math.ceil(1.6 * p.vhead / C * sr), lag = Math.ceil(2.2 * p.vhead / C * sr);
+      const cmin = p.medium === 'mars' ? 240 : p.medium === 'water' ? 1480 : C;
+      const lead = Math.ceil(1.6 * p.vhead / cmin * sr), lag = Math.ceil(2.2 * p.vhead / cmin * sr) + (p.medium === 'mars' ? Math.ceil(0.6e-3 * sr) : 0);
       DELAY = 160 + lead; TAPS = 512; while (TAPS < DELAY + lag + 512) TAPS *= 2; NFFT = 2 * TAPS;
     }
     const nb = NFFT / 2 + 1, Wspec = [];
@@ -261,7 +284,7 @@ const XTC = (() => {
       let W;
       if (mode === 'A' || bw === 0 || f === 0) W = I;
       else if (mode === 'E') {
-        const H = plantFull(p, f), B = plantVirtual(p.vhead, 30 * Math.PI / 180, f, 20);
+        const H = plantFull(p, f), B = plantVirtual(p.vhead, 30 * Math.PI / 180, f, 20, p.medium);
         const T = [[cm(B[0][0], dl), cm(B[0][1], dl)], [cm(B[1][0], dl), cm(B[1][1], dl)]];
         const r = cappedInv(H, T, G);
         if (r.lam > 1e-10) capped++;
@@ -278,6 +301,7 @@ const XTC = (() => {
         lamMax = Math.max(lamMax, r.lam);
         W = [[0, 1].map(j => ca(cm([bw, 0], r.W[0][j]), cm([1 - bw, 0], I[0][j]))), [0, 1].map(j => ca(cm([bw, 0], r.W[1][j]), cm([1 - bw, 0], I[1][j])))];
       }
+      if (mode === 'E' && p.medium === 'mars') { const m = mediumPath('mars', f); W = W.map(row => row.map(z => cm(z, m))); }
       Wspec.push(W);
     }
     const taps = [];
@@ -320,13 +344,13 @@ const XTC = (() => {
   // worst-case peak gain of each output row (sum |taps|)
   function peakDb(taps) { const r0 = taps[0].reduce((s, x) => s + Math.abs(x), 0) + taps[1].reduce((s, x) => s + Math.abs(x), 0); const r1 = taps[2].reduce((s, x) => s + Math.abs(x), 0) + taps[3].reduce((s, x) => s + Math.abs(x), 0); return 20 * Math.log10(Math.max(r0, r1)); }
 
-  return { C, plantVirtual, NFFT: XTC_NFFT, TAPS: XTC_TAPS, DELAY: XTC_DELAY, sphereH, brownDuda, piston, geometry, plantFull, plantSimple, design, firAt, tapsMatrixAt, separationAt, matchGain, peakDb, sigmaMax, bandW, fft, mm };
+  return { C, MEDIA, mediumPath, SRC_DIST, plantVirtual, NFFT: XTC_NFFT, TAPS: XTC_TAPS, DELAY: XTC_DELAY, sphereH, brownDuda, piston, geometry, plantFull, plantSimple, design, firAt, tapsMatrixAt, separationAt, matchGain, peakDb, sigmaMax, bandW, fft, mm };
 })();
 </script>
 <script>
 const $=id=>document.getElementById(id),clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const PHONES={se:0.125,e17:0.135};
-const P={vhead:1.0,sep:0.125,dist:0.35,off:0,head:0.0875,earpieceLeft:true,rEar:0.003,rBot:0.005,bal:0,directivity:true,model:'series',fc:500,fu:8000,boost:6,strength:1,widen:1};
+const P={medium:'air',vhead:1.0,sep:0.125,dist:0.35,off:0,head:0.0875,earpieceLeft:true,rEar:0.003,rBot:0.005,bal:0,directivity:true,model:'series',fc:500,fu:8000,boost:6,strength:1,widen:1};
 try{Object.assign(P,JSON.parse(localStorage.getItem('beyond.p')||'{}'))}catch(e){}
 let mode='D';try{mode=localStorage.getItem('beyond.m')||'D'}catch(e){}
 const save=()=>{try{localStorage.setItem('beyond.p',JSON.stringify(P));localStorage.setItem('beyond.m',mode)}catch(e){}};
@@ -349,6 +373,9 @@ function buildCtl(){const c=$('ctl');c.innerHTML='';
   const [m,,p]=r.querySelectorAll('.st > *'),sp=r.querySelector('.st span');let i=HEADS.findIndex(h=>Math.abs(h[0]-P.vhead)<1e-6);if(i<0)i=5;
   const show=()=>sp.textContent=HEADS[i][1];show();const go=d=>{i=clamp(i+d,0,HEADS.length-1);P.vhead=HEADS[i][0];show();if(mode!=='E')setMode('E');else changed()};
   m.onclick=()=>go(-1);p.onclick=()=>go(1);c.appendChild(r)}
+ {const r=document.createElement('div');r.className='row';r.innerHTML='<span class="lb">Medium (mode E)</span><span class="st"><button data-md="air">Air</button><button data-md="water">Water</button><button data-md="mars">Mars</button></span>';
+  const bs=[...r.querySelectorAll('button')],show=()=>bs.forEach(b=>b.className=b.dataset.md===(P.medium||'air')?'on':'');show();
+  bs.forEach(b=>b.onclick=()=>{P.medium=b.dataset.md;show();if(mode!=='E')setMode('E');else changed()});c.appendChild(r)}
  for(const [lb,k,lo,hi,st,fmt] of CTL){const r=document.createElement('div');r.className='row';
   r.innerHTML='<span class="lb">'+lb+'</span><span class="st"><button>−</button><span></span><button>+</button></span>';
   const [m,,p]=r.querySelectorAll('.st > *'),sp=r.querySelector('.st span');
