@@ -276,11 +276,12 @@ const XTC = (() => {
   function design(p, sr, mode) {
     let NFFT = XTC_NFFT, TAPS = XTC_TAPS, DELAY = XTC_DELAY;
     if (mode === 'B') { TAPS = 4096; DELAY = 2048; NFFT = 8192; }
-    if ((mode === 'C' || mode === 'D') && p.fc < 400) { TAPS = 1024; DELAY = 400; NFFT = 2048; } // lower bass point rings longer // a crossover as low as 100 Hz rings for ~±20 ms: give it room on both sides
+    const flips = !!(p.flipL || p.flipR), lay = flips || !!p._flipLayout, fFlip = mode === 'B' ? (p.fcB || 120) : p.fc;
+    if ((mode === 'A' || mode === 'C' || mode === 'D') && (lay || p.fc < 400)) { TAPS = 1024; DELAY = 400; NFFT = 2048; } // lower bass point rings longer // a crossover as low as 100 Hz rings for ~±20 ms: give it room on both sides
     if (mode === 'E') { // room for the imagined head's lead and lag
       const cmin = p.medium === 'mars' ? 240 : p.medium === 'water' ? 1480 : C;
       const lead = Math.ceil(1.6 * p.vhead / cmin * sr), lag = Math.ceil(2.2 * p.vhead / cmin * sr) + (p.medium === 'mars' ? Math.ceil(0.6e-3 * sr) : 0);
-      DELAY = (p.fc < 400 ? 400 : 160) + lead; TAPS = 512; while (TAPS < DELAY + lag + 512) TAPS *= 2; NFFT = 2 * TAPS;
+      DELAY = (p.fc < 400 || lay ? 400 : 160) + lead; TAPS = 512; while (TAPS < DELAY + lag + 512) TAPS *= 2; NFFT = 2 * TAPS;
     }
     const nb = NFFT / 2 + 1, Wspec = [];
     const G = Math.pow(10, p.boost / 20), s = p.strength;
@@ -310,6 +311,11 @@ const XTC = (() => {
         W = [[0, 1].map(j => ca(cm([bw, 0], r.W[0][j]), cm([1 - bw, 0], I[0][j]))), [0, 1].map(j => ca(cm([bw, 0], r.W[1][j]), cm([1 - bw, 0], I[1][j])))];
       }
       if (mode === 'E' && p.medium === 'mars') { const m = mediumPath('mars', f); W = W.map(row => row.map(z => cm(z, m))); }
+      // polarity above the pure-bass point only: a phase turn 0 → 180° over one octave (fFlip → 2·fFlip), magnitude exactly 1.
+      // Applied to the input column, so the bass of a flipped side keeps its polarity.
+      if (flips) { const rr = f <= fFlip ? 0 : f >= 2 * fFlip ? 1 : 0.5 - 0.5 * Math.cos(Math.PI * Math.log(f / fFlip) / Math.LN2);
+        const F = [Math.cos(Math.PI * rr), -Math.sin(Math.PI * rr)];
+        W = W.map(row => row.map((z, j) => ((j === 0 && p.flipL) || (j === 1 && p.flipR)) ? cm(z, F) : z)); }
       Wspec.push(W);
     }
     const taps = [];
@@ -411,7 +417,7 @@ function filtersFor(m){const key=m+JSON.stringify(P)+(ctx?ctx.sampleRate:48000);
  const sr=ctx?ctx.sampleRate:48000,d=XTC.design(P,sr,m);cache={key,d,sr,gain:m==='A'?1:XTC.matchGain(d.taps,P,sr)};return cache}
 function apply(now){if(typeof routeSub==='function')routeSub();
  if(!ready)return;const t=ctx.currentTime,T=now?0.005:0.06;
- if(mode==='A'){dry.gain.setTargetAtTime(1,t,T);cg.forEach(g=>g.gain.setTargetAtTime(0,t,T));return}
+ if(mode==='A'&&!(P.flipL||P.flipR)){dry.gain.setTargetAtTime(1,t,T);cg.forEach(g=>g.gain.setTargetAtTime(0,t,T));return}
  const f=filtersFor(mode),b=ctx.createBuffer(4,f.d.taps[0].length,f.sr);
  // true-stereo convolver (measured in Chrome): ch0 L→L, ch1 L→R, ch2 R→L, ch3 R→R; taps = [W00, W01, W10, W11]
  b.copyToChannel(f.d.taps[0],0);b.copyToChannel(f.d.taps[2],1);b.copyToChannel(f.d.taps[1],2);b.copyToChannel(f.d.taps[3],3);
@@ -469,7 +475,7 @@ function makeSub(c){const mono=c.createGain();mono.channelCount=1;mono.channelCo
 async function loadSub(){try{const url=URL.createObjectURL(new Blob([$('subsrc').textContent],{type:'text/javascript'}));await ctx.audioWorklet.addModule(url);sub=makeSub(ctx);pre.connect(sub.mono);routeSub()}catch(e){sub=null;$('soV').textContent='n/a'}}
 let subOn=false;
 function routeSub(){const v=P.sub||0;$('soV').textContent=v?v+'%':'off';if(!sub)return;sub.w.parameters.get('depth').value=v/100;
- const f=mode==='A'?null:filtersFor(mode);sub.dl.delayTime.value=f?f.d.info.DELAY/f.sr:0;
+ const f=(mode==='A'&&!(P.flipL||P.flipR))?null:filtersFor(mode);sub.dl.delayTime.value=f?f.d.info.DELAY/f.sr:0;
  if(v&&!subOn){sub.out.connect(eqIn);subOn=true}else if(!v&&subOn){sub.out.disconnect();subOn=false}}
 $('soM').onclick=()=>{P.sub=clamp((P.sub||0)-10,0,100);save();routeSub()};$('soP').onclick=()=>{P.sub=clamp((P.sub||0)+10,0,100);save();routeSub()};
 
@@ -595,8 +601,8 @@ function makePol(c){const sp=c.createChannelSplitter(2),mg=c.createChannelMerger
 function buildPol(){pre=ctx.createGain();const k=makePol(ctx);polX=k;polSp=k.sp;polMg=k.mg;polG=k.g;polD=k.d;routePol()}
 function routePol(){$('flL').className=P.flipL?'on':'';$('flR').className=P.flipR?'on':'';$('dLv').textContent=(P.dL||0)+' ms';$('dRv').textContent=(P.dR||0)+' ms';$('xoV').textContent=((P.dxo||3000)/1000)+' kHz';if(!ctx||!pre)return;
  polX.setXO(P.dxo||3000);polX.split(!!(P.dL||P.dR));
- polG[0].gain.value=P.flipL?-1:1;polG[1].gain.value=P.flipR?-1:1;
- const want=!!(P.flipL||P.flipR||P.dL||P.dR),t=ctx.currentTime;
+ polG[0].gain.value=1;polG[1].gain.value=1; // polarity now lives in the mode filters, above the pure-bass point only
+ const want=!!(P.dL||P.dR),t=ctx.currentTime;
  [P.dL||0,P.dR||0].forEach((ms,i)=>{if(polRouted&&want)polD[i].delayTime.setTargetAtTime(ms/1000,t,0.03);else{polD[i].delayTime.cancelScheduledValues(t);polD[i].delayTime.value=ms/1000}});
  if(want===polRouted)return;
  inp.disconnect();polMg.disconnect();if(want){inp.connect(polSp);polMg.connect(pre)}else inp.connect(pre);
@@ -605,7 +611,7 @@ for(const [side,key] of [['L','dL'],['R','dR']]){for(const st of [-100,-10,-1,1,
 $('dZero').onclick=()=>{P.dL=0;P.dR=0;save();routePol()};
 const XOS=[1000,1500,2000,3000,4000,6000,8000];const xoStep=s=>{let i=XOS.indexOf(P.dxo||3000);if(i<0)i=3;P.dxo=XOS[clamp(i+s,0,XOS.length-1)];save();routePol()};
 $('xoM').onclick=()=>xoStep(-1);$('xoP').onclick=()=>xoStep(1);
-$('flL').onclick=()=>{P.flipL=!P.flipL;save();routePol()};$('flR').onclick=()=>{P.flipR=!P.flipR;save();routePol()};routePol();
+$('flL').onclick=()=>{P.flipL=!P.flipL;routePol();changed()};$('flR').onclick=()=>{P.flipR=!P.flipR;routePol();changed()};routePol();
 window.__b=()=>({pre,inp,routePol,P,mode,ctx,conv,cg,dry,filtersFor,EQ,eqBq,eqHead,eqIn,eqOut,routeEQ,eqPeak,eqResp});
 </script><script type="text/worklet" id="subsrc">
 function lp2(f,sr){const w=2*Math.PI*f/sr,c=Math.cos(w),al=Math.sin(w)/(2*Math.SQRT1_2),a0=1+al;return{b0:(1-c)/2/a0,b1:(1-c)/a0,b2:(1-c)/2/a0,a1:-2*c/a0,a2:(1-al)/a0,x1:0,x2:0,y1:0,y2:0}}
