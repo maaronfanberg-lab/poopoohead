@@ -45,6 +45,7 @@ canvas{width:100%;height:190px;display:block}
  <canvas id="eqc" style="height:150px"></canvas>
  <div id="eqBands" class="seg" style="flex-wrap:wrap;margin-top:8px"></div>
  <div class="row"><span class="lb" id="eqSel">50 Hz</span><span class="st"><button id="eqM">−</button><span id="eqV">0 dB</span><button id="eqP">+</button></span></div>
+ <div class="row"><span class="lb">Headroom</span><span class="st"><button id="hrM">−</button><span id="hrV">3 dB</span><button id="hrP">+</button></span></div>
  <div class="row"><span class="lb">Limiter</span><span id="eqHr" class="lb">idle</span></div>
 </div>
 
@@ -395,7 +396,7 @@ let ctx=null,inp,tst=null,src,dry,conv=[],cg=[],lim,slot=0,ready=false;
 function ensureAudio(){if(ctx){ctx.resume();return}
  ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'playback'});
  src=ctx.createMediaElementSource(au);inp=ctx.createGain();inp.channelCount=2;inp.channelCountMode='explicit';inp.channelInterpretation='speakers';src.connect(inp);buildPol();
- lim=ctx.createDynamicsCompressor();lim.threshold.value=-2;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=0.002;lim.release.value=0.08;lim.connect(ctx.destination);buildEQ();
+ lim=ctx.createGain();setHeadroom();limFb=ctx.createDynamicsCompressor();limFb.threshold.value=-2;limFb.knee.value=0;limFb.ratio.value=20;limFb.attack.value=0.002;limFb.release.value=0.08;lim.connect(limFb);limFb.connect(ctx.destination);loadLimiter();buildEQ();
  dry=ctx.createGain();pre.connect(dry);dry.connect(eqIn);
  for(let i=0;i<2;i++){const c=ctx.createConvolver();c.normalize=false;c.channelCount=2;c.channelCountMode='explicit';c.channelInterpretation='discrete';
   const g=ctx.createGain();g.gain.value=0;pre.connect(c);c.connect(g);g.connect(eqIn);conv.push(c);cg.push(g)}
@@ -450,7 +451,14 @@ $('eqM').onclick=()=>{EQ.g[EQ.sel]=clamp(EQ.g[EQ.sel]-1,-12,12);eqChanged()};
 $('eqP').onclick=()=>{EQ.g[EQ.sel]=clamp(EQ.g[EQ.sel]+1,-12,12);eqChanged()};
 $('eqFlat').onclick=()=>{EQ.g=EQF.map(()=>0);eqChanged()};
 $('eqOn').onclick=()=>{EQ.on=!EQ.on;eqChanged()};
-setInterval(()=>{if(!lim)return;const d=lim.reduction;$('eqHr').textContent=d<-0.1?d.toFixed(1)+' dB':'idle'},250);
+/* ---------- output: constant headroom, then a look-ahead peak limiter (AudioWorklet) at −1 dBFS; browser compressor only as fallback ---------- */
+let limFb=null,limNode=null,limRed=0;
+function setHeadroom(){const h=P.headroom??3;if(lim)lim.gain.value=Math.pow(10,-h/20);$('hrV').textContent=h+' dB'}
+async function loadLimiter(){try{const url=URL.createObjectURL(new Blob([$('limsrc').textContent],{type:'text/javascript'}));await ctx.audioWorklet.addModule(url);
+  const n=new AudioWorkletNode(ctx,'beyond-limiter',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2]});n.port.onmessage=e=>limRed=e.data;
+  lim.disconnect();lim.connect(n);n.connect(ctx.destination);limFb.disconnect();limNode=n}catch(e){limNode=null}}
+$('hrM').onclick=()=>{P.headroom=clamp((P.headroom??3)-1,0,6);save();setHeadroom()};$('hrP').onclick=()=>{P.headroom=clamp((P.headroom??3)+1,0,6);save();setHeadroom()};setHeadroom();
+setInterval(()=>{if(!ctx)return;let d;if(limNode){limNode.port.postMessage(0);d=limRed}else if(limFb)d=limFb.reduction;else return;$('eqHr').textContent=d<-0.1?d.toFixed(1)+' dB':'idle'},250);
 eqc.addEventListener('click',e=>{if(!eqc._x)return;const r=eqc.getBoundingClientRect(),px=e.clientX-r.left;let bi=0,bd=1e9;EQF.forEach((f,i)=>{const d=Math.abs(eqc._x(f)-px);if(d<bd){bd=d;bi=i}});EQ.sel=bi;eqUI()});
 
 /* ---------- prediction plot: separation at the ears, full head model taken as reality ---------- */
@@ -557,4 +565,27 @@ function routePol(){$('flL').className=P.flipL?'on':'';$('flR').className=P.flip
  if(tst)tst.connect(inp);polRouted=want}
 $('flL').onclick=()=>{P.flipL=!P.flipL;save();routePol()};$('flR').onclick=()=>{P.flipR=!P.flipR;save();routePol()};routePol();
 window.__b=()=>({pre,inp,routePol,P,mode,ctx,conv,cg,dry,filtersFor,EQ,eqBq,eqHead,eqIn,eqOut,routeEQ,eqPeak,eqResp});
-</script></body></html>
+</script><script type="text/worklet" id="limsrc">
+// Beyond look-ahead peak limiter (AudioWorklet). Stereo-linked, no makeup gain.
+// Sees each peak 5 ms before it plays, glides the gain down to exactly what that peak needs, releases slowly.
+class BeyondLimiter extends AudioWorkletProcessor{
+ static get parameterDescriptors(){return[{name:'ceiling',defaultValue:0.891,minValue:0.1,maxValue:1,automationRate:'k-rate'}]} // −1 dBFS
+ constructor(){super();const D=Math.round(0.005*sampleRate);this.D=D;this.buf=[new Float32Array(D+1),new Float32Array(D+1)];this.w=0;
+  this.req=new Float32Array(D+1);this.qi=new Int32Array(D+2);this.qh=0;this.qt=0;this.n=0;this.env=1;this.red=0;
+  this.att=1-Math.exp(-1/(0.0015*sampleRate));this.rel=1-Math.exp(-1/(0.15*sampleRate));this.port.onmessage=()=>this.port.postMessage(this.red)}
+ process(ins,outs,par){const I=ins[0],O=outs[0],L=I[0],R=I[1]||I[0],oL=O[0],oR=O[1]||O[0];const ce=par.ceiling[0],D=this.D,S=D+1;
+  if(!L){oL.fill(0);if(O[1])oR.fill(0);return true}
+  let minEnv=1;
+  for(let i=0;i<L.length;i++){const a=Math.max(Math.abs(L[i]),Math.abs(R[i])),r=a>ce?ce/a:1,n=this.n++;
+   // sliding minimum of required gain over the next D samples (monotonic deque)
+   const slot=n%S;this.req[slot]=r;while(this.qt>this.qh&&this.req[this.qi[(this.qt-1)%(S+1)]%S]>=r&&this.qi[(this.qt-1)%(S+1)]>n-S)this.qt--;
+   this.qi[this.qt%(S+1)]=n;this.qt++;while(this.qi[this.qh%(S+1)]<=n-S)this.qh++;
+   const need=this.req[this.qi[this.qh%(S+1)]%S];
+   this.env+=(need<this.env?this.att:this.rel)*(need-this.env);if(this.env>need&&need<1&&this.env-need<1e-4)this.env=need;
+   const w=this.w;const dl=this.buf[0][w],dr=this.buf[1][w];this.buf[0][w]=L[i];this.buf[1][w]=R[i];this.w=(w+1)%S;
+   let yl=dl*this.env,yr=dr*this.env;if(yl>ce)yl=ce;else if(yl<-ce)yl=-ce;if(yr>ce)yr=ce;else if(yr<-ce)yr=-ce; // safety, should not engage
+   oL[i]=yl;if(O[1])oR[i]=yr;if(this.env<minEnv)minEnv=this.env}
+  this.red=20*Math.log10(minEnv);return true}}
+registerProcessor('beyond-limiter',BeyondLimiter);
+</script>
+</body></html>
