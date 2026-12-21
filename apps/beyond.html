@@ -426,8 +426,9 @@ function apply(now){if(typeof routeSub==='function')routeSub();
 }
 
 /* ---------- equalizer: 13 peaking bands, 50 Hz – 12.5 kHz, ±12 dB. Flat or Off = chain bypassed entirely ---------- */
-const EQF=[50,80,125,200,315,500,800,1250,2000,3150,5000,8000,12500],EQQ=2.1;
-let EQ={on:true,g:EQF.map(()=>0),sel:0};try{const e=JSON.parse(localStorage.getItem('beyond.eq')||'null');if(e&&e.g&&e.g.length===EQF.length)EQ=e}catch(e){}
+const EQF=[30,40,50,80,125,200,315,500,800,1250,2000,3150,5000,8000,12500],EQQ=2.1;
+let EQ={on:true,g:EQF.map(()=>0),sel:0};try{const e=JSON.parse(localStorage.getItem('beyond.eq')||'null');if(e&&e.g&&e.g.length===13){e.g=[0,0].concat(e.g);e.sel=(e.sel|0)+2} // saved before 30/40 Hz existed: keep every setting
+ if(e&&e.g&&e.g.length===EQF.length)EQ=e}catch(e){}
 let eqIn,eqBq=[],eqHead,eqOut,eqRouted=null;
 function buildEQ(){eqIn=ctx.createGain();eqHead=ctx.createGain();
  eqBq=EQF.map(f=>{const b=ctx.createBiquadFilter();b.type='peaking';b.frequency.value=f;b.Q.value=EQQ;b.gain.value=0;return b});
@@ -448,10 +449,11 @@ function eqResp(F){const out=new Float64Array(F.length);
 function eqPeak(){const F=[];for(let f=20;f<20000;f*=1.01)F.push(f);return Math.max(...eqResp(F))}
 const eqc=$('eqc'),eg=eqc.getContext('2d');
 function drawEQ(){const W=eqc.clientWidth,H=eqc.clientHeight,dpr=Math.min(2,devicePixelRatio||1);eqc.width=W*dpr;eqc.height=H*dpr;eg.setTransform(dpr,0,0,dpr,0,0);eg.clearRect(0,0,W,H);
- const x=f=>8+(W-16)*Math.log(f/30)/Math.log(20000/30),y=d=>H/2-d*(H/2-12)/14;
+ const F0=[];for(let f=20;f<20000;f*=1.02)F0.push(f);const R0=eqResp(F0),top=Math.max(14,Math.ceil(Math.max(...R0.map(Math.abs))/6)*6+2);
+ const x=f=>8+(W-16)*Math.log(f/20)/Math.log(20000/20),y=d=>H/2-d*(H/2-12)/top;
  eg.strokeStyle='#1c2033';eg.fillStyle='#5d6385';eg.font='11px system-ui';
- for(const d of [-12,-6,0,6,12]){eg.beginPath();eg.moveTo(8,y(d));eg.lineTo(W-8,y(d));eg.stroke();eg.fillText((d>0?'+':'')+d,10,y(d)-2)}
- const F=[];for(let f=30;f<20000;f*=1.02)F.push(f);const R=eqResp(F);
+ for(const d of (top>14?[-18,-12,-6,0,6,12,18,24].filter(v=>Math.abs(v)<top):[-12,-6,0,6,12])){eg.beginPath();eg.moveTo(8,y(d));eg.lineTo(W-8,y(d));eg.stroke();eg.fillText((d>0?'+':'')+d,10,y(d)-2)}
+ const F=[];for(let f=20;f<20000;f*=1.02)F.push(f);const R=eqResp(F);
  eg.strokeStyle=EQ.on?'#9b8cff':'#5d6385';eg.lineWidth=2;eg.beginPath();F.forEach((f,i)=>i?eg.lineTo(x(f),y(R[i])):eg.moveTo(x(f),y(R[i])));eg.stroke();
  EQF.forEach((f,i)=>{eg.fillStyle=i===EQ.sel?'#ffb08a':'#9b8cff';eg.beginPath();eg.arc(x(f),y(EQ.g[i]),i===EQ.sel?6:4,0,7);eg.fill()});eqc._x=x}
 const fmtF=f=>f>=1000?(f/1000)+' kHz':f+' Hz';
