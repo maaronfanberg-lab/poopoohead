@@ -39,6 +39,7 @@ canvas{width:100%;height:190px;display:block}
 <div class="card"><div class="row"><span class="lb">Polarity</span><span class="st"><button id="flL" style="width:auto;padding:7px 12px;white-space:nowrap">Flip L</button><button id="flR" style="width:auto;padding:7px 12px;white-space:nowrap">Flip R</button></span></div>
  <div class="row" style="flex-wrap:wrap;gap:6px"><span class="lb" style="width:100%">Delay L <b id="dLv" style="color:var(--tx);font-weight:600">0 ms</b></span><span class="st" style="width:100%;justify-content:space-between"><button id="dLm100" style="flex:1;width:auto">−100</button><button id="dLm10" style="flex:1;width:auto">−10</button><button id="dLm1" style="flex:1;width:auto">−1</button><button id="dLp1" style="flex:1;width:auto">+1</button><button id="dLp10" style="flex:1;width:auto">+10</button><button id="dLp100" style="flex:1;width:auto">+100</button></span></div>
  <div class="row" style="flex-wrap:wrap;gap:6px"><span class="lb" style="width:100%">Delay R <b id="dRv" style="color:var(--tx);font-weight:600">0 ms</b></span><span class="st" style="width:100%;justify-content:space-between"><button id="dRm100" style="flex:1;width:auto">−100</button><button id="dRm10" style="flex:1;width:auto">−10</button><button id="dRm1" style="flex:1;width:auto">−1</button><button id="dRp1" style="flex:1;width:auto">+1</button><button id="dRp10" style="flex:1;width:auto">+10</button><button id="dRp100" style="flex:1;width:auto">+100</button></span></div>
+ <div class="row"><span class="lb">Delay only above</span><span class="st"><button id="xoM">−</button><span id="xoV">3 kHz</span><button id="xoP">+</button></span></div>
  <div class="row"><span class="lb">Delays in ms, 0 – 1000</span><button id="dZero">Zero</button></div></div>
 
 <div class="card" id="ctl"></div>
@@ -579,10 +580,21 @@ $('trend').onclick();
 /* ---------- polarity: flip each input side before processing. Neither flipped = wired straight through ---------- */
 let pre,polSp,polG=[],polD=[],polMg,polRouted=null;
 // per side: gain (±1) then delay (0–1 s). Built on any context so the test can run it offline.
-function makePol(c){const sp=c.createChannelSplitter(2),mg=c.createChannelMerger(2),g=[],d=[];
- for(let i=0;i<2;i++){g[i]=c.createGain();d[i]=c.createDelay(1.0);sp.connect(g[i],i);g[i].connect(d[i]);d[i].connect(mg,0,i)}return {sp,mg,g,d}}
-function buildPol(){pre=ctx.createGain();const k=makePol(ctx);polSp=k.sp;polMg=k.mg;polG=k.g;polD=k.d;routePol()}
-function routePol(){$('flL').className=P.flipL?'on':'';$('flR').className=P.flipR?'on':'';$('dLv').textContent=(P.dL||0)+' ms';$('dRv').textContent=(P.dR||0)+' ms';if(!ctx||!pre)return;
+// per side: flip (±1), then either straight through, or an LR8 crossover (as in Undertow) where only the band above xo is delayed.
+// LR8 low + high sums to flat magnitude, so mids and bass keep their timing and level.
+let polX=null;
+function makePol(c){const sp=c.createChannelSplitter(2),mg=c.createChannelMerger(2),g=[],d=[],plain=[],lowG=[],highG=[],lp=[],hp=[];
+ const Q4=[0.5412,1.3066,0.5412,1.3066],chain=(type)=>{const fs=Q4.map(q=>{const b=c.createBiquadFilter();b.type=type;b.frequency.value=3000;b.Q.value=20*Math.log10(q);return b});for(let k=0;k<3;k++)fs[k].connect(fs[k+1]);return fs};
+ for(let i=0;i<2;i++){g[i]=c.createGain();sp.connect(g[i],i);
+  plain[i]=c.createGain();g[i].connect(plain[i]);plain[i].connect(mg,0,i);
+  lp[i]=chain('lowpass');lowG[i]=c.createGain();lowG[i].gain.value=0;g[i].connect(lp[i][0]);lp[i][3].connect(lowG[i]);lowG[i].connect(mg,0,i);
+  hp[i]=chain('highpass');d[i]=c.createDelay(1.0);highG[i]=c.createGain();highG[i].gain.value=0;g[i].connect(hp[i][0]);hp[i][3].connect(d[i]);d[i].connect(highG[i]);highG[i].connect(mg,0,i)}
+ const setXO=f=>{for(let i=0;i<2;i++)for(const b of lp[i].concat(hp[i]))b.frequency.value=f};
+ const split=on=>{for(let i=0;i<2;i++){plain[i].gain.value=on?0:1;lowG[i].gain.value=on?1:0;highG[i].gain.value=on?1:0}};
+ return {sp,mg,g,d,setXO,split}}
+function buildPol(){pre=ctx.createGain();const k=makePol(ctx);polX=k;polSp=k.sp;polMg=k.mg;polG=k.g;polD=k.d;routePol()}
+function routePol(){$('flL').className=P.flipL?'on':'';$('flR').className=P.flipR?'on':'';$('dLv').textContent=(P.dL||0)+' ms';$('dRv').textContent=(P.dR||0)+' ms';$('xoV').textContent=((P.dxo||3000)/1000)+' kHz';if(!ctx||!pre)return;
+ polX.setXO(P.dxo||3000);polX.split(!!(P.dL||P.dR));
  polG[0].gain.value=P.flipL?-1:1;polG[1].gain.value=P.flipR?-1:1;
  const want=!!(P.flipL||P.flipR||P.dL||P.dR),t=ctx.currentTime;
  [P.dL||0,P.dR||0].forEach((ms,i)=>{if(polRouted&&want)polD[i].delayTime.setTargetAtTime(ms/1000,t,0.03);else{polD[i].delayTime.cancelScheduledValues(t);polD[i].delayTime.value=ms/1000}});
@@ -591,6 +603,8 @@ function routePol(){$('flL').className=P.flipL?'on':'';$('flR').className=P.flip
  if(tst)tst.connect(inp);polRouted=want}
 for(const [side,key] of [['L','dL'],['R','dR']]){for(const st of [-100,-10,-1,1,10,100]){$('d'+side+(st<0?'m':'p')+Math.abs(st)).onclick=()=>{P[key]=clamp((P[key]||0)+st,0,1000);save();routePol()}}}
 $('dZero').onclick=()=>{P.dL=0;P.dR=0;save();routePol()};
+const XOS=[1000,1500,2000,3000,4000,6000,8000];const xoStep=s=>{let i=XOS.indexOf(P.dxo||3000);if(i<0)i=3;P.dxo=XOS[clamp(i+s,0,XOS.length-1)];save();routePol()};
+$('xoM').onclick=()=>xoStep(-1);$('xoP').onclick=()=>xoStep(1);
 $('flL').onclick=()=>{P.flipL=!P.flipL;save();routePol()};$('flR').onclick=()=>{P.flipR=!P.flipR;save();routePol()};routePol();
 window.__b=()=>({pre,inp,routePol,P,mode,ctx,conv,cg,dry,filtersFor,EQ,eqBq,eqHead,eqIn,eqOut,routeEQ,eqPeak,eqResp});
 </script><script type="text/worklet" id="subsrc">
