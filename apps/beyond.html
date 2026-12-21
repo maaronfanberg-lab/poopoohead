@@ -36,7 +36,10 @@ canvas{width:100%;height:190px;display:block}
  <div class="num"><div><b id="nA">–</b><small>plain stereo</small></div><div><b id="nM">–</b><small id="nML">this mode</small></div><div><b id="nR">–</b><small>head 2 cm off</small></div></div>
 </div>
 
-<div class="card"><div class="row"><span class="lb">Polarity</span><span class="st"><button id="flL">Flip L</button><button id="flR">Flip R</button></span></div></div>
+<div class="card"><div class="row"><span class="lb">Polarity</span><span class="st"><button id="flL" style="width:auto;padding:7px 12px;white-space:nowrap">Flip L</button><button id="flR" style="width:auto;padding:7px 12px;white-space:nowrap">Flip R</button></span></div>
+ <div class="row" style="flex-wrap:wrap;gap:6px"><span class="lb" style="width:100%">Delay L <b id="dLv" style="color:var(--tx);font-weight:600">0 ms</b></span><span class="st" style="width:100%;justify-content:space-between"><button id="dLm100" style="flex:1;width:auto">−100</button><button id="dLm10" style="flex:1;width:auto">−10</button><button id="dLm1" style="flex:1;width:auto">−1</button><button id="dLp1" style="flex:1;width:auto">+1</button><button id="dLp10" style="flex:1;width:auto">+10</button><button id="dLp100" style="flex:1;width:auto">+100</button></span></div>
+ <div class="row" style="flex-wrap:wrap;gap:6px"><span class="lb" style="width:100%">Delay R <b id="dRv" style="color:var(--tx);font-weight:600">0 ms</b></span><span class="st" style="width:100%;justify-content:space-between"><button id="dRm100" style="flex:1;width:auto">−100</button><button id="dRm10" style="flex:1;width:auto">−10</button><button id="dRm1" style="flex:1;width:auto">−1</button><button id="dRp1" style="flex:1;width:auto">+1</button><button id="dRp10" style="flex:1;width:auto">+10</button><button id="dRp100" style="flex:1;width:auto">+100</button></span></div>
+ <div class="row"><span class="lb">Delays in ms, 0 – 1000</span><button id="dZero">Zero</button></div></div>
 
 <div class="card" id="ctl"></div>
 
@@ -556,13 +559,20 @@ $('files').addEventListener('change',e=>{const fs=[...e.target.files];if(!fs.len
 buildCtl();setMode(mode);eqUI();addEventListener('resize',()=>{draw();drawEQ()});
 $('trend').onclick();
 /* ---------- polarity: flip each input side before processing. Neither flipped = wired straight through ---------- */
-let pre,polSp,polG=[],polMg,polRouted=null;
-function buildPol(){pre=ctx.createGain();polSp=ctx.createChannelSplitter(2);polMg=ctx.createChannelMerger(2);
- polG=[0,1].map(i=>{const g=ctx.createGain();polSp.connect(g,i);g.connect(polMg,0,i);return g});routePol()}
-function routePol(){$('flL').className=P.flipL?'on':'';$('flR').className=P.flipR?'on':'';if(!ctx||!pre)return;
- polG[0].gain.value=P.flipL?-1:1;polG[1].gain.value=P.flipR?-1:1;const want=!!(P.flipL||P.flipR);if(want===polRouted)return;
+let pre,polSp,polG=[],polD=[],polMg,polRouted=null;
+// per side: gain (±1) then delay (0–1 s). Built on any context so the test can run it offline.
+function makePol(c){const sp=c.createChannelSplitter(2),mg=c.createChannelMerger(2),g=[],d=[];
+ for(let i=0;i<2;i++){g[i]=c.createGain();d[i]=c.createDelay(1.0);sp.connect(g[i],i);g[i].connect(d[i]);d[i].connect(mg,0,i)}return {sp,mg,g,d}}
+function buildPol(){pre=ctx.createGain();const k=makePol(ctx);polSp=k.sp;polMg=k.mg;polG=k.g;polD=k.d;routePol()}
+function routePol(){$('flL').className=P.flipL?'on':'';$('flR').className=P.flipR?'on':'';$('dLv').textContent=(P.dL||0)+' ms';$('dRv').textContent=(P.dR||0)+' ms';if(!ctx||!pre)return;
+ polG[0].gain.value=P.flipL?-1:1;polG[1].gain.value=P.flipR?-1:1;
+ const want=!!(P.flipL||P.flipR||P.dL||P.dR),t=ctx.currentTime;
+ [P.dL||0,P.dR||0].forEach((ms,i)=>{if(polRouted&&want)polD[i].delayTime.setTargetAtTime(ms/1000,t,0.03);else{polD[i].delayTime.cancelScheduledValues(t);polD[i].delayTime.value=ms/1000}});
+ if(want===polRouted)return;
  inp.disconnect();polMg.disconnect();if(want){inp.connect(polSp);polMg.connect(pre)}else inp.connect(pre);
  if(tst)tst.connect(inp);polRouted=want}
+for(const [side,key] of [['L','dL'],['R','dR']]){for(const st of [-100,-10,-1,1,10,100]){$('d'+side+(st<0?'m':'p')+Math.abs(st)).onclick=()=>{P[key]=clamp((P[key]||0)+st,0,1000);save();routePol()}}}
+$('dZero').onclick=()=>{P.dL=0;P.dR=0;save();routePol()};
 $('flL').onclick=()=>{P.flipL=!P.flipL;save();routePol()};$('flR').onclick=()=>{P.flipR=!P.flipR;save();routePol()};routePol();
 window.__b=()=>({pre,inp,routePol,P,mode,ctx,conv,cg,dry,filtersFor,EQ,eqBq,eqHead,eqIn,eqOut,routeEQ,eqPeak,eqResp});
 </script><script type="text/worklet" id="limsrc">
