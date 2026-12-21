@@ -48,6 +48,7 @@ canvas{width:100%;height:190px;display:block}
  <canvas id="eqc" style="height:150px"></canvas>
  <div id="eqBands" class="seg" style="flex-wrap:wrap;margin-top:8px"></div>
  <div class="row"><span class="lb" id="eqSel">50 Hz</span><span class="st"><button id="eqM">−</button><span id="eqV">0 dB</span><button id="eqP">+</button></span></div>
+ <div class="row"><span class="lb">Sub octave</span><span class="st"><button id="soM">−</button><span id="soV">off</span><button id="soP">+</button></span></div>
  <div class="row"><span class="lb">Headroom</span><span class="st"><button id="hrM">−</button><span id="hrV">3 dB</span><button id="hrP">+</button></span></div>
  <div class="row"><span class="lb">Limiter</span><span id="eqHr" class="lb">idle</span></div>
 </div>
@@ -399,7 +400,7 @@ let ctx=null,inp,tst=null,src,dry,conv=[],cg=[],lim,slot=0,ready=false;
 function ensureAudio(){if(ctx){ctx.resume();return}
  ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'playback'});
  src=ctx.createMediaElementSource(au);inp=ctx.createGain();inp.channelCount=2;inp.channelCountMode='explicit';inp.channelInterpretation='speakers';src.connect(inp);buildPol();
- lim=ctx.createGain();setHeadroom();limFb=ctx.createDynamicsCompressor();limFb.threshold.value=-2;limFb.knee.value=0;limFb.ratio.value=20;limFb.attack.value=0.002;limFb.release.value=0.08;lim.connect(limFb);limFb.connect(ctx.destination);loadLimiter();buildEQ();
+ lim=ctx.createGain();setHeadroom();limFb=ctx.createDynamicsCompressor();limFb.threshold.value=-2;limFb.knee.value=0;limFb.ratio.value=20;limFb.attack.value=0.002;limFb.release.value=0.08;lim.connect(limFb);limFb.connect(ctx.destination);loadLimiter();buildEQ();loadSub();
  dry=ctx.createGain();pre.connect(dry);dry.connect(eqIn);
  for(let i=0;i<2;i++){const c=ctx.createConvolver();c.normalize=false;c.channelCount=2;c.channelCountMode='explicit';c.channelInterpretation='discrete';
   const g=ctx.createGain();g.gain.value=0;pre.connect(c);c.connect(g);g.connect(eqIn);conv.push(c);cg.push(g)}
@@ -407,7 +408,7 @@ function ensureAudio(){if(ctx){ctx.resume();return}
 let cache={};
 function filtersFor(m){const key=m+JSON.stringify(P)+(ctx?ctx.sampleRate:48000);if(cache.key===key)return cache;
  const sr=ctx?ctx.sampleRate:48000,d=XTC.design(P,sr,m);cache={key,d,sr,gain:m==='A'?1:XTC.matchGain(d.taps,P,sr)};return cache}
-function apply(now){
+function apply(now){if(typeof routeSub==='function')routeSub();
  if(!ready)return;const t=ctx.currentTime,T=now?0.005:0.06;
  if(mode==='A'){dry.gain.setTargetAtTime(1,t,T);cg.forEach(g=>g.gain.setTargetAtTime(0,t,T));return}
  const f=filtersFor(mode),b=ctx.createBuffer(4,f.d.taps[0].length,f.sr);
@@ -454,6 +455,23 @@ $('eqM').onclick=()=>{EQ.g[EQ.sel]=clamp(EQ.g[EQ.sel]-1,-12,12);eqChanged()};
 $('eqP').onclick=()=>{EQ.g[EQ.sel]=clamp(EQ.g[EQ.sel]+1,-12,12);eqChanged()};
 $('eqFlat').onclick=()=>{EQ.g=EQF.map(()=>0);eqChanged()};
 $('eqOn').onclick=()=>{EQ.on=!EQ.on;eqChanged()};
+/* ---------- sub octave: Undertow's bass worklet, unchanged. Add-only: worklet(x) − x = depth·(octave below), mono, both sides,
+   delayed to line up with the current mode's processing delay. 0% = disconnected. ---------- */
+let sub=null;
+function makeSub(c){const mono=c.createGain();mono.channelCount=1;mono.channelCountMode='explicit';mono.channelInterpretation='speakers';
+ const Q4=[0.5412,1.3066,0.5412,1.3066];let n=mono;const lp=Q4.map(q=>{const b=c.createBiquadFilter();b.type='lowpass';b.frequency.value=120;b.Q.value=20*Math.log10(q);n.connect(b);n=b;return b}); // LR8 at 120 Hz, as in Undertow
+ const w=new AudioWorkletNode(c,'undertow-bass',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],channelCount:1,channelCountMode:'explicit'});
+ const neg=c.createGain();neg.gain.value=-1;const bus=c.createGain();bus.channelCount=1;bus.channelCountMode='explicit';
+ n.connect(w);w.connect(bus);n.connect(neg);neg.connect(bus);
+ const dl=c.createDelay(0.2);bus.connect(dl);const up=c.createChannelMerger(2);dl.connect(up,0,0);dl.connect(up,0,1);
+ return {mono,w,dl,out:up}}
+async function loadSub(){try{const url=URL.createObjectURL(new Blob([$('subsrc').textContent],{type:'text/javascript'}));await ctx.audioWorklet.addModule(url);sub=makeSub(ctx);pre.connect(sub.mono);routeSub()}catch(e){sub=null;$('soV').textContent='n/a'}}
+let subOn=false;
+function routeSub(){const v=P.sub||0;$('soV').textContent=v?v+'%':'off';if(!sub)return;sub.w.parameters.get('depth').value=v/100;
+ const f=mode==='A'?null:filtersFor(mode);sub.dl.delayTime.value=f?f.d.info.DELAY/f.sr:0;
+ if(v&&!subOn){sub.out.connect(eqIn);subOn=true}else if(!v&&subOn){sub.out.disconnect();subOn=false}}
+$('soM').onclick=()=>{P.sub=clamp((P.sub||0)-10,0,100);save();routeSub()};$('soP').onclick=()=>{P.sub=clamp((P.sub||0)+10,0,100);save();routeSub()};
+
 /* ---------- output: constant headroom, then a look-ahead peak limiter (AudioWorklet) at −1 dBFS; browser compressor only as fallback ---------- */
 let limFb=null,limNode=null,limRed=0;
 function setHeadroom(){const h=P.headroom??3;if(lim)lim.gain.value=Math.pow(10,-h/20);$('hrV').textContent=h+' dB'}
@@ -575,7 +593,26 @@ for(const [side,key] of [['L','dL'],['R','dR']]){for(const st of [-100,-10,-1,1,
 $('dZero').onclick=()=>{P.dL=0;P.dR=0;save();routePol()};
 $('flL').onclick=()=>{P.flipL=!P.flipL;save();routePol()};$('flR').onclick=()=>{P.flipR=!P.flipR;save();routePol()};routePol();
 window.__b=()=>({pre,inp,routePol,P,mode,ctx,conv,cg,dry,filtersFor,EQ,eqBq,eqHead,eqIn,eqOut,routeEQ,eqPeak,eqResp});
-</script><script type="text/worklet" id="limsrc">
+</script><script type="text/worklet" id="subsrc">
+function lp2(f,sr){const w=2*Math.PI*f/sr,c=Math.cos(w),al=Math.sin(w)/(2*Math.SQRT1_2),a0=1+al;return{b0:(1-c)/2/a0,b1:(1-c)/a0,b2:(1-c)/2/a0,a1:-2*c/a0,a2:(1-al)/a0,x1:0,x2:0,y1:0,y2:0}}
+function hp2(f,sr){const w=2*Math.PI*f/sr,c=Math.cos(w),al=Math.sin(w)/(2*Math.SQRT1_2),a0=1+al;return{b0:(1+c)/2/a0,b1:-(1+c)/a0,b2:(1+c)/2/a0,a1:-2*c/a0,a2:(1-al)/a0,x1:0,x2:0,y1:0,y2:0}}
+function run(q,x){const y=q.b0*x+q.b1*q.x1+q.b2*q.x2-q.a1*q.y1-q.a2*q.y2;q.x2=q.x1;q.x1=x;q.y2=q.y1;q.y1=y;return y}
+class Bass extends AudioWorkletProcessor{
+ static get parameterDescriptors(){return[{name:'depth',defaultValue:0,minValue:0,maxValue:1,automationRate:'k-rate'},{name:'smooth',defaultValue:0,minValue:0,maxValue:10,automationRate:'k-rate'}]}
+ constructor(){super();const sr=sampleRate;this.det=hp2(35,sr);this.l1=lp2(60,sr);this.l2=lp2(60,sr);this.s=1;this.arm=false;this.env=0;this.pe=0;this.gdb=0;
+  this.ea=1-Math.exp(-1/(0.004*sr));this.er=1-Math.exp(-1/(0.12*sr));this.pa=1-Math.exp(-1/(0.03*sr));this.pr=1-Math.exp(-1/(0.4*sr));this.ga=1-Math.exp(-1/(0.01*sr));}
+ process(ins,outs,p){const o=outs[0][0];if(!o)return true;const inp=ins[0]&&ins[0][0];
+  if(!inp){o.fill(0);return true}
+  const depth=p.depth[0],sm=p.smooth[0];const T=-18-1.2*sm,R=1+0.35*sm,mk=sm*0.6;
+  for(let n=0;n<o.length;n++){const x=inp[n];let y=x;
+   if(sm>0){const xx=x*x;this.pe+=(xx-this.pe)*(xx>this.pe?this.pa:this.pr);const lev=10*Math.log10(this.pe+1e-12);const over=lev-T;const tgt=(over>0?-over*(1-1/R):0)+mk;this.gdb+=(tgt-this.gdb)*this.ga;y=x*Math.pow(10,this.gdb/20)}else{this.gdb=0;this.pe=0}
+   if(depth>0){const d=run(this.det,x);const a=Math.abs(d);this.env+=(a-this.env)*(a>this.env?this.ea:this.er);const h=0.1*this.env+1e-6;
+    if(!this.arm&&d<-h)this.arm=true;else if(this.arm&&d>h){this.arm=false;this.s=-this.s}
+    const sq=this.env>1e-4?this.s*this.env:0;y+=depth*run(this.l2,run(this.l1,sq))}
+   o[n]=y}
+  return true}}
+registerProcessor('undertow-bass',Bass);</script>
+<script type="text/worklet" id="limsrc">
 // Beyond look-ahead peak limiter (AudioWorklet). Stereo-linked, no makeup gain.
 // Sees each peak 5 ms before it plays, glides the gain down to exactly what that peak needs, releases slowly.
 class BeyondLimiter extends AudioWorkletProcessor{
