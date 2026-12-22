@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3f0e7">
+<meta name="description" content="Three live radio stations and a built-in chord with adjustable stereo space, motion and reflections.">
+<title>stillroom · Glasshouse Radio</title>
+<style>
+:root {
+  --paper:#f3f0e7; --ink:#263b3d; --teal:#346e68; --muted:#566966;
+  --rule:#263b3d31; --track:#c9d0c5; --station:#96b89d;
+  --serif:'Instrument Serif','Iowan Old Style',Baskerville,'Times New Roman',serif;
+  --mono:'DM Mono',ui-monospace,'SFMono-Regular',Consolas,monospace;
+  font:16px/1.3 'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  color:var(--ink); background:var(--paper); -webkit-text-size-adjust:100%;
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,dl,dd{margin:0}
+body{padding:env(safe-area-inset-top) max(18px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(18px,env(safe-area-inset-left))}
+main{max-width:1030px;margin:0 auto;padding:clamp(18px,4.5vh,55px) 0 28px}
+button,summary,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer;touch-action:manipulation}
+button{appearance:none;background:transparent;border:none;padding:0;transition:background .16s ease,transform .16s ease}
+button:active:not(:disabled){transform:scale(.975)}
+button:disabled,input:disabled{cursor:default;opacity:.48}
+:focus-visible{outline:3px solid #a65e31;outline-offset:4px}
+[hidden]{display:none!important}
+a{color:var(--teal);text-underline-offset:3px}
+svg{display:block}
+header,.linehead,.tuner,.roomhead,.utility,#status,h1,#reset,summary{display:flex;align-items:center}
+header,.linehead,.tuner,.roomhead,summary{justify-content:space-between}
+header{border-bottom:1px solid var(--rule);padding-bottom:18px;margin-bottom:32px;gap:10px}
+h1{gap:10px;font:normal 46px/.98 var(--serif);letter-spacing:-.062em}
+h1 svg{height:34px;width:34px;color:var(--teal)}
+.brand,h3,#status,#time{font:500 11px/1.25 var(--mono);text-transform:uppercase;letter-spacing:.13em}
+.brand{text-align:right;color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(310px,1fr);gap:clamp(30px,5vw,66px);align-items:start}
+.listener,aside,.now{min-width:0}
+.art{position:relative;height:clamp(196px,29vh,305px);border-radius:22px;overflow:hidden;isolation:isolate;background:#e3e6d9;background:color-mix(in srgb,var(--station) 26%,#f7f3e7)}
+#field{display:block;width:100%;height:100%}
+#status,#time{position:absolute;top:17px;color:#203d38;font-size:11px;letter-spacing:.08em}
+#status{left:18px;gap:7px}
+#time{right:18px}
+#status i{width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor}
+#status[data-on="true"] i{background:var(--teal)}
+#status[data-wait="true"] i{background:#bd782b;animation:blink 1s ease-in-out infinite alternate}
+@keyframes blink{to{opacity:.25}}
+.tuner{padding:19px 0 18px;gap:10px}
+h2{font:normal clamp(36px,4.6vw,54px)/1.04 var(--serif);letter-spacing:-.047em;overflow-wrap:anywhere}
+#subtitle,#mode,footer{color:var(--muted);font-size:14px;line-height:1.4}
+#subtitle,#mode{margin-top:5px}
+#play{background:var(--teal);width:69px;height:69px;border-radius:50%;display:grid;place-content:center;flex:none}
+#play svg{height:30px;width:30px;fill:#fffdf5}
+#play.started{background:var(--ink)}
+.stopIcon,.started .playIcon,.current .playIcon{display:none}
+.started .stopIcon,.current .stopIcon{display:block}
+#error,#silent{padding:13px 15px;background:#f4e3cd;border-radius:14px;margin:0 0 10px;color:#693e24;font-size:14px}
+#error button{margin:4px 18px 0 0;text-decoration:underline;text-underline-offset:3px;min-height:40px;font-weight:600}
+.linehead{padding:0 0 8px;min-height:33px}
+#stationLink{font-size:13px;padding:7px 0}
+#stations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#stations button{display:grid;grid-template-columns:35px 1fr 17px;grid-template-rows:auto auto;align-items:center;gap:2px 11px;min-height:73px;padding:10px 13px;border:1px solid var(--rule);border-radius:15px;text-align:left}
+#stations button[aria-pressed="true"]{background:#fbfaf4;border:1.5px solid var(--teal);box-shadow:0 2px 6px #283c3510}
+#stations svg{grid-area:1/3/3/4;width:17px;fill:var(--teal)}
+.stationName{font-size:15px;font-weight:600;letter-spacing:-.025em;align-self:end}
+.stationMeta{font-size:12px;align-self:start;color:var(--muted)}
+.cover{position:relative;width:35px;height:35px;border-radius:50%;background:var(--dot);grid-area:1/1/3/2;overflow:hidden;transform:rotate(-26deg)}
+.cover i{position:absolute;border:1px solid #253e3d9c;width:98%;height:98%;top:0;left:-50%;border-radius:50%}
+.cover i:nth-child(2){left:0}
+.cover i:nth-child(3){left:50%}
+#stations button:nth-child(2) .cover{transform:rotate(90deg)}
+#stations button:nth-child(3) .cover{transform:rotate(34deg)}
+#stations button:last-child .cover{transform:rotate(0deg)}
+aside{padding:25px 29px 5px;border:1px solid var(--rule);background:#faf8f15c;border-radius:22px}
+.roomhead{gap:10px;border-bottom:1px solid var(--rule);padding-bottom:22px;margin-bottom:23px}
+.roomhead h2{font-size:clamp(29px,3.2vw,38px)}
+#mode{font-size:13px}
+#room{position:relative;flex:none;width:53px;height:44px}
+#room:before,#room i{position:absolute;display:block;transition:all .18s;border-radius:22px;left:0}
+#room:before{content:"";top:6px;height:32px;width:100%;background:#88908a}
+#room i{background:#fffff8;top:10px;left:4px;width:24px;height:24px;box-shadow:0 1px 4px #0002}
+#room[aria-checked="true"]:before{background:var(--teal)}
+#room[aria-checked="true"] i{transform:translateX(21px)}
+.fader{display:grid;grid-template-columns:auto auto;align-items:baseline;margin-bottom:10px}
+label{font-size:15px;font-weight:500}
+output,#power,dd{font:500 13px/1.35 var(--mono);text-align:right;color:var(--teal)}
+input[type="range"]{appearance:none;-webkit-appearance:none;grid-column:1/-1;width:100%;height:42px;margin:0;padding:0;border:0;touch-action:pan-y;background:linear-gradient(to right,var(--teal) 0 var(--filled,0%),var(--track) var(--filled,0%) 100%) no-repeat center / 100% 4px}
+input[type="range"]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;background:var(--teal);border:3px solid #fffdf6;box-shadow:0 0 0 1px #346e6877,0 2px 4px #1232;border-radius:50%;height:20px;width:20px}
+input[type="range"]::-moz-range-thumb{background:var(--teal);border:3px solid #fffdf6;box-shadow:0 0 0 1px #346e6877;border-radius:50%;height:15px;width:15px}
+.volume{border-top:1px solid var(--rule);padding-top:20px;margin-bottom:0}
+.utility{gap:10px;margin-bottom:7px}
+#reset{margin-left:auto;font-size:13px;font-weight:600;color:var(--teal);gap:6px;height:44px}
+#reset svg{width:15px;height:15px}
+#meter{flex:1;max-width:108px;height:14px;background:var(--track);mask-image:repeating-linear-gradient(to right,#000 0 3px,transparent 3px 5px);-webkit-mask-image:repeating-linear-gradient(to right,#000 0 3px,transparent 3px 5px)}
+#meter i{display:block;width:100%;height:100%;background:var(--teal);transform:scaleX(var(--power,0));transform-origin:left;transition:transform .1s linear}
+#power{min-width:48px;text-align:left;font-size:12px}
+details{border-top:1px solid var(--rule);font-size:14px}
+summary{padding:16px 0;list-style:none;font-weight:500}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font:20px/1 var(--mono)}
+details[open] summary:after{content:"−"}
+dl{display:grid;grid-template-columns:auto 1fr;gap:10px 15px;padding-bottom:20px;color:var(--muted)}
+dd{overflow-wrap:anywhere}
+footer{padding-top:24px;font-size:13px}
+@media(hover:hover){#stations button:hover{background:#fcfaf4}#play:hover{background:#245851}}
+
+@media(max-width:875px){
+  .layout{gap:22px;grid-template-columns:minmax(0,1.2fr) minmax(286px,1fr)}
+  aside{padding:21px 20px 3px}
+  #stations button{padding:9px;grid-template-columns:27px 1fr;gap:2px 8px}
+  #stations svg{display:none}
+  .cover{width:27px;height:27px}
+  .stationName{font-size:14px}
+  .stationMeta{font-size:11px}
+}
+@media(max-width:730px) and (min-height:501px), (max-width:619px){
+  main{max-width:540px;padding-top:18px}
+  header{padding-bottom:13px;margin-bottom:17px}
+  h1{font-size:37px;gap:7px}
+  h1 svg{width:27px;height:27px}
+  .brand{font-size:10px;letter-spacing:.08em}
+  .layout{grid-template-columns:1fr;gap:20px}
+  .art{height:clamp(151px,23svh,217px);border-radius:17px}
+  .tuner{padding:15px 1px 12px}
+  #play{width:58px;height:58px}
+  #play svg{width:24px;height:24px}
+  #subtitle{font-size:13px;margin-top:3px}
+  .linehead{min-height:31px;padding-bottom:5px}
+  #stations button{min-height:60px;padding:9px 11px}
+  .roomhead{padding-bottom:15px;margin-bottom:17px}
+  .fader{margin-bottom:3px}
+  .volume{padding-top:14px;margin-bottom:0}
+  footer{padding-top:17px}
+}
+@media(max-width:374px) {
+  body{padding-inline:12px}
+  h1{font-size:32px}
+  .brand{font-size:9px}
+  #stations button{padding:9px 7px;gap:2px 6px;grid-template-columns:22px 1fr}
+  .cover{width:22px;height:22px}
+  .stationName{font-size:13px}
+  aside{padding:15px 15px 2px}
+}
+@media(min-width:620px) and (max-height:500px){
+  main{padding:9px 0 12px}
+  header{padding-bottom:7px;margin-bottom:10px}
+  h1{font-size:27px}
+  h1 svg{height:20px;width:20px}
+  .layout{gap:16px;grid-template-columns:minmax(0,1.12fr) minmax(250px,1fr)}
+  .art{height:clamp(86px,27vh,137px);border-radius:13px}
+  #time,#status{top:8px;font-size:10px}
+  .tuner{padding:8px 0}
+  h2{font-size:30px}
+  #subtitle{font-size:12px;margin-top:2px}
+  #play{width:48px;height:48px}
+  #play svg{width:22px;height:22px}
+  .linehead{padding-bottom:3px;min-height:20px}
+  #stationLink{font-size:12px;padding:2px}
+  #stations{gap:6px}
+  #stations button{min-height:46px;padding:6px 8px;border-radius:11px;grid-template-columns:21px 1fr;column-gap:6px}
+  .stationName{font-size:13px}
+  #stations svg{display:none}
+  .cover{width:21px;height:21px}
+  aside{border-radius:14px;padding:5px 13px 0}
+  .roomhead{padding-bottom:6px;margin-bottom:8px}
+  .roomhead h2{font-size:24px}
+  #mode{font-size:11px;margin-top:1px}
+  label,output,#reset,summary{font-size:13px}
+  .volume{padding-top:7px}
+  .fader{margin-bottom:1px}
+  input[type="range"]{height:29px}
+  #reset{height:35px}
+  .utility{margin-bottom:0}
+  summary{padding:8px 0}
+  footer{padding-top:10px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
+.art{background:#293e3f;background-image: radial-gradient(ellipse at 52% 48%, color-mix(in srgb, var(--station) 32%, transparent), transparent 49%), linear-gradient(142deg, #263b3d, #314648 54%, #203639);}
+.art:after { content: ''; position: absolute; inset: 0; opacity: .15; z-index: -1; background-image: repeating-linear-gradient(0deg, transparent 0 4px, rgba(238,232,211,.14) 5px), repeating-linear-gradient(90deg, transparent 0 6px, rgba(238,232,211,.1) 7px); mix-blend-mode: overlay; }
+#status,#time{color:#fbf6e9;text-shadow:0 1px 3px #172e2a}
+#status[data-on="true"] i{background:var(--station);border-color:var(--station);box-shadow:0 0 7px var(--station)}
+#status[data-wait="true"] i{background:#f4c587;border-color:#f4c587}
+
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round">
+      <path d="M3 15v6M9 10v16M15 5v26M21 10v16M27 7v22M33 14v8"/>
+    </svg>stillroom</h1>
+    <div class="brand">Glasshouse Radio</div>
+  </header>
+  <div class="layout">
+    <section class="listener" aria-label="Player">
+      <div class="art">
+        <canvas id="field" aria-hidden="true"></canvas>
+        <div id="status" role="status"><i></i><span id="state">Ready</span></div>
+        <span id="time">00:00</span>
+      </div>
+      <div class="tuner">
+        <div class="now">
+          <h2 id="title">Live radio</h2>
+          <div id="subtitle"></div>
+        </div>
+        <button id="play" type="button" aria-label="Play">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="playIcon" d="M6 4.2Q6 2.1 7.9 3.2L21 11Q22.7 12 21 13L7.9 20.8Q6 21.9 6 19.8Z"/><rect class="stopIcon" x="5" y="5" width="14" height="14" rx="2"/></svg>
+        </button>
+      </div>
+      <div id="error" role="alert" hidden>
+        <p id="errorText"></p>
+        <button id="direct">Play without effects</button>
+        <button id="demo">Play built-in chord</button>
+      </div>
+      <p id="silent" role="status" hidden>Listening level is at zero. Raise it to hear the sound.</p>
+      <div class="linehead"><h3>Sources</h3><a id="stationLink" href="#" target="_blank" rel="noopener noreferrer" hidden></a></div>
+      <div id="stations" role="group" aria-label="Choose a source"></div>
+    </section>
+    <aside aria-label="Sound controls">
+      <div class="roomhead">
+        <div><h2>Room treatment</h2><div id="mode">On · bass centered below 350 Hz</div></div>
+        <button type="button" id="room" role="switch" aria-label="Room treatment" aria-checked="true"><i></i></button>
+      </div>
+      <div class="fader">
+        <label for="decor">Stereo decorrelation</label><output id="decorValue" for="decor">45%</output>
+        <input id="decor" type="range" min="0" max="100" value="45">
+      </div>
+      <div class="fader">
+        <label for="delay">Moving delay</label><output id="delayValue" for="delay">8 ms</output>
+        <input id="delay" type="range" min="0" max="18" step="0.5" value="8">
+      </div>
+      <div class="fader">
+        <label for="reflections">Early reflections</label><output id="reflectionsValue" for="reflections">38%</output>
+        <input id="reflections" type="range" min="0" max="100" value="38">
+      </div>
+      <div class="fader volume">
+        <label for="level">Listening level</label><output id="levelValue" for="level">72%</output>
+        <input id="level" type="range" min="0" max="100" value="72">
+      </div>
+      <div class="utility">
+        <div id="meter" aria-hidden="true"><i></i></div>
+        <span id="power">−∞ dB</span>
+        <button id="reset">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg>
+          Reset room
+        </button>
+      </div>
+      <details>
+        <summary>Playback diagnostics</summary>
+        <dl>
+          <dt>Source</dt><dd id="source"></dd>
+          <dt>Playback</dt><dd id="playback"></dd>
+          <dt>Audio engine</dt><dd id="engine"></dd>
+          <dt>Sample rate</dt><dd id="sampleRate"></dd>
+          <dt>Signal path</dt><dd id="routing"></dd>
+        </dl>
+      </details>
+    </aside>
+  </div>
+  <footer>Turn your phone sideways and keep both speakers clear. Switch Room treatment off and on to compare.</footer>
+  <noscript>Enable JavaScript to use this audio player.</noscript>
+</main>
+<script>
+'use strict';
+// Each stream is opened by the listener's browser only after a tap.
+const stations = [
+  {name:'Chillsynth', subtitle:'Warm synths and downtempo beats', tag:'Electronic', provider:'Nightride FM',
+    url:'https://stream.nightride.fm/chillsynth.mp3', site:'https://nightride.fm/', color:'#96b89d'},
+  {name:'a.m. ambient', subtitle:'Soft, slowly shifting soundscapes', tag:'Ambient', provider:'Stereoscenic',
+    url:'https://radio.stereoscenic.com/ama-m', site:'https://amambient.com/', color:'#9ca7c8'},
+  {name:'Main Mix', subtitle:'An eclectic mix from Radio Paradise', tag:'Radio Paradise', provider:'Radio Paradise',
+    url:'https://stream.radioparadise.com/mp3-128', site:'https://radioparadise.com/', color:'#d79aa0'},
+  {name:'Original signal', subtitle:'A slow chord made on this device', tag:'Built-in chord', color:'#dcb375'}
+];
+
+// Browser port of the stillroom Web Audio graph. The 47 ms reflection
+// takes the high band so the low end stays dry and centered.
+function baseDelay(s) { return Math.max(0.010, s.delay + 0.001 - s.decor * 0.010); }
+function makeGraph(ctx, input, settings) {
+  // Keep the center of the delay sweep positive, even at full depth.
+  input.channelCount = 2;
+  input.channelCountMode = 'explicit';
+  input.gain.value = 0.9;
+  const dry = ctx.createGain(), wet = ctx.createGain(), limiter = ctx.createDynamicsCompressor();
+  limiter.threshold.value = -8; limiter.knee.value = 8; limiter.ratio.value = 12; limiter.attack.value = 0.003; limiter.release.value = 0.18;
+  const bass = ctx.createBiquadFilter(); bass.type = 'lowpass'; bass.frequency.value = 350; bass.Q.value = 0.2;
+  const bassSplitter = ctx.createChannelSplitter(2), bassSum = ctx.createGain();
+  bassSum.gain.value = 0.5;
+  bassSum.channelCount = 1; bassSum.channelCountMode = 'explicit'; bassSum.channelInterpretation = 'speakers';
+  const bassGain = ctx.createGain(); bassGain.gain.value = 0.72;
+  const high = ctx.createBiquadFilter(); high.type = 'highpass'; high.frequency.value = 350; high.Q.value = 0.2;
+  const splitter = ctx.createChannelSplitter(2), merger = ctx.createChannelMerger(2);
+  const leftDelay = ctx.createDelay(0.08), rightDelay = ctx.createDelay(0.08);
+  leftDelay.delayTime.value = baseDelay(settings) + settings.decor * 0.010;
+  rightDelay.delayTime.value = baseDelay(settings) + settings.decor * 0.035;
+  const leftGain = ctx.createGain(), rightGain = ctx.createGain();
+  const reflection = ctx.createDelay(0.15), reflectionGain = ctx.createGain(), feedback = ctx.createGain();
+  reflection.delayTime.value = 0.047; reflectionGain.gain.value = settings.reflections * 0.24; feedback.gain.value = 0.15;
+  const lfo = ctx.createOscillator(), lfoGain = ctx.createGain();
+  lfo.type = 'sine'; lfo.frequency.value = 0.13; lfoGain.gain.value = settings.delay;
+  lfo.connect(lfoGain); lfoGain.connect(leftDelay.delayTime); lfoGain.connect(rightDelay.delayTime); lfo.start();
+  dry.connect(limiter);
+  input.connect(bass); bass.connect(bassSplitter); bassSplitter.connect(bassSum, 0); bassSplitter.connect(bassSum, 1);
+  bassSum.connect(bassGain); bassGain.connect(merger, 0, 0); bassGain.connect(merger, 0, 1);
+  input.connect(high); high.connect(splitter);
+  splitter.connect(leftDelay, 0); splitter.connect(rightDelay, 1);
+  leftDelay.connect(leftGain); rightDelay.connect(rightGain);
+  leftGain.connect(merger, 0, 0); rightGain.connect(merger, 0, 1);
+  high.connect(reflection); reflection.connect(reflectionGain); reflectionGain.connect(merger, 0, 0); reflectionGain.connect(merger, 0, 1);
+  reflection.connect(feedback); feedback.connect(reflection);
+  merger.connect(wet); wet.connect(limiter);
+  const output = ctx.createGain(), meter = ctx.createAnalyser(); meter.fftSize = 1024;
+  const signal = ctx.createAnalyser();
+  signal.fftSize = 2048;
+  input.connect(signal); signal.connect(dry);
+  dry.gain.value = settings.room ? 0 : 1;
+  wet.gain.value = settings.room ? 1 : 0;
+  output.gain.value = settings.volume;
+  limiter.connect(output); output.connect(meter); meter.connect(ctx.destination);
+  leftGain.gain.value = 0.8; rightGain.gain.value = 0.8;
+  return { ctx, input, dry, wet, limiter, bass, bassSplitter, bassSum, bassGain, high, splitter, merger, leftDelay, rightDelay, leftGain, rightGain, reflection, reflectionGain, feedback, lfo, lfoGain, meter, output, signal };
+}
+
+function startOriginal(ctx, bus, voices) {
+  const notes = [110, 164.81, 220, 329.63];
+  notes.forEach((frequency, i) => {
+    const osc = ctx.createOscillator(), voice = ctx.createGain();
+    osc.type = i === 1 ? 'triangle' : 'sine';
+    osc.frequency.value = frequency;
+    voice.gain.value = i === 0 ? 0.30 : 0.26 / (i + 1);
+    osc.connect(voice); voice.connect(bus); osc.start();
+    const drift = ctx.createOscillator(), driftDepth = ctx.createGain();
+    drift.frequency.value = 0.055 + i * 0.019;
+    driftDepth.gain.value = 2.5 + i * 1.2;
+    drift.connect(driftDepth); driftDepth.connect(osc.detune); drift.start();
+    voices.push(osc, drift);
+  });
+  // Soft, spaced upper notes keep the chord audible on phone speakers.
+  [659.26, 880, 987.77, 1318.51].forEach((hz, index) => {
+    const tone = ctx.createOscillator(), gain = ctx.createGain();
+    const pulse = ctx.createOscillator(), amount = ctx.createGain();
+    tone.frequency.value = hz;
+    pulse.frequency.value = [0.17, 0.23, 0.13, 0.31][index];
+    gain.gain.value = amount.gain.value = [0.042, 0.034, 0.025, 0.018][index];
+    pulse.connect(amount).connect(gain.gain);
+    tone.connect(gain).connect(bus);
+    tone.start(); pulse.start();
+    voices.push(tone, pulse);
+  });
+}
+
+const $ = id => document.getElementById(id);
+const sliders = ['decor','delay','reflections','level'];
+let graph = null, session = null, selected = 0, room = true;
+let status = 'Ready', loudness = 0, endedAt = 0;
+const clock = seconds => [Math.floor(seconds / 60), Math.floor(seconds % 60)]
+  .map(n => String(n).padStart(2,'0')).join(':');
+
+function settings() {
+  return { room, decor: $('decor').valueAsNumber / 100, delay: $('delay').valueAsNumber / 1000,
+    reflections: $('reflections').valueAsNumber / 100, volume: $('level').valueAsNumber / 100 };
+}
+function adjust() {
+  const s = settings();
+  for (const id of sliders) {
+    const el = $(id);
+    $(id + 'Value').value = el.value + (id === 'delay' ? ' ms' : '%');
+    el.style.setProperty('--filled', 100 * el.valueAsNumber / +el.max + '%');
+  }
+  if (graph) {
+    const g = graph, now = g.ctx.currentTime;
+    const glide = (param, v) => param.setTargetAtTime(v, now, 0.035);
+    glide(g.leftDelay.delayTime, baseDelay(s) + s.decor * 0.010);
+    glide(g.rightDelay.delayTime, baseDelay(s) + s.decor * 0.035);
+    glide(g.lfoGain.gain, s.delay);
+    glide(g.reflectionGain.gain, s.reflections * 0.24);
+    glide(g.dry.gain, room ? 0 : 1);
+    glide(g.wet.gain, room ? 1 : 0);
+    glide(g.output.gain, s.volume);
+  }
+  updateControls();
+}
+function unlock() {
+  if (!graph || graph.ctx.state === 'closed') {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) throw new Error('Web Audio unavailable');
+    const ctx = new Audio();
+    graph = makeGraph(ctx, ctx.createGain(), settings());
+  }
+  const {ctx} = graph;
+  // Unlock Web Audio and the media element within the same user gesture.
+  const resuming = ctx.resume();
+  const tick = ctx.createBufferSource();
+  tick.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+  tick.connect(ctx.destination);
+  tick.start();
+  tick.onended = () => tick.disconnect();
+  return resuming;
+}
+function elapsed(s) {
+  if (!s) return endedAt;
+  if (s.audio) return Number.isFinite(s.audio.currentTime) ? s.audio.currentTime : 0;
+  return s.bus && graph ? Math.max(0, graph.ctx.currentTime - s.start) : 0;
+}
+function closeSource() {
+  const s = session;
+  if (!s) return;
+  endedAt = elapsed(s);
+  session = null;
+  loudness = 0;
+  if (s.audio) {
+    // A stopped internet radio stream must also stop downloading.
+    s.audio.pause();
+    s.source?.disconnect();
+    s.audio.removeAttribute('src');
+    s.audio.load();
+    s.audio.remove();
+  }
+  if (s.bus) {
+    const now = graph.ctx.currentTime;
+    s.bus.gain.cancelScheduledValues(now);
+    s.bus.gain.setTargetAtTime(0, now, 0.008);
+    s.voices.forEach(v => v.stop(now + 0.05));
+    setTimeout(() => s.bus.disconnect(), 120);
+  }
+}
+function stop() {
+  closeSource();
+  // Let the fade and the short delay tail finish before sleeping.
+  setTimeout(() => { if (!session && graph) graph.ctx.suspend().catch(() => {}); }, 260);
+  setStatus('Stopped');
+}
+function fail(s, message) {
+  if (s !== session) return;
+  stop();
+  setStatus('Unavailable');
+  $('errorText').textContent = message;
+  $('error').hidden = false;
+  $('direct').hidden = !stations[selected].url || s.direct;
+  if (!$('direct').hidden) $('errorText').textContent += ' Direct playback uses your device’s volume.';
+  $('demo').hidden = !stations[selected].url;
+}
+function start(index, direct = false) {
+  closeSource();
+  selected = index;
+  endedAt = 0;
+  const station = stations[index];
+  const s = session = {direct, began: performance.now(), seen: 0, voices: []};
+  $('error').hidden = true;
+  setStatus('Connecting');
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+  try {
+    if (!direct) {
+      unlock().catch(() => fail(s, 'Tap Play again to let your browser start the sound.'));
+    }
+    if (!station.url) {
+      const ctx = graph.ctx;
+      s.start = ctx.currentTime;
+      s.bus = ctx.createGain();
+      s.bus.gain.value = 0;
+      s.bus.gain.setTargetAtTime(0.68, s.start, 0.04);
+      s.bus.connect(graph.input);
+      startOriginal(ctx, s.bus, s.voices);
+      return;
+    }
+    const a = s.audio = document.createElement('audio');
+    a.setAttribute('playsinline','');
+    a.preload = 'none';
+    a.hidden = true;
+    document.body.append(a);
+    if (!direct) {
+      a.crossOrigin = 'anonymous';
+      s.source = graph.ctx.createMediaElementSource(a);
+      s.source.connect(graph.input);
+    } else if (graph) graph.ctx.suspend().catch(() => {});
+    const unavailable = () => fail(s, direct ? 'The station is unavailable. Try another station or the built-in chord.' :
+      'The station couldn’t connect to the room. Try direct playback or the built-in chord.');
+    a.addEventListener('error', unavailable);
+    a.addEventListener('ended', () => fail(s, 'The stream ended. Tap Play to reconnect.'));
+    a.addEventListener('playing', () => {
+      if (s === session && s.direct) { s.seen = performance.now(); setStatus('Direct'); }
+    });
+    a.addEventListener('waiting', () => {
+      if (s === session && s.seen) setStatus('Buffering');
+    });
+    a.addEventListener('pause', () => {
+      if (s === session && a.paused && !a.ended && !a.error) stop();
+    });
+    a.src = station.url;
+    a.play().catch(e => e.name === 'NotAllowedError'
+      ? fail(s, 'Tap Play to allow sound in your browser.') : unavailable());
+  } catch {
+    fail(s, 'Your browser couldn’t start spatial audio. Try playing in Safari or another browser.');
+  }
+}
+
+const incoming = new Float32Array(2048), outgoing = new Float32Array(1024);
+function rms(node, data) {
+  node.getFloatTimeDomainData(data);
+  let total = 0;
+  for (const v of data) total += v * v;
+  return Math.sqrt(total / data.length);
+}
+function measure() {
+  const s = session, now = performance.now();
+  if (s && !s.direct && graph) {
+    const strength = rms(graph.signal, incoming);
+    loudness = rms(graph.meter, outgoing);
+    if ((!s.audio || s.audio.readyState >= 2) && graph.ctx.state === 'running' && strength > 0.00008) {
+      s.seen = now;
+      if (status !== 'Playing') setStatus('Playing');
+    } else if (s.seen && now - s.seen > 4000 && status !== 'Buffering') {
+      setStatus('Buffering');
+    }
+  }
+  if (s && !document.hidden) {
+    if (!s.seen && now - s.began > (s.audio ? 14000 : 3300)) {
+      fail(s, s.audio ? 'No signal reached the player. Try a different station or the built-in chord.' :
+        'The audio engine didn’t start. Open this page in Safari and tap Play again.');
+    } else if (s.seen && now - s.seen > 18000 && (!s.direct || status === 'Buffering')) {
+      fail(s, 'The signal stopped. Tap Play to reconnect.');
+    }
+  }
+  refreshMeter();
+}
+
+
+function setStatus(next) {
+  status = next;
+  $('state').textContent = status;
+  $('status').dataset.on = status === 'Playing' || status === 'Direct';
+  $('status').dataset.wait = status === 'Buffering' || status === 'Connecting';
+  updateControls();
+  refreshMeter();
+}
+function updateControls() {
+  const station = stations[selected], direct = !!session?.direct;
+  document.documentElement.style.setProperty('--station', station.color);
+  $('title').textContent = station.name;
+  $('subtitle').textContent = station.subtitle;
+  $('play').classList.toggle('started', !!session);
+  $('play').setAttribute('aria-label', (session ? 'Stop ' : 'Play ') + station.name);
+  $('play').title = session ? 'Stop' : 'Play';
+  $('room').setAttribute('aria-checked', String(room && !direct));
+  $('room').disabled = direct;
+  $('mode').textContent = direct ? 'Direct playback · use device volume' : room ? 'On · bass centered below 350 Hz' : 'Off · original stereo';
+  for (const id of sliders) $(id).disabled = direct || (id !== 'level' && !room);
+  $('reset').disabled = direct;
+  $('routing').textContent = direct ? 'Direct · no effects' : room ? 'Room + limiter' : 'Dry + limiter';
+  $('source').textContent = station.url ? new URL(station.url).hostname : 'Generated on this device';
+  $('stationLink').hidden = !station.site;
+  $('stationLink').href = station.site || '#';
+  $('stationLink').textContent = station.provider ? station.provider + ' ↗' : '';
+  $('stations').querySelectorAll('button').forEach((b,i) => {
+    b.setAttribute('aria-pressed',String(i === selected));
+    b.classList.toggle('current',i === selected && !!session);
+    b.setAttribute('aria-label', (i === selected && session ? 'Stop ' : 'Play ') + stations[i].name);
+  });
+  $('silent').hidden = !session || direct || settings().volume > 0;
+  if ('mediaSession' in navigator && session && window.MediaMetadata) {
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({title:station.name,artist:station.provider || 'stillroom'});
+    } catch {}
+  }
+  draw();
+}
+function refreshMeter() {
+  const direct = !!session?.direct;
+  const db = loudness > 0.0001 ? Math.round(20 * Math.log10(loudness)) : -Infinity;
+  const level = Math.min(1,Math.max(0,(db + 60) / 60));
+  $('meter').style.setProperty('--power', level);
+  $('power').textContent = direct ? 'Direct' : (Number.isFinite(db) ? db : '−∞') + ' dB';
+  $('time').textContent = clock(elapsed(session));
+  $('engine').textContent = direct ? 'Device' : graph ? graph.ctx.state : 'Idle';
+  $('sampleRate').textContent = !direct && graph ? graph.ctx.sampleRate.toLocaleString() + ' Hz' : '—';
+  $('playback').textContent = status;
+}
+for (const [i, station] of stations.entries()) {
+  const b = document.createElement('button');
+  b.style.setProperty('--dot', station.color);
+  b.innerHTML = '<span class="cover" aria-hidden="true"><i></i><i></i><i></i></span><span class="stationName"></span><span class="stationMeta"></span><svg aria-hidden="true" viewBox="0 0 20 20"><path class="playIcon" d="M5 3L17 10L5 17Z"/><path class="stopIcon" d="M5 5h10v10H5Z"/></svg>';
+  b.querySelector('.stationName').textContent = station.name;
+  b.querySelector('.stationMeta').textContent = station.tag;
+  b.onclick = () => i === selected && session ? stop() : start(i);
+  $('stations').append(b);
+}
+$('play').onclick = () => session ? stop() : start(selected);
+$('demo').onclick = () => start(stations.length - 1);
+$('direct').onclick = () => start(selected, true);
+$('room').onclick = () => { room = !room; adjust(); };
+$('reset').onclick = () => {
+  room = true;
+  for (const id of sliders) $(id).value = $(id).defaultValue;
+  adjust();
+};
+for (const id of sliders) $(id).oninput = adjust;
+window.addEventListener('pagehide', () => { if (session) stop(); });
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && session) {
+    if (session.seen) session.seen = performance.now();
+    else session.began = performance.now();
+    if (!session.direct && graph?.ctx.state === 'interrupted') graph.ctx.resume().catch(() => {});
+  }
+});
+
+
+// A slow orbit around the listening position. Signal energy changes the radius.
+const field = $('field'), pen = field.getContext('2d');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let phase = 0, envelope = 0, lastDraw = 0, frame = 0;
+function draw(now = performance.now()) {
+  if (!pen) return;
+  const w = field.clientWidth, h = field.clientHeight;
+  if (!w || !h) return;
+  const ratio = Math.min(2, window.devicePixelRatio || 1);
+  const dw = Math.round(w * ratio), dh = Math.round(h * ratio);
+  if (field.width !== dw || field.height !== dh) { field.width = dw; field.height = dh; }
+  pen.setTransform(ratio, 0, 0, ratio, 0, 0);
+  pen.clearRect(0,0,w,h);
+  const active = status === 'Playing' || status === 'Direct';
+  const dt = Math.min(0.1, (now-lastDraw)/1000);
+  lastDraw = now;
+  if (active && !reducedMotion.matches) phase += dt;
+  envelope = active && !reducedMotion.matches ? 0.82*envelope + 0.18*Math.min(1,loudness*5) : 0;
+  const color = stations[selected].color;
+  const s = settings();
+  const space = room && !session?.direct ? s.decor : 0;
+  const r = h * .38;
+  pen.translate(w/2,h*.52);
+  pen.strokeStyle = color;
+  pen.fillStyle = color;
+  function line(x1,y1,x2,y2,alpha) {
+    pen.globalAlpha = alpha;
+    pen.beginPath(); pen.moveTo(x1,y1); pen.lineTo(x2,y2); pen.stroke();
+  }
+  function ring(x,y,a,b,angle,alpha) {
+    pen.globalAlpha = alpha;
+    pen.beginPath(); pen.ellipse(x,y,a,b,angle,0,2*Math.PI); pen.stroke();
+  }
+  function point(x,y,size,alpha) {
+    pen.globalAlpha = alpha;
+    pen.beginPath(); pen.arc(x,y,size,0,2*Math.PI); pen.fill();
+  }
+  pen.lineWidth = .9;
+  line(-w*.41,0,w*.41,0,.22);
+  line(0,-r*1.09,0,r*1.09,.3);
+  for (const sign of [-1,1]) {
+    const edge = w*.415*sign;
+    line(edge,0,edge-15*sign,0,.8);
+    line(edge-6*sign,-4,edge-6*sign,4,.75);
+    line(sign*r*.56,-r*.56,-sign*r*.56,r*.56,.3);
+  }
+  ring(0,0,r,r,0,.3);
+  ring(0,0,r*.495,r*.495,0,.58);
+  for (let i=0; i<64; i++) {
+    const a = 2*Math.PI*i/64, major = i%8===0;
+    const l = major ? 1.09 : 1.042;
+    line(Math.cos(a)*r*1.02,Math.sin(a)*r*1.02,Math.cos(a)*r*l,Math.sin(a)*r*l,major ? .75 : .34);
+  }
+  for (const sign of [-1,1]) {
+    const spin = sign*phase*(sign===1 ? .39 : .285);
+    const angle = sign * (.71 + .11*Math.sin(spin));
+    const spread = Math.min(w*.245,r*(.51 + space*.97 + .18*envelope));
+    for (let j=0; j<22; j++) {
+      const u = j / 21;
+      const x = sign * spread * (.24 + .86*u);
+      const a = r * (1-.35*u + .06*envelope);
+      const b = r * (.49-.21*u);
+      const tilt = angle * (1-u*1.48);
+      ring(x,0,a,b,tilt,.16+.25*(1-u));
+      if (j===0 || j===21) {
+        const t = spin + sign * (1.3+j*.14);
+        point(x+a*Math.cos(t)*Math.cos(tilt)-b*Math.sin(t)*Math.sin(tilt),
+          a*Math.cos(t)*Math.sin(tilt)+b*Math.sin(t)*Math.cos(tilt),j ? 2.5 : 1.7,.99);
+      }
+    }
+  }
+  const pulse = r * (.135 + envelope*.11);
+  point(0,0,pulse*1.55,.12);
+  ring(0,0,pulse*1.45,pulse*1.45,0,.7);
+  pen.fillStyle = '#ffefd0';
+  point(0,0,Math.max(3,pulse*.72),.95);
+  pen.globalAlpha = 1;
+  if (active && !reducedMotion.matches && !frame) frame = requestAnimationFrame(animate);
+}
+function animate(now) {
+  frame = 0;
+  if (now - lastDraw >= 40) draw(now);
+  else frame = requestAnimationFrame(animate);
+}
+if (window.ResizeObserver) new ResizeObserver(() => draw()).observe(field);
+window.addEventListener('resize', () => draw());
+reducedMotion.addEventListener?.('change', () => draw());
+adjust();
+setStatus('Ready');
+setInterval(measure, 125);
+
+</script>
+</body>
+</html>
