@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f3f0e7">
-<meta name="description" content="Three live radio stations and a built-in chord with adjustable stereo space, motion and reflections.">
+<meta name="description" content="Search songs and artists on Audius, listen to live radio, and adjust stereo space, motion and reflections.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2212%22%20fill%3D%22%23263b3d%22%2F%3E%3Cg%20stroke%3D%22%23f3f0e7%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M9%2021v6M15%2016v16M21%2010v28M27%2016v16M33%2013v22M39%2020v8%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <title>stillroom · Glasshouse Radio</title>
 <style>
@@ -182,6 +182,44 @@ footer{padding-top:24px;font-size:13px}
 #status[data-on="true"] i{background:var(--station);border-color:var(--station);box-shadow:0 0 7px var(--station)}
 #status[data-wait="true"] i{background:#f4c587;border-color:#f4c587}
 
+
+#music{margin-bottom:5px}
+#find,.browseLine{display:flex;align-items:center;gap:8px}
+#query{min-width:0;flex:1;font:inherit;font-size:16px;height:47px;padding:0 14px;border-radius:14px;color:var(--ink);background:#fffef8;border:1px solid #879c94;cursor:text;appearance:none;-webkit-appearance:none}
+#query::placeholder{color:#61716b}
+#find button{height:47px;font-weight:600;color:white;background:var(--teal);padding:0 17px;border-radius:14px}
+.browseLine{justify-content:space-between;font-size:13px;color:var(--muted)}
+.browseLine button,#showMore,#retry{color:var(--teal);font-weight:600;min-height:38px}
+#catalog{background:#fffef866;overflow:hidden;border:1px solid var(--rule);border-radius:14px;margin-bottom:12px}
+#searchReport{font-size:13px;line-height:1.4;padding:12px 13px;overflow-wrap:anywhere}
+#artistMatches{display:flex;gap:6px;overflow:auto;padding:0 12px 10px}
+#artistMatches:empty{display:none}
+#artistMatches button{border-radius:20px;background:#dce7de;padding:10px 12px;font-size:13px;flex:none;max-width:94%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#matches{max-height:320px;max-height:min(42svh,360px);overflow:auto;scrollbar-width:thin}
+.result{display:grid;align-items:center;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;width:100%;min-height:61px;border-top:1px solid var(--rule);text-align:left;padding:9px 12px}
+.result strong,.result small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.result strong{font-size:15px;font-weight:600}
+.result small{font-size:13px;color:var(--muted);margin-top:3px}
+.result .songIcon{height:34px;width:34px;display:grid;place-items:center;border-radius:50%;background:#dce7de;color:var(--teal)}
+.songIcon svg{width:17px;fill:currentColor}
+.result[aria-pressed=true]{background:#dce7de}
+.result[aria-pressed=true] .songIcon{background:var(--teal);color:white}
+.result .duration,#songTime,#songEnd{font:12px var(--mono);color:var(--muted)}
+#showMore,#retry{width:100%;border-top:1px solid var(--rule);min-height:44px;font-size:14px}
+.browsing .art{display:none}
+.browsing .tuner{padding:6px 0 12px}
+.listener.song .tuner h2,.listener.browsing .tuner h2{font-size:clamp(25px,3.5vw,36px);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.1}
+#subtitle{overflow-wrap:anywhere}
+#trackState{font-size:13px;color:var(--teal);margin-top:3px}
+#play .pauseIcon,.song #play.started .stopIcon{display:none}
+.song #play.started .pauseIcon{display:block}
+#transport{display:grid;grid-template-columns:40px auto minmax(0,1fr) auto 40px;gap:6px;align-items:center;margin:-5px 0 7px}
+#transport button{display:grid;place-items:center;height:44px;color:var(--teal)}
+#transport svg{width:21px;fill:currentColor}
+#transport input{grid-column:auto;min-width:0}
+@media(hover:hover){.result:hover{background:#e5ebe2}}
+@media(max-height:500px){#matches{max-height:38svh}.browseLine button{min-height:32px}.listener .art{height:83px}#find button,#query{height:42px}}
+
 </style>
 </head>
 <body>
@@ -193,7 +231,23 @@ footer{padding-top:24px;font-size:13px}
     <div class="brand">Glasshouse Radio</div>
   </header>
   <div class="layout">
-    <section class="listener" aria-label="Player">
+    <section class="listener" id="listener" aria-label="Player">
+      <section id="music" aria-label="Find music">
+        <form id="find" role="search" action="#">
+          <input type="search" id="query" aria-label="Song or artist" placeholder="Song or artist" autocomplete="off" autocapitalize="none" enterkeyhint="search" spellcheck="false" maxlength="110">
+          <button type="submit">Search</button>
+        </form>
+        <div class="browseLine"><span>Music from <a href="https://audius.co/" target="_blank" rel="noopener noreferrer">Audius</a></span>
+          <button id="musicOpen" aria-controls="catalog" aria-expanded="false">Trending</button>
+        </div>
+        <div id="catalog" hidden>
+          <div id="searchReport" role="status"></div>
+          <div id="artistMatches" aria-label="Matching artists"></div>
+          <div id="matches" role="group" aria-label="Search results"></div>
+          <button id="showMore" hidden>Show more songs</button>
+          <button id="retry" hidden>Try again</button>
+        </div>
+      </section>
       <div class="art">
         <canvas id="field" aria-hidden="true"></canvas>
         <div id="status" role="status"><i></i><span id="state">Ready</span></div>
@@ -203,10 +257,18 @@ footer{padding-top:24px;font-size:13px}
         <div class="now">
           <h2 id="title">Live radio</h2>
           <div id="subtitle"></div>
+          <div id="trackState" hidden></div>
         </div>
         <button id="play" type="button" aria-label="Play">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="playIcon" d="M6 4.2Q6 2.1 7.9 3.2L21 11Q22.7 12 21 13L7.9 20.8Q6 21.9 6 19.8Z"/><rect class="stopIcon" x="5" y="5" width="14" height="14" rx="2"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="playIcon" d="M6 4.2Q6 2.1 7.9 3.2L21 11Q22.7 12 21 13L7.9 20.8Q6 21.9 6 19.8Z"/><path class="pauseIcon" d="M5 4h5v16H5zm9 0h5v16h-5z"/><rect class="stopIcon" x="5" y="5" width="14" height="14" rx="2"/></svg>
         </button>
+      </div>
+      <div id="transport" hidden>
+        <button id="previous" aria-label="Previous song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3v16H5zm14 0L8 12l11 8Z"/></svg></button>
+        <span id="songTime">00:00</span>
+        <input id="seek" type="range" aria-label="Song position" min="0" max="1" value="0" step="0.1">
+        <span id="songEnd">00:00</span>
+        <button id="next" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h3v16h-3zM5 4l11 8L5 20Z"/></svg></button>
       </div>
       <div id="error" role="alert" hidden>
         <p id="errorText"></p>
@@ -214,7 +276,7 @@ footer{padding-top:24px;font-size:13px}
         <button id="demo">Play built-in chord</button>
       </div>
       <p id="silent" role="status" hidden>Listening level is at zero. Raise it to hear the sound.</p>
-      <div class="linehead"><h3>Sources</h3><a id="stationLink" href="#" target="_blank" rel="noopener noreferrer" hidden></a></div>
+      <div class="linehead"><h3>Radio &amp; sound check</h3><a id="stationLink" href="#" target="_blank" rel="noopener noreferrer" hidden></a></div>
       <div id="stations" role="group" aria-label="Choose a source"></div>
     </section>
     <aside aria-label="Sound controls">
@@ -357,6 +419,219 @@ let status = 'Ready', loudness = 0, endedAt = 0;
 const clock = seconds => [Math.floor(seconds / 60), Math.floor(seconds % 60)]
   .map(n => String(n).padStart(2,'0')).join(':');
 
+// The current queue survives later searches, including ones that fail.
+const audius = 'https://api.audius.co/v1', appName = 'GlasshouseRadio';
+let queue = [], current = -1, results = [], visibleRows = 0, request = null, lastSearch = null;
+const clean = v => String(v ?? '').replace(/\s+/g,' ').trim();
+const validId = id => typeof id === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(id);
+const chosen = (i = selected) => i === -1 ? queue[current] : stations[i];
+function uniqueTracks(list) {
+  const seen = new Set(), out = [];
+  for (const t of list) {
+    if (!t || !validId(t.id) || seen.has(t.id) || t.is_streamable === false || t.is_stream_gated ||
+        t.stream_conditions || t.access?.stream === false || t.is_delete || t.is_unlisted || !clean(t.title)) continue;
+    seen.add(t.id);
+    const p = clean(t.permalink);
+    const site = /^\/[a-z0-9_][^\\?#]*$/i.test(p) ? 'https://audius.co' + p : 'https://audius.co/';
+    out.push({id:t.id,name:clean(t.title),subtitle:clean(t.user?.name || t.user?.handle) || 'Audius artist',
+      provider:'Audius',site,color:'#c1a57e',duration:Number(t.duration)||0,
+      url:audius+'/tracks/'+t.id+'/stream?app_name='+appName});
+  }
+  return out;
+}
+async function catalogRequest(path, signal) {
+  const r = await fetch(audius+path+'&app_name='+appName,{signal,credentials:'omit',referrerPolicy:'no-referrer'});
+  if (!r.ok) throw new Error(String(r.status));
+  const {data} = await r.json();
+  if (!Array.isArray(data)) throw new Error('Invalid music response');
+  return data;
+}
+function showSearch(open) {
+  $('catalog').hidden = !open;
+  $('listener').classList.toggle('browsing',open);
+  $('musicOpen').setAttribute('aria-expanded',String(open));
+  $('musicOpen').textContent = open ? 'Hide results' : lastSearch ? 'Show results' : 'Trending';
+  if (!open) requestAnimationFrame(() => draw());
+}
+function markRows() {
+  for (const b of $('matches').querySelectorAll('button')) {
+    const active = b.dataset.id === (selected < 0 ? chosen().id : 'station-' + selected);
+    const playing = active && session && !session.paused;
+    b.setAttribute('aria-pressed',String(active));
+    b.setAttribute('aria-label',(playing ? (selected < 0 ? 'Pause ' : 'Stop ') : 'Play ') + b.title);
+    b.classList.toggle('current',!!playing);
+  }
+}
+function resultRow(item,index,radio=false) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'result';
+  b.dataset.id = radio ? 'station-' + index : item.id;
+  b.title = item.name + ' · ' + item.subtitle;
+  b.innerHTML = '<span class="songIcon" aria-hidden="true"><svg viewBox="0 0 20 20"><path class="playIcon" d="M5 3L17 10L5 17Z"/><path class="stopIcon" d="M5 4h4v12H5zm7 0h4v12h-4z"/></svg></span><span><strong></strong><small></small></span><span class="duration"></span>';
+  b.querySelector('strong').textContent = item.name;
+  b.querySelector('small').textContent = radio ? item.tag : item.subtitle;
+  b.querySelector('.duration').textContent = radio ? 'Radio' : item.duration > 0 ? clock(item.duration) : '';
+  b.onclick = () => {
+    if (radio) {
+      if (selected === index) togglePlay(); else start(index);
+    } else if (selected < 0 && chosen().id === item.id && session) {
+      togglePlay();
+    } else {
+      queue = results.slice();
+      current = index;
+      start(-1);
+    }
+    showSearch(false);
+  };
+  $('matches').append(b);
+}
+function moreRows() {
+  const end = Math.min(visibleRows + 12, results.length);
+  for (let i = visibleRows; i < end; ++i) resultRow(results[i],i);
+  visibleRows = end;
+  $('showMore').hidden = end >= results.length;
+  markRows();
+}
+function artistButtons(users,q) {
+  for (const u of users.filter(v=>v && validId(v.id) && clean(v.name || v.handle)).slice(0,4)) {
+    const b = document.createElement('button'), name = clean(u.name || u.handle);
+    b.textContent = name + ' ›';
+    b.title = 'Songs by ' + name + (u.handle ? ' (@' + clean(u.handle) + ')' : '');
+    b.setAttribute('aria-label',b.title);
+    b.onclick = () => searchMusic(q,{id:u.id,name});
+    $('artistMatches').append(b);
+  }
+}
+async function searchMusic(q,artist = null) {
+  q = clean(q);
+  request?.abort();
+  const controller = new AbortController();
+  request = controller;
+  const timeout = setTimeout(() => controller.abort(),14000);
+  lastSearch = {q,artist};
+  $('query').value = q;
+  $('query').blur();
+  showSearch(true);
+  $('matches').replaceChildren();
+  $('matches').scrollTop = 0;
+  $('artistMatches').replaceChildren();
+  $('showMore').hidden = $('retry').hidden = true;
+  results = [];
+  visibleRows = 0;
+  const describe = msg => { $('searchReport').textContent = msg; };
+  describe(artist ? 'Finding songs by ' + artist.name + '…' : q ? 'Searching Audius…' : 'Loading trending music…');
+  if (artist) {
+    const back = document.createElement('button');
+    back.textContent = '‹ All results';
+    back.onclick = () => searchMusic(q);
+    $('artistMatches').append(back);
+  } else if (q) {
+    const terms = q.toLowerCase().split(' ');
+    stations.forEach((s,i) => {
+      const haystack = [s.name,s.tag,s.provider,s.subtitle,'radio'].join(' ').toLowerCase();
+      if (s.url && terms.every(word => haystack.includes(word))) resultRow(s,i,true);
+    });
+    markRows();
+    catalogRequest('/users/search?query=' + encodeURIComponent(q) + '&limit=4',controller.signal)
+      .then(users => { if (request === controller) artistButtons(users,q); }).catch(() => {});
+  }
+  const path = artist ? '/users/' + artist.id + '/tracks?limit=50' :
+      q ? '/tracks/search?query=' + encodeURIComponent(q) + '&limit=50' : '/tracks/trending?limit=36';
+  try {
+    const list = await catalogRequest(path,controller.signal);
+    if (request !== controller) return;
+    results = uniqueTracks(list);
+    moreRows();
+    if (results.length) {
+      const label = artist ? artist.name : q ? '“' + q + '”' : 'Trending on Audius';
+      describe(label + ' · ' + results.length + (results.length === 1 ? ' song' : ' songs'));
+    } else describe('No playable songs found. Try an artist name or a different title.');
+  } catch (error) {
+    if (request !== controller) return;
+    describe(error.message === '429' ? 'Audius is busy. Wait a moment and try again.' : 'Couldn’t reach Audius. Try again or choose a radio station.');
+    $('retry').hidden = false;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+function resetSearch() {
+  request?.abort();
+  request = lastSearch = null;
+  results = [];
+  $('matches').replaceChildren();
+  $('artistMatches').replaceChildren();
+  showSearch(false);
+}
+$('find').onsubmit = e => { e.preventDefault(); searchMusic($('query').value); };
+$('showMore').onclick = moreRows;
+$('retry').onclick = () => searchMusic(lastSearch.q,lastSearch.artist);
+$('musicOpen').onclick = () => {
+  if (!$('catalog').hidden) showSearch(false);
+  else if (lastSearch && clean($('query').value) === lastSearch.q) showSearch(true);
+  else searchMusic('');
+};
+$('query').oninput = () => {
+  if (!clean($('query').value) || (lastSearch && clean($('query').value) !== lastSearch.q)) resetSearch();
+};
+$('query').onkeydown = e => { if (e.key === 'Escape') showSearch(false); };
+function trackProgress() {
+  if (selected !== -1) return;
+  const a = session?.audio;
+  const length = Number.isFinite(a?.duration) && a.duration > 0 ? a.duration : chosen().duration;
+  const position = elapsed(session);
+  $('songTime').textContent = clock(position);
+  $('songEnd').textContent = length ? clock(length) : '–:––';
+  $('seek').disabled = !a || !length || a.readyState < 1;
+  $('seek').max = length || 1;
+  $('seek').value = position;
+  $('seek').style.setProperty('--filled', (length ? Math.min(100,100*position/length) : 0) + '%');
+  $('seek').setAttribute('aria-valuetext',clock(position) + ' of ' + clock(length || 0));
+}
+function transportState() {
+  const song = selected === -1;
+  $('transport').hidden = !song;
+  $('listener').classList.toggle('song',song);
+  $('previous').disabled = current < 1;
+  $('next').disabled = current + 1 >= queue.length;
+  $('trackState').hidden = !song;
+  $('trackState').textContent = song ? status + ' · ' + (current+1) + ' of ' + queue.length : '';
+  markRows();
+  trackProgress();
+}
+function pauseTrack(s) {
+  if (session !== s || s.paused) return;
+  s.paused = true;
+  s.audio.pause();
+  loudness = 0;
+  setStatus('Paused');
+}
+function togglePlay() {
+  const s = session;
+  if (!s) return start(selected);
+  if (selected !== -1) return stop();
+  if (!s.paused) return pauseTrack(s);
+  s.paused = false;
+  s.began = performance.now();
+  s.seen = 0;
+  setStatus('Connecting');
+  if (!s.direct) graph.ctx.resume().catch(() => fail(s, 'Tap Play to resume the song.'));
+  s.audio.play().catch(() => fail(s,'Couldn’t resume. Tap Play to restart this song.'));
+}
+function stepSong(by) {
+  if (selected !== -1 || !queue[current+by]) return;
+  current += by;
+  start(-1);
+}
+$('previous').onclick = () => stepSong(-1);
+$('next').onclick = () => stepSong(1);
+$('seek').oninput = () => {
+  const a = session?.audio;
+  if (selected !== -1 || !a) return;
+  try { a.currentTime = $('seek').valueAsNumber; } catch {}
+  trackProgress();
+};
+
 function settings() {
   return { room, decor: $('decor').valueAsNumber / 100, delay: $('delay').valueAsNumber / 1000,
     reflections: $('reflections').valueAsNumber / 100, volume: $('level').valueAsNumber / 100 };
@@ -437,16 +712,16 @@ function fail(s, message) {
   setStatus('Unavailable');
   $('errorText').textContent = message;
   $('error').hidden = false;
-  $('direct').hidden = !stations[selected].url || s.direct;
+  $('direct').hidden = !chosen().url || s.direct;
   if (!$('direct').hidden) $('errorText').textContent += ' Direct playback uses your device’s volume.';
-  $('demo').hidden = !stations[selected].url;
+  $('demo').hidden = !chosen().url;
 }
 function start(index, direct = false) {
   closeSource();
   selected = index;
   endedAt = 0;
-  const station = stations[index];
-  const s = session = {direct, began: performance.now(), seen: 0, voices: []};
+  const station = chosen(index);
+  const s = session = {direct, song:index === -1, paused:false, began: performance.now(), seen: 0, voices: []};
   $('error').hidden = true;
   setStatus('Connecting');
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
@@ -474,22 +749,38 @@ function start(index, direct = false) {
       s.source = graph.ctx.createMediaElementSource(a);
       s.source.connect(graph.input);
     } else if (graph) graph.ctx.suspend().catch(() => {});
-    const unavailable = () => fail(s, direct ? 'The station is unavailable. Try another station or the built-in chord.' :
+    const unavailable = () => fail(s, s.song ? (direct ? 'This song is unavailable. Try another result.' : 'This song couldn’t play through the room. Try direct playback or another result.') : direct ? 'The station is unavailable. Try another station or the built-in chord.' :
       'The station couldn’t connect to the room. Try direct playback or the built-in chord.');
     a.addEventListener('error', unavailable);
-    a.addEventListener('ended', () => fail(s, 'The stream ended. Tap Play to reconnect.'));
+    a.addEventListener('ended', () => {
+      if (s !== session) return;
+      if (!s.song) return fail(s,'The stream ended. Tap Play to reconnect.');
+      if (queue[current+1]) stepSong(1);
+      else { stop(); endedAt = 0; setStatus('Finished'); }
+    });
     a.addEventListener('playing', () => {
+      if (session === s && s.song && s.paused && !a.paused) {
+        s.paused = false;
+        s.began = performance.now();
+        s.seen = 0;
+        if (!s.direct) graph.ctx.resume().catch(() => {});
+      }
       if (s === session && s.direct) { s.seen = performance.now(); setStatus('Direct'); }
     });
     a.addEventListener('waiting', () => {
-      if (s === session && s.seen) setStatus('Buffering');
+      if (s === session && !s.paused && s.seen) setStatus('Buffering');
     });
     a.addEventListener('pause', () => {
-      if (s === session && a.paused && !a.ended && !a.error) stop();
+      if (s === session && a.paused && !a.ended && !a.error) {
+        if (s.song) pauseTrack(s); else stop();
+      }
     });
     a.src = station.url;
-    a.play().catch(e => e.name === 'NotAllowedError'
-      ? fail(s, 'Tap Play to allow sound in your browser.') : unavailable());
+    a.play().catch(e => {
+      if (s.paused || session !== s) return;
+      if (e.name === 'NotAllowedError') fail(s, 'Tap Play to allow sound in your browser.');
+      else unavailable();
+    });
   } catch {
     fail(s, 'Your browser couldn’t start spatial audio. Try playing in Safari or another browser.');
   }
@@ -504,6 +795,7 @@ function rms(node, data) {
 }
 function measure() {
   const s = session, now = performance.now();
+  if (s?.paused) return;
   if (s && !s.direct && graph) {
     const strength = rms(graph.signal, incoming);
     loudness = rms(graph.meter, outgoing);
@@ -516,7 +808,7 @@ function measure() {
   }
   if (s && !document.hidden) {
     if (!s.seen && now - s.began > (s.audio ? 14000 : 3300)) {
-      fail(s, s.audio ? 'No signal reached the player. Try a different station or the built-in chord.' :
+      fail(s, s.audio ? 'No signal reached the player. Try another source or the built-in chord.' :
         'The audio engine didn’t start. Open this page in Safari and tap Play again.');
     } else if (s.seen && now - s.seen > 18000 && (!s.direct || status === 'Buffering')) {
       fail(s, 'The signal stopped. Tap Play to reconnect.');
@@ -535,13 +827,15 @@ function setStatus(next) {
   refreshMeter();
 }
 function updateControls() {
-  const station = stations[selected], direct = !!session?.direct;
+  const station = chosen(), direct = !!session?.direct;
   document.documentElement.style.setProperty('--station', station.color);
   $('title').textContent = station.name;
   $('subtitle').textContent = station.subtitle;
-  $('play').classList.toggle('started', !!session);
-  $('play').setAttribute('aria-label', (session ? 'Stop ' : 'Play ') + station.name);
-  $('play').title = session ? 'Stop' : 'Play';
+  const action = session && !session.paused ? (session.song ? 'Pause' : 'Stop') : 'Play';
+  $('play').classList.toggle('started', action !== 'Play');
+  $('play').setAttribute('aria-label', action + ' ' + station.name);
+  $('play').title = action;
+  transportState();
   $('room').setAttribute('aria-checked', String(room && !direct));
   $('room').disabled = direct;
   $('mode').textContent = direct ? 'Direct playback · use device volume' : room ? 'On · bass centered below 350 Hz' : 'Off · original stereo';
@@ -560,7 +854,7 @@ function updateControls() {
   $('silent').hidden = !session || direct || settings().volume > 0;
   if ('mediaSession' in navigator && session && window.MediaMetadata) {
     try {
-      navigator.mediaSession.metadata = new MediaMetadata({title:station.name,artist:station.provider || 'stillroom'});
+      navigator.mediaSession.metadata = new MediaMetadata({title:station.name,artist:selected < 0 ? station.subtitle : station.provider || 'stillroom'});
     } catch {}
   }
   draw();
@@ -575,6 +869,7 @@ function refreshMeter() {
   $('engine').textContent = direct ? 'Device' : graph ? graph.ctx.state : 'Idle';
   $('sampleRate').textContent = !direct && graph ? graph.ctx.sampleRate.toLocaleString() + ' Hz' : '—';
   $('playback').textContent = status;
+  trackProgress();
 }
 for (const [i, station] of stations.entries()) {
   const b = document.createElement('button');
@@ -585,7 +880,7 @@ for (const [i, station] of stations.entries()) {
   b.onclick = () => i === selected && session ? stop() : start(i);
   $('stations').append(b);
 }
-$('play').onclick = () => session ? stop() : start(selected);
+$('play').onclick = togglePlay;
 $('demo').onclick = () => start(stations.length - 1);
 $('direct').onclick = () => start(selected, true);
 $('room').onclick = () => { room = !room; adjust(); };
@@ -597,7 +892,7 @@ $('reset').onclick = () => {
 for (const id of sliders) $(id).oninput = adjust;
 window.addEventListener('pagehide', () => { if (session) stop(); });
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && session) {
+  if (!document.hidden && session && !session.paused) {
     if (session.seen) session.seen = performance.now();
     else session.began = performance.now();
     if (!session.direct && graph?.ctx.state === 'interrupted') graph.ctx.resume().catch(() => {});
@@ -623,7 +918,7 @@ function draw(now = performance.now()) {
   lastDraw = now;
   if (active && !reducedMotion.matches) phase += dt;
   envelope = active && !reducedMotion.matches ? 0.82*envelope + 0.18*Math.min(1,loudness*5) : 0;
-  const color = stations[selected].color;
+  const color = chosen().color;
   const s = settings();
   const space = room && !session?.direct ? s.decor : 0;
   const r = h * .38;
