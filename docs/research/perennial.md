@@ -19,6 +19,7 @@ The derivative relation is checked numerically here. It was not located in a pri
 
 ## Growth rule
 surprise = ln(measured / predicted). residual = surprise minus the mean surprise already seen in the same class (q, min(p, q-p), depth capped at 8).
+From bud 5089 (day 54, 2026-12-26) the class is the bud's own fraction and its parent's fraction instead (expectation model v2, approved by Alex 2026-12-25; stored on each bud as `model: 2`). Earlier days are frozen under the first rule.
 A bud's score is the largest residual among itself and its children, divided by 1 + its children. The highest score grows its next simplest fraction.
 
 ## Limits, stated plainly
