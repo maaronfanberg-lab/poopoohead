@@ -1,0 +1,30 @@
+Perennial visit 2026-12-20 — preregistration, written before any test below was run.
+
+Question. On the main cardioid the 1/q buds' surprise S(q) = ln(r_q / (sin(pi/q)/q^2))
+creeps upward (0.0346105 at q=160 ... 0.0346722 at q=2560, visit 2026-11-17). Successive
+differences per doubling of q shrink by a ratio near 1.75, which a pure 1/q correction (ratio 2)
+does not give. What is the form of the slow approach?
+
+H8 (logarithmic correction). S(q) = S_inf + (a ln q + b)/q + O(ln^2 q / q^2), with a != 0.
+Motivation: the 1/q buds crowd the cusp c = 1/4, a degenerate parabolic point (multiplier 1,
+double fixed point). Near-parabolic transit times there carry logarithmic corrections, so a
+ln q / q term is the natural candidate. Under H8 the per-doubling ratio of differences is
+not constant: it rises slowly toward 2 as q grows.
+
+Competitor H8-alt (power law). S(q) = S_inf + A q^(-alpha) (+ B q^(-2 alpha)) with a fixed
+alpha near 0.8; the per-doubling ratio would then be constant at 2^alpha.
+
+Data. 1/q buds for q = 20*2^k (k = 0..9, i.e. up to q = 10240) plus q = 30*2^k, computed at
+60 digits (decimal solver independent of the engine); engine values cross-checked where
+the engine still works (radius > 1e-8).
+
+Refutation tests.
+(a) Fit both models on q <= 1280 only. Predict S at q = 2560, 5120, 10240 (held out).
+    H8 is refuted if its worst held-out error is not smaller than H8-alt's, or exceeds 2e-7.
+(b) H8 is refuted if the per-doubling difference ratios are constant within 0.02 from
+    q = 160 upward (that is the power-law signature), or if they do not move toward 2.
+(c) Test-suspicion: radius by two methods (analytic second-derivative jet at the centre, and
+    verify.py's finite difference of the multiplier); refuted-as-a-test if they disagree by
+    more than 1e-20 relative, in which case no conclusion is drawn.
+Published-math comparison: search for a known asymptotic expansion of the size of the 1/q
+limb/bulb near the cusp; compare any stated constant or log term.
