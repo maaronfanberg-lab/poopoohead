@@ -1,0 +1,3 @@
+const fs=require('fs'),X=require('./run.js');X.PAT.init(X.lib());const T=X.PAT.F.map(f=>{const S=f.make();X.PAT.trim(S,48000,X.lib().map(h=>h.d),8);return S.m.MST.k.pre[0]});
+const st=f=>fs.readFileSync(f,'utf8').replace(/if\(typeof module.*\n/g,'');const eng=['schema.js','lib.js','core.js','patterns.js','host.js'].map(st).join('\n');const app='const TRIM='+JSON.stringify(T)+';\n'+st('app.js');
+let h=fs.readFileSync('shell.html','utf8');for(const[k,v]of[['/*ENGINE*/',eng],['/*APP*/',app]]){if(h.split(k).length!==2)throw Error(k);if(/<\/script/i.test(v))throw Error('script tag');h=h.split(k).join(v)}fs.writeFileSync('scatter.html',h);console.log((h.length/1024).toFixed(0)+' KB',T.map(x=>((x-.5)*48).toFixed(1)).join())
