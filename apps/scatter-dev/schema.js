@@ -54,6 +54,7 @@ const DEFS={
  HGR:[P('trg','Beep chance',id,.2,null,{c:1}),P('rpt','Beep again',id,.1,null,{c:1}),P('pit','Pitch',E(200,8000),.6,hzF),P('rto','Mod ratio',v=>Math.round((v*72-36)*2)/2,.5,stF,{n:144}),P('mod','Mod depth',id,.25),P('blen','Beep length',E(.01,.6),.4,msF),P('d1','Echo 1',id,.3),P('rv','Reverb',id,.4),P('lev','Level',gain,.3,lvF)],
  MST:[P('pre','Level in',L(-24,24),.5,(v,x)=>sg(x.toFixed(1))+' dB',{n:96}),P('drv','Drive',id,.1),P('cmp','Glue',id,.3),P('pun','Punch',id,.2),P('bas','Bass',id,.12),P('tlt','Tilt dark / bright',BI,.58,biF),P('wid','Width',v=>v*2,.65,(v,x)=>Math.round(x*100)+'%'),P('lou','Loudness',L(0,18),.25,(v,x)=>'+'+x.toFixed(1)+' dB')]
 };
+DEFS.MIC=[P('gin','Mic boost',L(0,42),.62,(v,x)=>'+'+Math.round(x)+' dB'),P('gat','Cut quiet sounds',id,.15,(v)=>v<=0?'off':Math.round(-75+50*v)+' dB'),P('sns','Hit sensitivity',id,.5,null,{c:1}),...STRIP.map(d=>d.k==='lev'?P('lev','Level',gain,.5,lvF):d)];
 const TEX=[P('pch','Pitch',I(-24,24),.5,stF,{n:48}),P('siz','Grain size',E(.01,.4),.7,msF),P('dst','Grain spacing',E(.005,.3),.5,msF),P('jit','Scatter',id,.5),P('spd','Travel',BI,.6,(v,x)=>x.toFixed(2)+'×'),P('st','Start point',id,0),HP,LP,RES,P('rv','Reverb',id,.3),P('pan','Pan',L(-1,1),.5,panF),P('lev','Level',gain,0,lvF)];
 DEFS.TX1=TEX;DEFS.TX2=TEX;
 for(let b=1;b<=6;b++)DEFS['B'+b]=[P('lev','Level',v=>gain(v),.5,lvF),P('drv','Distortion',id,0)];
@@ -86,6 +87,7 @@ function defMod(key){const k={};for(const d of DEFS[key])k[d.k]=[d.d,0,0];const 
  if(key[0]==='I'){const i=+key.slice(1);m.bus=[1,0,0,0,0,0,1];m.lfo=LFO0();m.voi=i==14?1:4;
   if(i==6||i==7){m.alg=0;m.wv=[0,0,0]}else if(i<14){m.smp=0;m.mode=0;m.dir=0}else{m.smp=0;m.div=16;m.bars=0}
   if(i==0){m.ktr=1;m.son=1}}
+ if(key==='MIC'){m.on=0;m.sp=0;m.bus=[0,0,0,1,0,0,1];m.lfo=LFO0()}
  if(FX[key])m.sw=1; // 0 off · 1 dice · 2 always on
  if(key==='DL1'||key==='DL2'||key==='RVB')m.out=key==='DL1'?3:4;
  if(key==='HGR'){m.on=0;m.bus=2}
@@ -98,6 +100,8 @@ function blank(){const S={v:2,bpm:120,swing:0,seed:2121,dj:{p:0,l:8},vol:.8,sq:[
  SEQS.forEach((q,i)=>{const rows=Math.max(1,q.i.length);S.sq.push({n:4,res:new Array(32).fill(4),c:Array.from({length:rows},()=>new Array(256).fill(0)),tr:new Array(rows).fill(1),add:0,mu:new Array(rows).fill(0),on:1})});
  for(const k in DEFS)S.m[k]=defMod(k);
  return S}
-return{clamp,DEFS,FX,FXN,INAME,SEQS,SHAPES,WAVES,ALGS,PIN,POUT,NOTHR,NOPRB,wires,blank,defMod,defPatch,LFO0,LTG,D16,gain}
+// older saved beats gain any module added later
+function fix(S){for(const k in DEFS){const m=S.m[k]||(S.m[k]=defMod(k));for(const d of DEFS[k])if(!m.k[d.k])m.k[d.k]=[d.d,0,0]}return S}
+return{fix,clamp,DEFS,FX,FXN,INAME,SEQS,SHAPES,WAVES,ALGS,PIN,POUT,NOTHR,NOPRB,wires,blank,defMod,defPatch,LFO0,LTG,D16,gain}
 })();
 if(typeof module!=='undefined')module.exports=SCH;

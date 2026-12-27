@@ -6,7 +6,7 @@ def ok(n,c,d=''):
     if c:P+=1
     else:F+=1
     print(('pass ' if c else 'FAIL ')+n+(f'  [{d}]' if d!='' else ''))
-CH='/usr/bin/google-chrome';AR=['--no-sandbox','--autoplay-policy=no-user-gesture-required']
+CH='/usr/bin/google-chrome';AR=['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--no-sandbox','--autoplay-policy=no-user-gesture-required']
 def dump(pg):
     return pg.evaluate('''()=>new Promise(r=>{const o=node.port.onmessage;node.port.onmessage=e=>{if(e.data.t==='dump'){node.port.onmessage=o;r(e.data.S)}else o(e)};post({t:'dump'})})''')
 with sync_playwright() as p:
@@ -16,10 +16,10 @@ with sync_playwright() as p:
     U='http://localhost:8791/scatter.html'
     pg.goto(U);pg.wait_for_function('Object.keys(pat).length>=8');time.sleep(.6)
     # every action wired
-    miss=pg.evaluate('''()=>{const m=new Set();for(const t of Object.keys(V))for(const x of(t==='Mix'?['DL1','DL2','RVB','B','MST','TRP','HGR','TX1','TX2']:t==='Beat'?[0,1,2,3,4,5]:t==='Sound'?[...Array(15).keys()]:t==='Patch'?[...FXN,...PIN]:[0])){U.tab=t;if(t==='Mix')U.m=x;if(t==='Beat')U.q=x;if(t==='Sound')U.i=x;if(t==='Patch')U.n=x;render();document.querySelectorAll('[data-a]').forEach(e=>{if(!ACT[e.dataset.a.split('.')[0]])m.add('a:'+e.dataset.a)});document.querySelectorAll('[data-rep]').forEach(e=>{if(!STEP[e.dataset.rep.split('.')[0]])m.add('r:'+e.dataset.rep)});const w=innerWidth;document.querySelectorAll('button,.st>span,.kn b,.kn i,.nm').forEach(e=>{const q=e.getBoundingClientRect();if(q.width&&(q.right>w+.5||q.left<-.5))m.add(t+' '+x+' off-screen '+e.textContent.slice(0,16));if(e.scrollWidth>e.clientWidth+1&&!e.classList.contains('nm')&&e.clientWidth&&getComputedStyle(e).display!=='inline')m.add(t+' '+x+' clipped '+e.textContent.slice(0,24))})}return[...m]}''')
+    miss=pg.evaluate('''()=>{const m=new Set();for(const t of Object.keys(V))for(const x of(t==='Mix'?['DL1','DL2','RVB','B','MST','MIC','TRP','HGR','TX1','TX2']:t==='Beat'?[0,1,2,3,4,5]:t==='Sound'?[...Array(15).keys()]:t==='Patch'?[...FXN,...PIN]:[0])){U.tab=t;if(t==='Mix')U.m=x;if(t==='Beat')U.q=x;if(t==='Sound')U.i=x;if(t==='Patch')U.n=x;render();document.querySelectorAll('[data-a]').forEach(e=>{if(!ACT[e.dataset.a.split('.')[0]])m.add('a:'+e.dataset.a)});document.querySelectorAll('[data-rep]').forEach(e=>{if(!STEP[e.dataset.rep.split('.')[0]])m.add('r:'+e.dataset.rep)});const w=innerWidth;document.querySelectorAll('button,.st>span,.kn b,.kn i,.nm').forEach(e=>{const q=e.getBoundingClientRect();if(q.width&&(q.right>w+.5||q.left<-.5))m.add(t+' '+x+' off-screen '+e.textContent.slice(0,16));if(e.scrollWidth>e.clientWidth+1&&!e.classList.contains('nm')&&e.clientWidth&&getComputedStyle(e).display!=='inline')m.add(t+' '+x+' clipped '+e.textContent.slice(0,24))})}return[...m]}''')
     ok('every button on every screen is wired, on-screen and unclipped',not miss,'; '.join(miss[:8]))
     # knobs on screen vs schema
-    seen=pg.evaluate('''()=>{const s=new Set();const go=()=>{render();document.querySelectorAll('[data-kn]').forEach(e=>s.add(e.dataset.kn))};U.tab='Sound';for(let i=0;i<15;i++){U.i=i;for(const m of[0,1,2]){if('mode'in S.m['I'+i])S.m['I'+i].mode=m;go()}if('mode'in S.m['I'+i])S.m['I'+i].mode=0}U.tab='Patch';for(const f of FXN){U.n=f;go()}U.tab='Mix';for(const m of['DL1','DL2','RVB','MST','HGR','TX1','TX2']){U.m=m;go()}const all=[];for(const m in DEFS)if(!/^B\\d$/.test(m))for(const d of DEFS[m])all.push(m+'.'+d.k);return[all.length,all.filter(k=>!s.has(k))]}''')
+    seen=pg.evaluate('''()=>{const s=new Set();const go=()=>{render();document.querySelectorAll('[data-kn]').forEach(e=>s.add(e.dataset.kn))};U.tab='Sound';for(let i=0;i<15;i++){U.i=i;for(const m of[0,1,2]){if('mode'in S.m['I'+i])S.m['I'+i].mode=m;go()}if('mode'in S.m['I'+i])S.m['I'+i].mode=0}U.tab='Patch';for(const f of FXN){U.n=f;go()}U.tab='Mix';for(const m of['DL1','DL2','RVB','MST','MIC','HGR','TX1','TX2']){U.m=m;go()}const all=[];for(const m in DEFS)if(!/^B\\d$/.test(m))for(const d of DEFS[m])all.push(m+'.'+d.k);return[all.length,all.filter(k=>!s.has(k))]}''')
     ok('every engine knob has a control on screen',not seen[1],f'{seen[0]} knobs, missing {seen[1][:5]}')
     pg.evaluate("U.tab='Beat';U.q=0;U.i=3;U.n='FLT';U.m='DL1';render()")
     pg.tap('#play');time.sleep(1.5);ok('sound is flowing through the audio worklet',pg.evaluate('!!node.port&&ac.state==="running"&&T.pk>.02'),pg.evaluate('T.pk.toFixed(3)'))
@@ -47,7 +47,7 @@ with sync_playwright() as p:
     # random tapping: no errors, screen and engine stay identical
     random.seed(4);sk={'rsh','rdl','bak','rst','own'}
     for i in range(700):
-        r=pg.evaluate('''q=>{const E=$('#sheet').hidden?[...document.querySelectorAll('button')]:[...$('#sheet').querySelectorAll('button')];const L=E.filter(e=>e.offsetWidth&&!['rsh','rdl','bak','rst','own'].includes((e.dataset.a||'').split('.')[0])&&e.id!=='play');const e=L[Math.floor(q*L.length)];e.click();return e.textContent.slice(0,20)}''',random.random())
+        r=pg.evaluate('''q=>{const E=$('#sheet').hidden?[...document.querySelectorAll('button')]:[...$('#sheet').querySelectorAll('button')];const L=E.filter(e=>e.offsetWidth&&!['rsh','rdl','bak','rst','own','cap'].includes((e.dataset.a||'').split('.')[0])&&e.id!=='play');const e=L[Math.floor(q*L.length)];e.click();return e.textContent.slice(0,20)}''',random.random())
         if i%7==0:pg.evaluate('''q=>{const c=document.querySelector('canvas');if(!c)return;const r=c.getBoundingClientRect();c.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:r.left+q[0]*r.width,clientY:r.top+q[1]*r.height}))}''',[random.random(),random.random()])
         if err:print('after',r,err[0]);break
         if i%100==99:time.sleep(.4)
