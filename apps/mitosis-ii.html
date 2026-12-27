@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#05060a">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="description" content="A live gravity experiment. Pull black holes apart and watch the glowing gas fold around them.">
 <title>Mitosis II</title>
 <style>
-:root{color-scheme:dark;--paper:#f6f6f7;--dim:#b6b9c3;--warm:#ffc792;--hair:rgba(255,255,255,.155);--surface:rgba(19,20,27,.88);--edge:clamp(16px,2.45vw,46px);--foot:max(20px,env(safe-area-inset-bottom));--dock:70px;--top:max(24px,calc(env(safe-area-inset-top) + 10px));font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--paper);background:#040508}
+:root{color-scheme:dark;accent-color:#efefef;--paper:#f6f6f6;--dim:#bcbcbc;--accent:#f2f2f2;--hair:rgba(255,255,255,.155);--surface:rgba(15,15,15,.9);--edge:clamp(16px,2.45vw,46px);--foot:max(20px,env(safe-area-inset-bottom));--dock:70px;--top:max(24px,calc(env(safe-area-inset-top) + 10px));font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--paper);background:#000000}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overscroll-behavior:none;overflow:hidden;-webkit-user-select:none;user-select:none}
 [hidden]{display:none!important}
@@ -17,88 +17,87 @@ html,body{margin:0;height:100%;overscroll-behavior:none;overflow:hidden;-webkit-
 button,input,select,a{font:inherit;color:inherit;touch-action:manipulation}
 button,a.action,select{border:0;background:transparent;border-radius:100px;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:9px;flex-shrink:0;padding:0 15px;font-size:.94rem;font-weight:500;white-space:nowrap;text-decoration:none;transition:background .18s,color .18s,transform .15s}
 button:disabled{opacity:.5;cursor:default}
-button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--warm);outline-offset:3px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(hover:hover){button:hover:not(:disabled),a.action:hover{background-color:#ffffff18}}
 button:active:not(:disabled),a.action:active{transform:scale(.955)}
-button[aria-expanded=true],button[aria-pressed=true]{color:var(--warm);background:#ffc48e16}
+button[aria-expanded=true],button[aria-pressed=true]{color:var(--accent);background:#ffffff20}
 svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 .round{width:44px;height:44px;padding:0}
 .glass{background:linear-gradient(115deg,#ffffff09,#ffffff01),var(--surface);border:1px solid var(--hair);box-shadow:0 8px 34px #0005,inset 0 1px #ffffff08;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
 header{position:fixed;pointer-events:none;top:var(--top);left:max(var(--edge),env(safe-area-inset-left));right:max(var(--edge),env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:center;gap:8px;text-shadow:0 1px 8px black}
 .identity,nav,.row,.session,.cluster{display:flex;align-items:center}
 .identity{gap:13px}
-#mark{width:49px;height:49px;color:#fff4e8;stroke-width:1.55;filter:drop-shadow(0 0 10px #ffb57728)}
+#mark{width:49px;height:49px;color:#ffffff;stroke-width:1.55;filter:drop-shadow(0 0 10px #ffffff18)}
 h1{margin:0;font-size:1.28rem;letter-spacing:.19em;font-weight:560;line-height:1.15}
-h1 span{color:var(--warm);letter-spacing:.09em;font-weight:430}
-#stats{font-size:.8125rem;line-height:1.35;margin-top:5px;letter-spacing:.018em;color:#c6c6cf;white-space:nowrap;font-variant-numeric:tabular-nums}
+h1 span{color:var(--accent);letter-spacing:.09em;font-weight:430}
+#stats{font-size:.8125rem;line-height:1.35;margin-top:5px;letter-spacing:.018em;color:#c8c8c8;white-space:nowrap;font-variant-numeric:tabular-nums}
 nav{pointer-events:auto;gap:9px}
-nav .round{background:#11131a99;border:1px solid #ffffff26;box-shadow:0 3px 15px #0002;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+nav .round{background:#090909b8;border:1px solid #ffffff26;box-shadow:0 3px 15px #0002;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 #bottom{position:fixed;bottom:var(--foot);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 20px);display:flex;align-items:center;flex-direction:column;gap:17px;pointer-events:none}
-#cue,#toast{color:#c9c9d1;text-align:center;font-size:.875rem;letter-spacing:.015em;line-height:1.3;text-shadow:0 1px 6px #000,0 0 12px #000,0 2px 2px #000}
-#cue b{margin:0 10px;color:#ffcf9dcc;font-weight:400}
-#toast{padding:11px 18px;background:#101115ed;color:#fff;border-radius:22px;border:1px solid var(--hair);max-width:min(95vw,460px);box-shadow:0 2px 12px #0006}
-#bar{border-radius:100px;padding:10px;height:var(--dock);display:flex;justify-content:center;align-items:center;pointer-events:auto;gap:3px;background-color:rgba(16,17,23,.85);border-color:#ffffff30}
+#cue,#toast{color:#d0d0d0;text-align:center;font-size:.875rem;letter-spacing:.015em;line-height:1.3;text-shadow:0 1px 6px #000,0 0 12px #000,0 2px 2px #000}
+#cue b{margin:0 10px;color:#ffffff99;font-weight:400}
+#toast{padding:11px 18px;background:#121212ed;color:#fff;border-radius:22px;border:1px solid var(--hair);max-width:min(95vw,460px);box-shadow:0 2px 12px #0006}
+#bar{border-radius:100px;padding:10px;height:var(--dock);display:flex;justify-content:center;align-items:center;pointer-events:auto;gap:3px;background-color:rgba(10,10,10,.89);border-color:#ffffff30}
 #bar .round{height:46px;width:46px}
-#bar #pause{color:#18181c;background:#f3f2f2}
+#bar #pause{color:#101010;background:#d4d4d4}
 #bar #pause:hover{background:#fff}
 #pause svg{fill:currentColor;stroke-width:1}
 #bar .vline{height:25px;width:1px;background:var(--hair);margin:0 9px}
 #rate{font-variant-numeric:tabular-nums;min-width:55px;padding:0 10px}
-#bar #split,#recordStop,#output .hot{background:#ffd0a0;color:#25170f;font-weight:600;height:46px;padding:0 21px;box-shadow:inset 0 1px 0 #ffffff60,0 1px 14px #ffb87610}
-#bar #split:hover,#output .hot:hover{background-color:#ffdfbe}
+#bar #split,#recordStop,#output .hot{background:#f2f2f2;color:#0b0b0b;font-weight:600;height:46px;padding:0 21px;box-shadow:inset 0 1px 0 #ffffff60,0 1px 14px #ffffff0a}
+#bar #split:hover,#output .hot:hover{background-color:#ffffff}
 #split svg{width:24px;height:24px}
 #bar .item{padding:0 14px}
-#panel,#output{position:fixed;left:50%;bottom:calc(var(--foot) + var(--dock) + 14px);transform:translateX(-50%);width:min(398px,calc(100% - 24px));max-height:min(68dvh,calc(100% - var(--foot) - var(--dock) - 38px));display:flex;flex-direction:column;border-radius:24px;overflow:hidden;--surface:rgba(18,19,26,.94)}
+#panel,#output{position:fixed;left:50%;bottom:calc(var(--foot) + var(--dock) + 14px);transform:translateX(-50%);width:min(398px,calc(100% - 24px));max-height:min(68dvh,calc(100% - var(--foot) - var(--dock) - 38px));display:flex;flex-direction:column;border-radius:24px;overflow:hidden;--surface:rgba(14,14,14,.95)}
 #panel.side{left:auto;right:var(--edge);transform:none;top:calc(var(--top) + 62px);bottom:auto;max-height:calc(100dvh - var(--foot) - var(--top) - 92px);width:min(360px,32vw)}
 .panelTop{display:flex;align-items:center;justify-content:space-between;padding:11px 12px 6px 21px}
 h2{font-size:1.125rem;line-height:1.3;font-weight:580;margin:0;letter-spacing:-.01em}
-#inside{padding:0 21px 20px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#565863 transparent}
+#inside{padding:0 21px 20px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#5c5c5c transparent}
 .row{gap:10px;justify-content:space-between;font-size:.92rem;min-height:49px}
 .entry{padding:10px 0 4px;display:block;font-size:.92rem}
 .entry .row{min-height:20px}
-output{font-size:.875rem;color:var(--warm);font-variant-numeric:tabular-nums}
+output{font-size:.875rem;color:var(--accent);font-variant-numeric:tabular-nums}
 input[type=range]{--at:50%;width:100%;height:30px;cursor:pointer;margin:0;padding:0;display:block;background:transparent;appearance:none;-webkit-appearance:none;touch-action:pan-y}
-input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--warm) var(--at),#40424e var(--at));height:4px;border-radius:3px}
+input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--accent) var(--at),#434343 var(--at));height:4px;border-radius:3px}
 input[type=range]::-webkit-slider-thumb{height:18px;width:18px;margin-top:-7px;border-radius:50%;-webkit-appearance:none;background:#fff;box-shadow:0 1px 5px #0009}
-input[type=range]::-moz-range-track{background:#40424e;height:4px;border-radius:4px}
-input[type=range]::-moz-range-progress{background:var(--warm);height:4px}
+input[type=range]::-moz-range-track{background:#434343;height:4px;border-radius:4px}
+input[type=range]::-moz-range-progress{background:var(--accent);height:4px}
 input[type=range]::-moz-range-thumb{border-radius:50%;width:18px;height:18px;background:#fff;border:none}
 .tabs,.picks{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;align-items:center;gap:2px}
-.tabs{margin:0 20px 8px;padding:3px;background:#06080d75;border-radius:14px}
-.tabs button,.picks button{min-height:40px;font-size:.875rem;min-width:0;color:#c2c3cc;border-radius:11px;padding:0 4px}
-.tabs button[aria-pressed=true]{background:#353640;color:white;box-shadow:0 1px 6px #0003}
+.tabs{margin:0 20px 8px;padding:3px;background:#00000090;border-radius:14px}
+.tabs button,.picks button{min-height:40px;font-size:.875rem;min-width:0;color:#c9c9c9;border-radius:11px;padding:0 4px}
+.tabs button[aria-pressed=true]{background:#393939;color:white;box-shadow:0 1px 6px #0003}
 .picks{gap:6px;margin:7px 0}
 .picks button{background:#ffffff0b;border:1px solid #ffffff0c}
-.picks button[aria-pressed=true]{color:var(--warm);border:1px solid #fabc817d;background:#fabc8112}
+.picks button[aria-pressed=true]{color:var(--accent);border:1px solid #ffffff99;background:#ffffff16}
 .picks button.tile{height:70px;flex-direction:column;gap:5px;font-size:.8125rem}
 .tile svg{width:39px;height:26px;stroke-width:1.2}
-.swatch{width:36px;height:21px;border-radius:50px;box-shadow:inset 0 0 0 1px #fff2}
 .rule{background:#ffffff19;height:1px;margin:10px 0}
 label.choice{position:relative}
 select{appearance:none;-webkit-appearance:none;background:#ffffff0a;border:1px solid #ffffff10;padding:0 32px 0 12px;max-width:60%;font-size:.875rem;min-height:40px;border-radius:10px;text-overflow:ellipsis}
-select option{background:#191a20}
+select option{background:#171717}
 .choice svg{width:15px;position:absolute;right:10px;pointer-events:none}
-input[type=checkbox]{appearance:none;-webkit-appearance:none;width:42px;height:24px;position:relative;border-radius:15px;background:#4a4a55;cursor:pointer;margin:0}
-input[type=checkbox]:checked{background:var(--warm)}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:42px;height:24px;position:relative;border-radius:15px;background:#4a4a4a;cursor:pointer;margin:0}
+input[type=checkbox]:checked{background:var(--accent)}
 input[type=checkbox]:before{position:absolute;content:"";width:18px;height:18px;left:3px;top:3px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 4px #0003}
-input[type=checkbox]:checked:before{transform:translateX(18px);background:#211810}
+input[type=checkbox]:checked:before{transform:translateX(18px);background:#161616}
 .footnote{font-size:.8125rem;color:var(--dim);margin:5px 0;line-height:1.48}
 .sub{font-size:.91rem;display:block;margin:11px 0 5px}
 button.wide,.action.wide{width:100%;background:#ffffff0a;border-radius:12px;margin:5px 0}
-button.plain{background:transparent;color:#d2cfce;font-size:.875rem;margin-bottom:-6px}
+button.plain{background:transparent;color:#cecece;font-size:.875rem;margin-bottom:-6px}
 button.take{justify-content:start;gap:15px;padding:15px}
 .take svg{width:25px;height:25px}
 .take span{display:flex;flex-direction:column;align-items:start}
 small{font-size:.8125rem;color:var(--dim)}
 .guide{margin:0;padding:0;list-style:none}
-.guide li{padding:10px 0;color:#cccdd4;font-size:.9375rem;border-bottom:1px solid #ffffff12}
-.guide b{font-weight:550;color:var(--warm)}
+.guide li{padding:10px 0;color:#d1d1d1;font-size:.9375rem;border-bottom:1px solid #ffffff12}
+.guide b{font-weight:550;color:var(--accent)}
 #output{padding:16px;bottom:var(--foot);align-items:stretch;text-align:center;overflow-y:auto}
 #output .session{justify-content:center;gap:6px;flex-wrap:wrap;margin-top:12px}
-#output img,#output video{max-height:31vh;width:100%;object-fit:contain;background:#060608;border-radius:12px;margin:6px 0 12px}
+#output img,#output video{max-height:31vh;width:100%;object-fit:contain;background:#030303;border-radius:12px;margin:6px 0 12px}
 #output h2{font-size:1rem}
-#recordStop{gap:12px;position:fixed;bottom:var(--foot);left:50%;transform:translateX(-50%);color:white;background:#21171aea;border:1px solid #ff7d79a8;font-variant-numeric:tabular-nums;font-size:.92rem}
-#recordStop:before{content:"";display:block;width:13px;height:13px;background:#ff6964;border-radius:3px}
+#recordStop{gap:12px;position:fixed;bottom:var(--foot);left:50%;transform:translateX(-50%);color:white;background:#111111ea;border:1px solid #ffffffaa;font-variant-numeric:tabular-nums;font-size:.92rem}
+#recordStop:before{content:"";display:block;width:13px;height:13px;background:#fafafa;border-radius:3px}
 #output .action:not(.hot){border:1px solid var(--hair)}
 body.clean header,body.clean #bar,body.clean #cue,body.open #cue,#toast:not([hidden])+#cue{display:none}
 @media(max-width:1050px){
@@ -155,7 +154,7 @@ body.clean header,body.clean #bar,body.clean #cue,body.open #cue,#toast:not([hid
 <canvas id="view" role="img" tabindex="0" aria-label="A live disc of orbiting particles. Tap to split a black hole, drag to turn the disc or pinch to zoom."></canvas>
 <header>
 <div class="identity">
-<svg id="mark" viewBox="0 0 50 50" aria-hidden="true"><g transform="rotate(-36 25 25)"><circle cx="25" cy="25" r="15.5"/><ellipse cx="25" cy="25" rx="24" ry="8.5"/><circle cx="25" cy="25" r="9.5" stroke-opacity=".65"/><circle cx="39.7" cy="18.3" r="3.5" stroke="none" fill="#ffc48c"/></g></svg>
+<svg id="mark" viewBox="0 0 50 50" aria-hidden="true"><g transform="rotate(-36 25 25)"><circle cx="25" cy="25" r="15.5"/><ellipse cx="25" cy="25" rx="24" ry="8.5"/><circle cx="25" cy="25" r="9.5" stroke-opacity=".65"/><circle cx="39.7" cy="18.3" r="3.5" stroke="none" fill="#ffffff"/></g></svg>
 <div><h1>MITOSIS <span>II</span></h1><div id="stats"></div></div>
 </div>
 <nav aria-label="View controls">
@@ -399,11 +398,13 @@ function advance(dt){
 /* A thin, structured emission disc lies under the live particles. Compute
    its density once in polar coordinates, then sample moving layers at
    different angular speeds. The shadow and lens are approximations. */
+// Both renderers and the capture canvas use the same neutral light curves.
+// Keep separate intensities for gas orbiting the two members of a pair.
+const gray=y=>[y,y,y];
 const palettes=[
- {name:'Eclipse',sw:['#feac67','#97dcff'],hot:[[38,10,7],[125,46,23],[247,141,71],[255,217,161],[255,249,232]],cool:[[7,16,47],[25,57,125],[77,169,244],[158,232,255],[236,253,255]],fog:[22,32,58]},
- {name:'Nebula',sw:['#c48aff','#47ecd5'],hot:[[28,8,48],[89,29,156],[172,81,252],[254,167,239],[255,244,232]],cool:[[3,26,40],[8,79,126],[26,190,203],[113,255,230],[226,255,252]],fog:[35,23,72]},
- {name:'Ember',sw:['#ff795a','#ffcf82'],hot:[[42,6,11],[164,24,20],[254,86,39],[255,174,108],[255,245,209]],cool:[[44,13,4],[138,53,12],[240,119,14],[255,210,98],[255,250,228]],fog:[63,21,16]},
- {name:'Silver',sw:['#828282','#fff'],hot:[[23,23,23],[66,66,66],[154,154,154],[217,217,217],[255,255,255]],cool:[[20,20,20],[64,64,64],[163,163,163],[222,222,222],[255,255,255]],fog:[42,42,42]}
+ {name:'Silver',  hot:[14,54,123,197,255],cool:[8,33,85,153,243],fog:12},
+ {name:'Graphite',hot:[5,26,70,129,238],cool:[3,15,44,100,201],fog:4},
+ {name:'Ink',     hot:[1,11,98,237,255],cool:[0,6,47,182,255],fog:0}
 ];
 const noiseTex=new Float32Array(65536),rng=generator(4713);
 for(let i=0;i<65536;i++)noiseTex[i]=rng()-.5;
@@ -453,22 +454,22 @@ function tinted(field,ramp,far){
  g.putImageData(pixels,0,0);return img
 }
 function renderSky(){
- const w=Math.ceil(W*1.09),h=Math.ceil(H*1.09),f=palettes[p.palette].fog,mono=p.palette===3;
+ const w=Math.ceil(W*1.09),h=Math.ceil(H*1.09),f=palettes[p.palette].fog;
  sky=makeCanvas(w,h);const g=sky.getContext('2d',{alpha:false});
  const cw=Math.ceil(w/4),ch=Math.ceil(h/4),cloud=makeCanvas(cw,ch),b=cloud.getContext('2d'),img=b.createImageData(cw,ch),data=img.data;
  for(let j=0,t=0;j<ch;j++)for(let i=0;i<cw;i++,t+=4){
   let x=i/cw-.5,y=j/ch-.5,u=3*x,v=5*y+x*2.1,z=noise(u+4,v+4);
   let a=.48+z*.5+noise(u*2+z,v*2-z)*.44+noise(u*6,v*6)*.25+noise(u*14,v*14)*.14+noise(u*30,v*30)*.085+noise(u*60,v*60)*.07;
   let wgt=Math.max(0,.91-1.86*(x*x+y*y))*Math.pow(Math.max(0,a),2);
-  data[t]=3+wgt*f[0];data[t+1]=(mono?3:4)+wgt*f[1];data[t+2]=(mono?3:9)+wgt*f[2];data[t+3]=255
+  data[t]=data[t+1]=data[t+2]=wgt*f;data[t+3]=255
  }
  b.putImageData(img,0,0);g.drawImage(cloud,0,0,w,h);
  const rnd=generator(6092),num=Math.round(w*h/Math.pow(DPR,1.45)/152);
  g.globalCompositeOperation='lighter';
  for(let i=0;i<num;i++){
   let x=rnd()*w,y=rnd()*h,str=Math.pow(rnd(),6),r=(.18+.55*str+.17*rnd())*DPR;
-  let tint=mono?'233,233,233':(rnd()>.7?'255,220,187':'197,220,255');
-  let bright=.08+.67*str;
+  const tint='214,214,214';
+  let bright=.05+.52*str;
   if(i%167===0||str>.987){
    r*=1.28;let halo=g.createRadialGradient(x,y,0,x,y,8*r);
    halo.addColorStop(0,'rgba('+tint+',.55)');halo.addColorStop(.33,'rgba('+tint+',.09)');halo.addColorStop(1,'rgba('+tint+',0)');
@@ -481,9 +482,9 @@ function renderSky(){
 function prepareArt(){
  if(!atlas.length)atlas=[field(896,false),field(896,true)];
  let pal=palettes[p.palette];
- rampPair=[pal.hot,pal.cool].map(r=>[[0,0,0],...r]);
+ rampPair=[pal.hot,pal.cool].map(r=>[0,...r].map(gray));
  plates=rampPair.map(r=>tinted(atlas[0],r,false));
- mist=tinted(atlas[1],[[0,0,0],pal.fog,pal.cool[1],pal.hot[1],pal.cool[2]],true);
+ mist=tinted(atlas[1],[0,pal.fog,pal.cool[1],pal.hot[1],pal.cool[2]].map(gray),true);
  LUT=[];
  for(let i=0;i<2;i++)for(let j=0;j<256;j++)LUT.push(mixRamp(rampPair[i],.16+.84*j/255));
  renderSky();coreIncl=-1;refresh=true
@@ -505,7 +506,7 @@ function lens(){
   if(d>2.12)continue;
   const a=x/(d+.001),b=y/(d+.001),r=d-1;
   // Shadow, thin photon caustic, asymmetric secondary image and near rim.
-  if(d<.94){imgs[0].a[t]=imgs[1].a[t]=0xff010101;continue}
+  if(d<.94){imgs[0].a[t]=imgs[1].a[t]=0xff000000;continue}
   const beam=(1-.55*a*tilt),bend=tilt*b;
   let axis=r/(.088+.067*bend+.19*(1-tilt)),az=noise(a*6,b*6);
   let sheet=axis+.084*az,thread=noise(sheet*10+3*b,1.8*a)+.64*noise(sheet*29+6*a,4*b);
@@ -550,7 +551,7 @@ function scene(dt,redraw){
   let r=h.size,u=h.u,v=h.v;if(u+3*r<0||u-3*r>W||v+3*r<0||v-3*r>H)continue;
   ctx.save();ctx.translate(u,v);ctx.rotate(roll+(h.kind?.05:-.05));
   const shade=ctx.createRadialGradient(0,0,.94*r,0,0,1.37*r);
-  shade.addColorStop(0,'#010101');shade.addColorStop(.17,'rgba(1,1,1,.97)');shade.addColorStop(1,'rgba(1,1,1,0)');
+  shade.addColorStop(0,'#000000');shade.addColorStop(.17,'rgba(0,0,0,.97)');shade.addColorStop(1,'rgba(0,0,0,0)');
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.fillStyle=shade;ctx.fillRect(-1.4*r,-1.4*r,2.8*r,2.8*r);
   ctx.globalCompositeOperation='lighter';ctx.globalAlpha=clamp(.46+.54*p.light,0,1);
   ctx.drawImage(cores[h.kind],-r*2.12,-r*2.12,r*4.24,r*4.24);
@@ -565,7 +566,7 @@ function scene(dt,redraw){
   let q=(sim-b.t)/.92,w=(b.r+q*.52)*s;
   ctx.save();ctx.translate(ox+proj.a*b.x+proj.c*b.y,oy+proj.b*b.x+proj.d*b.y);ctx.rotate(roll);ctx.scale(1,ci+.12);
   let g=ctx.createRadialGradient(0,0,.08*w,0,0,w);
-  let color=p.palette===3?'#eeeeee':'#ffead5';
+  const color='#eeeeee';
   g.addColorStop(0,color+'00');g.addColorStop(.88,color+'25');g.addColorStop(.99,color+'69');g.addColorStop(1,color+'00');
   ctx.fillStyle=g;ctx.globalAlpha=Math.pow(1-q,2);ctx.fillRect(-w,-w,w*2,w*2);ctx.restore()
  }
@@ -966,9 +967,9 @@ function showTab(name){
   range('kick','Split impulse',.1,2,.05,mult);
   add('p','footnote','Reactive gas accelerates near a hole. The Split button works independently of the automatic limit.')
  }else{
-  add('span','sub','Palette');
-  picks('palette',palettes.map((v,i)=>[i,v.name,'<i class="swatch" style="background:linear-gradient(125deg,'+v.sw[0]+', '+v.sw[1]+')"></i>']),prepareArt);
-  add('span','sub','Color particles by');
+  add('span','sub','Monochrome tones');
+  picks('palette',palettes.map((v,i)=>[i,v.name]),prepareArt);
+  add('span','sub','Particle brightness by');
   picks('mode',[[0,'Speed'],[1,'Origin'],[2,'Heading']],()=>refresh=true);
   range('trail','Trail length',0,1,.01);
   range('light','Exposure',.18,2.15,.01,mult);
