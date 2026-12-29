@@ -23,3 +23,5 @@ for n in [8,16,32,64]:
   rank=float(sv.sum()**2/max(1e-30,(sv**2).sum()))
   results.append(dict(n=n,seed=seed,edges=int(np.count_nonzero(W)),effective_state_rank=rank,max_abs=float(abs(p).max()),finite=bool(np.isfinite(p).all())))
 out=Path("mathlab/outbox/genesis-oscillator-pilot.json");out.parent.mkdir(exist_ok=True);out.write_text(json.dumps(dict(seed=20261229,dt=.05,steps=1000,results=results),indent=2))
+
+# Trigger oscillator experiment after workflow update.
