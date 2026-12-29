@@ -1,7 +1,7 @@
 import numpy as np,json
 from pathlib import Path
 rng=np.random.default_rng(20261230)
-N=256; D=12
+N=256; D=24
 def fresh():
  return (rng.integers(0,10,(N,D)),rng.integers(0,D,(N,D)),rng.integers(0,D,(N,D)),rng.uniform(-2,2,(N,D)))
 def evaluate(g):
@@ -9,17 +9,19 @@ def evaluate(g):
  x=np.broadcast_to(np.linspace(-.8,.8,D),(N,D)).copy()
  memory=x.copy()
  rows=np.arange(N)[:,None]
+ memory=x.copy()
  def f(x):
   u=x[rows,a];v=x[rows,b]
   z=np.choose(op,[np.sin(u*v),np.tanh(u+v),np.cos(u-v),u/(1+v*v),np.sin(u)*np.cos(v),np.tanh(u*v+v),np.sin(u+memory[rows,b]),np.tanh(v-memory[rows,a]),np.cos(u*v)/(1+u*u),np.sin(u-v)*np.tanh(memory)])
   p,q=x[:,::2],x[:,1::2];r=p*p+q*q
   y=np.empty_like(x);omega=np.linspace(.4,2.4,D//2)
   y[:,::2]=(1-r)*p-omega*q;y[:,1::2]=(1-r)*q+omega*p
-  return y+w*z*.45-.12*np.tanh(x-np.roll(x,2,axis=1))
+  return y+w*z*.45+.22*np.tanh(memory-x)-.12*np.tanh(np.roll(x,D//2,axis=1))*x-.12*np.tanh(x-np.roll(x,2,axis=1))
  samples=[]
  for t in range(800):
   k=f(x);l=f(x+.025*k);m=f(x+.025*l);n=f(x+.05*m)
   x+=.05*(k+2*l+2*m+n)/6
+  memory+=.05*.35*(x-memory)
   memory+= (1-np.exp(-.05/.8))*(x-memory)
   if t>=400 and t%4==0:samples.append(x.copy())
  p=np.array(samples).transpose(1,0,2);p-=p.mean(1,keepdims=True)
