@@ -5,7 +5,7 @@ from multiprocessing import Pool
 NC=int(os.environ.get('NC',os.cpu_count())); NOM=ALL&~MASKS['NOISE']
 def prior(o):
     """option dict -> prior class"""
-    d=dict(twist=o.get('twist',0.),quiet=o.get('quiet',False),sig=o.get('sig',False))
+    d=dict(twist=o.get('twist',0.),quiet=o.get('quiet',False),sig=o.get('sig',False),lock=o.get('lock',0.),mod=o.get('mod',0.))
     if o.get('bigN'): d['pN']={2:.05,3:.25,4:.35,5:.2,6:.15}
     if o.get('N'): d['pN']={int(o['N']):1.}
     if o.get('Kmin'): d['Kmin']=o['Kmin']
@@ -17,17 +17,29 @@ def views(X):
     """features of all strands, the three largest, the largest"""
     if not alive(X): return np.full((3,46),np.nan)
     q=np.argsort(-X.var(0).sum(-1)); return np.array([features(X),features(X[:,np.sort(q[:3])]) if X.shape[1]>1 else features(X),features(X[:,q[:1]])])
+def mixw(s,K):
+    """readout gene: one filament X = sum_a c_a X_a, the general SU(2)-equivariant linear readout of all cells"""
+    r=np.random.default_rng([s,4]); return .65**r.permutation(K)*r.choice([-1,1],K)
+def views4(Xs,w=None,readout=None):
+    """Xs: replicate runs of one law. Strand identity is fixed across replicates. Views: all strands, 3 largest, largest, single combined filament"""
+    m=len(Xs); F=np.full((m,4,46),np.nan)
+    if not all(alive(X) for X in Xs): return F
+    v=sum(X.var(0).sum(-1) for X in Xs); q=np.argsort(-v); K=len(v); w=np.ones(1) if K==1 else w
+    for j,X in enumerate(Xs):
+        F[j,0]=features(X); F[j,1]=features(X[:,np.sort(q[:3])]) if K>3 else F[j,0]; F[j,2]=features(X[:,q[:1]]) if K>1 else F[j,0]
+        F[j,3]=features(readout[j]) if readout is not None else features(np.einsum('a,tak->tk',w,X.astype(float))[:,None]) if K>1 else F[j,0]
+    return F
 def traj(sysn,s,j,o,**k):
     """trajectory [4800,K,3], numerical failure flag, bound violated flag"""
     if sysn=='genesis':
         g=genome2(s,prior(o)); c=compile_g(g); r=simulate(g,T=240,Ttr=80,seed=1000*s+j,comp=c,y0=start(g,1000*s+j,c),**k); return r['X'],r['bad'],r['rmax']>rho_bound_t(g,80.)*(1+1e-6)
     X=globals()[sysn](s,j).astype(np.float32); return X,0 if len(X) else 1,0
 def w_rep(a):
-    sysn,s,m,o=a; F=[];B=[]
-    for j in range(m): X,b,v=traj(sysn,s,j,o); F.append(views(X)); B.append((b,v))
-    return np.array(F),np.array(B)
+    sysn,s,m,o=a; Xs=[];B=[]
+    for j in range(m): X,b,v=traj(sysn,s,j,o); Xs.append(X); B.append((b,v))
+    return views4(Xs,mixw(s,Xs[0].shape[1]) if len(Xs[0]) else None),np.array(B)
 def w_om(a): 
-    U=[x[:,3:12].reshape(len(x),3,3) for x in a]; return np.array([[views(u)[0],views(x[:,None,:3])[0],views(u)[2]] for u,x in zip(U,a)])
+    return views4([x[:,3:12].reshape(len(x),3,3) for x in a],readout=[x[:,None,:3] for x in a])
 def rng_(a,sh,ns): L=list(range(a['s0'],a['s0']+a['n'])); return L[sh::ns]
 def t_rep(a,sh,ns,p):
     L=rng_(a,sh,ns)

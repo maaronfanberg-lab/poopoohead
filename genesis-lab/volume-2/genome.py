@@ -423,3 +423,28 @@ def start(g,seed,comp=None):
             if g['cells'][a]['mt']:
                 for j in range(4): y[K*m+(a*4+j)*m:K*m+(a*4+j+1)*m]=b
     return y
+# ---- latitude lock: Theta gets i[G,W_a] with G = sum_i tanh(p(cor(W_a,C_i)-q_i)/2) C_i, C_i commuting functions of one tensor B.
+# Isospectral descent of Phi = sum_i phi_i(<C_i,W>): it selects one orbit out of the family that plain precession leaves neutral.
+def lock_expr(a,k,qs,ps,mods=None):
+    B=('LAB',(k,0,0.,0.),()); W=('W',(a,0,0.,0.),()); C=[B,('JORD',(0,0,0.,0.),(B,B)),('SPEC',(0,1,1.3,.5),(B,))]; G=None
+    for i,(q,p) in enumerate(zip(qs,ps)):
+        s=('INNER',(0,0,0.,0.),(W,C[i]))
+        if mods and mods[i] is not None: s=('SMIX',(0,0,1.,q4(mods[i][0])),(s,mods[i][1]))
+        g=('LINC',(0,0,2.,-1.),(('GATE',(0,0,0.,0.),(('SIGM',(0,0,q4(p),q4(q)),(s,)),C[i])),C[i])); G=g if G is None else ('LINC',(0,0,1.,1.),(G,g))
+    return ('LIE',(0,0,0.,0.),(G,W))
+def add_locks(g,sp,seed):
+    r=np.random.default_rng([seed,3]); K,N=g['K'],g['N']
+    if not g['nB']: return g
+    for a,c in enumerate(g['cells']):
+        if r.random()>=sp.lock: continue
+        k=int(r.integers(g['nB'])); n=min(N-1,3); mods=[None]*n
+        for i in range(n):
+            if r.random()<sp.mod: 
+                o=[b for b in range(K) if b!=a]; m=gen(r,'S',1,K,g['nB'],None if not sp.quiet else set(SIG)-{'ETA'}); mods[i]=(r.choice([-1,1])*math.exp(r.uniform(math.log(.1),math.log(.8))),m)
+        e=lock_expr(a,k,[r.uniform(-.45,.45) for _ in range(n)],[math.exp(r.uniform(math.log(4),math.log(30))) for _ in range(n)],mods); st=q4(math.exp(r.uniform(math.log(.5),math.log(3)))); B=('LAB',(k,0,0.,0.),())
+        h=c['H0']; base=('LINC',(0,0,q4(r.choice([-1,1])*r.uniform(.5,1.6)),st),(B,e)); c['H0']=base if h is None else ('LINC',(0,0,q4(r.uniform(.1,.7)),1.),(h,base))
+    return g
+V2.lock=0.; V2.mod=0.
+_g2=genome2
+def genome2(seed,sp=V2):
+    g=_g2(seed,sp); return add_locks(g,sp,seed) if sp.lock>0 else g
