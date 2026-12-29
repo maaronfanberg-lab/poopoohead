@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#020202">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Turn, bend and photograph five moving sculptures drawn from orbital paths.">
+<title>Apsis · Orbital sculptures</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script defer src="orbit.js"></script>
+<script defer src="silver.js"></script>
+<script defer src="light.js"></script>
+<script defer src="studio.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
+<defs>
+<symbol id="i-pause" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><rect x="6" y="4.5" width="4" height="15" rx=".85"/><rect x="14" y="4.5" width="4" height="15" rx=".85"/></g></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6.2 4.6Q6.2 3.1 7.6 3.95L20 11.25Q21.25 12 20 12.75L7.6 20.05Q6.2 20.9 6.2 19.4Z"/></symbol>
+<symbol id="i-focus" viewBox="0 0 24 24"><path d="M8.5 3.5h-4a1 1 0 0 0-1 1v4m12-5h4a1 1 0 0 1 1 1v4m-17 7v4a1 1 0 0 0 1 1h4m12-5v4a1 1 0 0 1-1 1h-4"/></symbol>
+<symbol id="i-photo" viewBox="0 0 24 24"><path d="M4.2 6.75h3.1l1.35-2.2c.2-.32.5-.5.9-.5h4.9c.4 0 .7.18.9.5l1.35 2.2h3.1c1.25 0 2.2 1 2.2 2.15v9.05c0 1.13-.95 2.05-2.2 2.05H4.2C3 20 2 19.08 2 17.95V8.9c0-1.15 1-2.15 2.2-2.15Z"/><circle cx="12" cy="13" r="4.08"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.15"/><path d="M12 10.75V16.6" stroke-width="1.9"/><circle fill="currentColor" stroke="none" r="1.22" cx="12" cy="7.58"/></symbol>
+<symbol id="i-mix" viewBox="0 0 24 24"><rect x="3.45" y="3.45" width="17.1" height="17.1" rx="4.22" transform="rotate(14 12 12)"/><g fill="currentColor" stroke="none" transform="rotate(14 12 12)"><circle cx="8.2" cy="8.2" r="1.34"/><circle cx="15.8" cy="8.2" r="1.34"/><circle cx="12" cy="12" r="1.34"/><circle cx="15.8" cy="15.8" r="1.34"/><circle cx="8.2" cy="15.8" r="1.34"/></g></symbol>
+<symbol id="i-adjust" viewBox="0 0 24 24"><path d="M2.8 6h3.1m4.5 0h10.8M2.8 12h10.8m4.5 0h3.1M2.8 18h5.4m4.5 0h8.5"/><g stroke-width="1.65"><circle cx="8.15" cy="6" r="2.2"/><circle cx="15.85" cy="12" r="2.2"/><circle cx="10.45" cy="18" r="2.2"/></g></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m5.5 5.5 13 13m0-13-13 13"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M4 4.4v5.2h5.2M4 9.6A8.4 8.4 0 1 1 4 15"/></symbol>
+</defs>
+</svg>
+<main id="room">
+  <div id="surface" role="img" aria-label="Animated 3D orbital sculpture. Drag to rotate, pinch or scroll to zoom, tap to make a ripple." tabindex="0"><canvas id="space" aria-hidden="true"></canvas></div>
+  <header class="hud">
+    <h1><img alt="" src="mark.svg" width="44" height="44">Apsis</h1>
+    <nav aria-label="Studio">
+      <button id="info" aria-label="About Apsis" title="About Apsis" aria-haspopup="dialog"><svg><use href="#i-info"/></svg></button>
+      <button id="camera" aria-label="Save a still" title="Save a still" aria-haspopup="dialog"><svg><use href="#i-photo"/></svg></button>
+      <button id="focus" aria-label="Hide controls" title="Hide controls (F)"><svg><use href="#i-focus"/></svg></button>
+    </nav>
+  </header>
+  <footer class="hud">
+    <div class="current">
+      <button class="disc" id="run" title="Pause (Space)" aria-label="Pause"><svg><use href="#i-pause"/></svg></button>
+      <h2 id="name" aria-live="polite">Penumbra</h2>
+    </div>
+    <div id="gallery" role="group" aria-label="Choose a sculpture">
+      <p id="hint"><span>Drag to rotate</span><i></i><span id="touch">Tap to ripple</span><i></i><span id="zoom">Pinch to zoom</span></p>
+      <button aria-label="Penumbra" aria-pressed="true"><img src="penumbra.png" alt=""><span>Penumbra</span></button>
+      <button aria-label="Hourglass" aria-pressed="false"><img src="hourglass.png" alt=""><span>Hourglass</span></button>
+      <button aria-label="Rosette" aria-pressed="false"><img src="rosette.png" alt=""><span>Rosette</span></button>
+      <button aria-label="Gemini" aria-pressed="false"><img src="gemini.png" alt=""><span>Gemini</span></button>
+      <button aria-label="Nautilus" aria-pressed="false"><img src="nautilus.png" alt=""><span>Nautilus</span></button>
+    </div>
+    <div class="actions">
+      <button id="mix" class="disc" aria-label="Random variation" title="Random variation (R)"><svg><use href="#i-mix"/></svg></button>
+      <button class="pill" id="edit" aria-controls="panel" aria-expanded="false"><svg><use href="#i-adjust"/></svg>Tune</button>
+    </div>
+  </footer>
+  <section id="panel" aria-label="Tune the sculpture" hidden>
+    <div class="topline">
+      <h3>Tune</h3>
+      <button id="reset"><svg><use href="#i-undo"/></svg> Reset</button>
+      <button id="close" class="close" aria-label="Close tuning"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <div id="settings"></div>
+    <label id="show-orbits"><input type="checkbox" id="satellites" checked><span>Satellite trails</span><span class="switch" aria-hidden="true"></span></label>
+  </section>
+  <div role="status" id="notice"></div>
+  <button id="return" hidden>Show controls</button>
+</main>
+<dialog id="about" aria-labelledby="story">
+  <div class="topline"><h3 id="story">Apsis</h3><button class="close" aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+  <div id="exhibit"><img alt="" id="detail" src="penumbra.png"><div><h4 id="title"></h4><p id="caption"></p></div></div>
+  <p>Imagine a camera that remembers every path a light takes. Each sculpture is drawn from a family of curves in three dimensions.</p>
+  <p>The folds borrow a trick from calculus. The angle arctan(<em>x</em>) changes more slowly as <em>x</em> grows. Using it to space the threads packs them closer at the edges, where their light adds up.</p>
+  <dl><dt>Turn</dt><dd>Drag with one finger or a mouse.</dd>
+    <dt>Zoom</dt><dd>Pinch or scroll. Double-tap to recenter.</dd>
+    <dt>Ripple</dt><dd>Tap anywhere on the sculpture.</dd>
+    <dt>Explore</dt><dd>Roll the die for a new variation.</dd></dl>
+  <button class="pill wide finish">Back to the sculpture</button>
+</dialog>
+<dialog id="print" aria-labelledby="shot">
+  <div class="topline"><h3 id="shot">Still</h3><button class="close" aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+  <div id="frame"><span>Developing…</span><img alt="" id="photo" hidden></div>
+  <p id="saveTip">Only the sculpture and sky appear in the image.</p>
+  <div class="printActions">
+    <a class="pill wide" id="save" hidden>Save PNG</a>
+    <button class="pill wide outline" id="share" hidden>Share</button>
+  </div>
+</dialog>
+<noscript>To see the sculptures in motion, open Apsis with JavaScript enabled.</noscript>
+</body>
+</html>
