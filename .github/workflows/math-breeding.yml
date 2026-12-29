@@ -19,7 +19,7 @@ jobs:
       - run: |
           git config user.name "Sarah MathLab"
           git config user.email "mathlab@users.noreply.github.com"
-          git add mathlab/outbox/breeding-geometry-001.json
+          git add mathlab/outbox/breeding-memory-001.json
           git commit -m "Save mathematical breeding results"
           git pull --rebase origin main
           git push origin HEAD:main
