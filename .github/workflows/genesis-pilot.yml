@@ -1,0 +1,25 @@
+name: GENESIS network pilot
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/genesis-pilot.yml','mathlab/genesis_pilot.py']
+permissions:
+  contents: write
+jobs:
+  experiment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy==2.2.6
+      - run: python mathlab/genesis_pilot.py
+      - run: |
+          git config user.name "Sarah MathLab"
+          git config user.email "mathlab@users.noreply.github.com"
+          git add mathlab/outbox/genesis-network-pilot.json
+          git commit -m "Record GENESIS pilot measurements"
+          git pull --rebase origin main
+          git push origin HEAD:main
