@@ -1,0 +1,18 @@
+\documentclass[10pt]{article}
+\usepackage[a4paper,margin=21mm,top=20mm,bottom=20mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm,booktabs,graphicx,xcolor,enumitem,microtype,longtable,array,multicol,adjustbox}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage[hidelinks]{hyperref}
+\setlist{nosep,leftmargin=1.5em}\setlength{\parindent}{0pt}\setlength{\parskip}{4pt plus 1pt}
+\allowdisplaybreaks
+\newtheoremstyle{g}{5pt}{4pt}{}{}{\bfseries}{.}{.5em}{}
+\theoremstyle{g}\newtheorem{thm}{Theorem}[section]\newtheorem{prop}[thm]{Proposition}\newtheorem{lem}[thm]{Lemma}\newtheorem{cor}[thm]{Corollary}\newtheorem{dfn}[thm]{Definition}\newtheorem{rem}[thm]{Remark}\newtheorem{conj}[thm]{Conjecture}
+\newcommand{\lab}[1]{\textsf{\footnotesize[#1]}\ }
+\newcommand{\PR}{\lab{P}}\newcommand{\CO}{\lab{C}}\newcommand{\NU}{\lab{N}}\newcommand{\AP}{\lab{A}}\newcommand{\CJ}{\lab{J}}\newcommand{\LI}{\lab{L}}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\HN}{\mathfrak h_N}\newcommand{\ip}[2]{\langle #1,#2\rangle}\newcommand{\n}[1]{|#1|}\newcommand{\op}[1]{\|#1\|}
+\newcommand{\cb}[2]{\mathrm i[#1,#2]}\newcommand{\jp}[2]{#1\circ #2}\newcommand{\tr}{\operatorname{tr}}\newcommand{\Tr}{\operatorname{Tr}}\newcommand{\cas}{\mathcal C}\newcommand{\cp}[1]{\langle\!\langle #1\rangle\!\rangle}
+\newcommand{\g}{\mathfrak g}\newcommand{\Z}{\mathbf Z}\newcommand{\W}{\mathbf W}\newcommand{\sgn}{\operatorname{sign}}\newcommand{\E}{\mathbb E}\newcommand{\Ad}{\operatorname{Ad}}\newcommand{\ad}{\operatorname{ad}}
+\newcommand{\sort}[1]{\textsf{#1}}\newcommand{\M}{\sort M}\newcommand{\Sc}{\sort S}
+\title{\bfseries GENESIS\\[2pt]\large Stochastic, Multiscale, Evolutionary Mathematical Architecture for Emergent Geometry\\[4pt]\normalsize Volume I: architecture, analysis, reference implementation, first large experiment}
+\author{Alex \and Iris (Claude, Anthropic)}\setcounter{tocdepth}{1}
+\date{29 December 2026\quad$\cdot$\quad version 1.0}

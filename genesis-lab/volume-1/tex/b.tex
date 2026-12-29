@@ -1,0 +1,81 @@
+\section{The typed grammar of laws}\label{sec:grammar}
+\subsection{Sorts, judgements, library}
+There are two sorts, $\M$ (values in $\HN$) and $\Sc$ (values in $\R$). A judgement $\vdash e:\langle\text{sort},G,\pi\rangle$ also records an equivariance group $G$ from the chain $SU(N)\supset SU(2)\supset1$ and a parity $\pi\in\{+,-,0\}$ under $\W\mapsto-\W$ ($0$ = undefined). Each production takes $G=\min$ over its own group and its arguments' groups.
+\begin{center}\footnotesize\setlength{\tabcolsep}{3.2pt}
+\begin{longtable}{@{}llllll@{}}\toprule Production&Type&Definition&$G$&Parity&Family\\\midrule\endhead
+$W_a$, $M_a$&$\to\M$&state, memory \eqref{eq:erl}--\eqref{eq:frac}&$N$&$-$&state, Volterra\\
+$B_k$&$\to\M$&fixed tensor, $\n{B_k}=1$&$1$&$+$&anisotropy\\
+$\eta_a$&$\to\M$&coloured noise \eqref{eq:ou}&$N^\dagger$&$+$&stochastic\\
+$f(pX)$&$\M\to\M$&spectral calculus, symbols \eqref{eq:symbols}&$N$&$\pi_X$ or $+$&spectral\\
+$\sigma(\hat\cas)X$&$\M\to\M$&five symbols \eqref{eq:mult}&$2$&$\pi_X$&pseudodifferential\\
+$\jp XY$&$\M\M\to\M$&Jordan product&$N$&$\pi_X\pi_Y$&Jordan\\
+$\cb XY$&$\M\M\to\M$&Lie product&$N$&$\pi_X\pi_Y$&Lie\\
+$U_XYU_X^\dagger$&$\M\M\to\M$&$U_X=(1-\mathrm ipX)(1+\mathrm ipX)^{-1}$&$N$&$\pi_Y{}^\ddagger$&unitary transport\\
+$XYX$&$\M\M\to\M$&quadratic represent.&$N$&$\pi_Y$&Jordan triple\\
+$[X,[X,Y]]$&$\M\M\to\M$&double commutator&$N$&$\pi_Y$&dissipative\\
+$\{X,Y,Z\}$&$\M^3\to\M$&$\mathrm i(X[Y,Z]+Y[Z,X]+Z[X,Y])$&$N$&$\pi_X\pi_Y\pi_Z$&Nambu bracket\\
+$pX+qY$&$\M\M\to\M$&linear&$N$&common value&linear\\
+$sX$, $\;sX+(1-s)Y$&$\Sc\M(\M)\to\M$&gate, blend with $s=S(\cdot)$&$N$&as product&gating\\
+$\mathrm{cor}(X,Y)$&$\M\M\to\Sc$&$\ip XY/\sqrt{(1+\n X^2)(1+\n Y^2)}$&$N$&$\pi_X\pi_Y$&correlation\\
+$\mathcal S(X)$&$\M\to\Sc$&$-\tr\varrho\log\varrho/\log N$, $\varrho=e^{pX}/\tr e^{pX}$&$N$&$+^\ddagger$&information\\
+$\mathrm{sk}(X)$&$\M\to\Sc$&$\ip{X^2}{X}(1+\n X^2)^{-3/2}$&$N$&$\pi_X$&spectral moment\\
+$\mathrm{cur}(X,Y)$&$\M\M\to\Sc$&$\n{\cb XY}^2/((1+\n X^2)(1+\n Y^2))$&$N$&$+$&curvature\\
+$\mathrm{bd}_\ell(X)$&$\M\to\Sc$&$\n{P_\ell X}^2/(10^{-6}+\n X^2)$&$2$&$+$&scale energy\\
+$\mathrm{chi}(X,Y,Z)$&$\M^3\to\Sc$&$\ip{\cb XY}Z\prod(1+\n\cdot^2)^{-1/2}$&$N$&$\pi_X\pi_Y\pi_Z$&chirality\\
+$\mathrm{sh}_a$&$\to\Sc$&$e^{p\n{W_a}^2}/\sum_be^{p\n{W_b}^2}$&$N$&$+$&competition\\
+$S(p(s-q))$, $ss'$, $\tanh(ps+qs')$&$\Sc(\Sc)\to\Sc$&scalar logic&$N$&see text&gating\\
+$\cos(\Omega t+\phi)$&$\to\Sc$&explicit time&$N$&$+$&nonautonomous\\\bottomrule
+\end{longtable}\end{center}
+\vspace{-6pt}{\small $G$: $N$ = $SU(N)$, $2$ = $SU(2)$, $1$ = none. $^\dagger$ In law. $^\ddagger$ If $\pi_X=+$, otherwise undefined. $f(pX)$: $\pi_X$ for odd $f$, $+$ for even $f$. The curvature entry is literal: for matrix coordinates $X_p$ the field strength of the associated connection is $F_{pq}=\cb{X_p}{X_q}$.}
+\begin{align}
+f\in\Big\{&\tanh x,\ \sin x,\ 1.7186\,J_1(x),\ \mathrm{sn}(x|m),\ \tfrac{2x}{1+x^2},\ (x^2-1)e^{-x^2/2},\ \cos x,\ 1.6487\,xe^{-x^2/2}\Big\},\label{eq:symbols}\\
+\sigma\in\Big\{&e^{-pc},\ (1+pc)^{-1},\ \tfrac cpe^{1-c/p},\ c^{\,p},\ \mathbf 1_{c\le p}\Big\}\quad\text{(heat, Green, wavelet, Riesz, low-pass)}.\label{eq:mult}
+\end{align}
+The eight symbols $f$ count as \emph{one} operator family with eight members, and the five $\sigma$ as one with five. The Green operator $(1+p\hat\cas)^{-1}$ is a Fredholm integral operator on the fuzzy sphere. Its Schwartz kernel is the sum over $\ell$ of $\sigma_\ell$ times the $\ell$-th zonal function.
+\begin{dfn}[Law]A genome $\g$ consists of $N$, $K$, tensors $\{B_k\}$, expressions $\hat H_a^0,\hat H_a^1,\hat Y_a,\hat F_a:\M$ and $\hat q_a,\ \hat g_e=S(\cdot):\Sc$, edges $(a,b,T_e,\text{mode})$, triads, memory types and coefficients. Any expression slot may be empty. Its field $V_\g$ is \eqref{eq:master}--\eqref{eq:ou}.\end{dfn}
+\begin{thm}[Soundness]\PR\label{thm:sound} Every well-typed expression is defined for all states and all times, maps bounded sets to bounded sets, and is real-analytic in the state. No division by zero, domain error or dimension mismatch is derivable.\end{thm}
+\begin{proof}Structural induction. Hermiticity is preserved by each $\M$-production; for the Nambu bracket, $(X[Y,Z]+\mathrm{cyc})^\dagger=-(X[Y,Z]+\mathrm{cyc})$. Every $f$ in \eqref{eq:symbols} is real-analytic on $\R$ and bounded ($|\mathrm{sn}|\le1$ for $0<m<1$). For analytic $f$ and self-adjoint argument, $X\mapsto f(X)$ is real-analytic by the Cauchy integral on a contour in the strip of analyticity. $1+\mathrm ipX$ is invertible because $X$ has real spectrum. All denominators are at least $10^{-6}$ or $1$. $\mathcal S$ is a symmetric analytic function of the spectrum because $\varrho>0$. Sorts force matching dimensions.\end{proof}
+\begin{prop}[Polymorphism in $N$ and $K$]\PR\label{prop:poly} Apart from the values of $B_k$, a genome mentions $N$ nowhere, so the same law is defined on $\HN$ for every $N$. Replacing every cell index $a$ by $\varphi(a)$, for any map $\varphi$ into $\{1,\dots,K'\}$, sends well-typed expressions to well-typed expressions.\end{prop}
+This is what makes dimension mutation and crossover between genomes of different size type-safe.
+\subsection{Vacuity: rejecting operators that do nothing}
+Typing alone accepts terms that vanish identically, for example $\cb X{\tanh X}$. Define the commutant key $c(e)$ by $c(f(X))=c(\cp X)=c(sX)=c(X)$; $c(\jp XY)=c(XYX)=c(pX+qY)=c(U_XYU_X^\dagger)=c(X)$ when $c(X)=c(Y)$; and $c(e)=e$ otherwise.
+\begin{lem}\PR If $c(X)=c(Y)$ then $X$ and $Y$ are functions of one Hermitian matrix and $\cb XY=0$ at every state. \end{lem}
+The grammar rejects $\cb XY$, $\mathrm{cur}$, $[X,[X,Y]]$ and $U_XYU_X^\dagger$ when keys agree, Nambu and chirality terms with repeated arguments, and generators $\hat H_a$ with $c(\hat H_a)=W_a$, which transport nothing. \NU \vacRej\ of raw typed draws of depth 2 are removed this way. The rule is sound but not complete, since equality of expressions with $\sin$ and $\exp$ is undecidable in general. Redundant operators are therefore an upper-bounded, not an eliminated, source of false complexity.
+\subsection{Size of the law space}
+Let $m_d,s_d$ be the numbers of $\M$- and $\Sc$-expressions of depth at most $d$, coefficients ignored, commutative arguments unordered. With $\binom{\cdot}{k}$ binomials and $B$ tensors,
+\begin{align}
+m_{d+1}&=(3K+B)+14m_d+2\tbinom{m_d+1}2+\tbinom{m_d}2+3m_d^2+\tbinom{m_d}3+s_dm_d+s_dm_d^2,\notag\\
+s_{d+1}&=(K+1)+4m_d+s_d+\tbinom{m_d+1}2+\tbinom{m_d}2+2\tbinom{s_d+1}2+\tbinom{m_d}3.\label{eq:count}
+\end{align}
+\PR For $K=4,B=1$: $m_{0..3}=\cntM$ and $s_{0..3}=\cntS$. Since $m_{d+1}\sim s_dm_d^2$ and $s_{d+1}\sim m_d^3/6$, $\log m_d$ grows like $3^d$ up to constants. Counted by number of nodes $n$ instead, the generating functions satisfy a polynomial system with positive coefficients, so counts grow as $n^{-3/2}\rho^{-n}$ with $\rho^{-1}\approx\growth$ \AP (ratio at $n=60$). A genome holds up to $5K+E$ expressions. These numbers bound the \emph{syntactic} space. How many of these laws differ as geometry is an empirical question, answered in Section~\ref{sec:geo}.
+\subsection{Prior over laws}\label{sec:prior}
+Genomes are drawn from a hierarchical prior: law-level latents $(\vartheta_\omega,\vartheta_\chi,\vartheta_\kappa,\delta)$ are drawn first and scale every cell's transport, damping and coupling and the density of active mechanisms. Section~\ref{sec:homog} explains why this layer is needed.
+\begin{center}\small\begin{tabular}{@{}ll@{\qquad}ll@{}}\toprule
+$N$&$\{2,3,4,5\}$ w.p. $.15,.35,.35,.15$&$K$&uniform on $2..6$\\
+anisotropy tensors&$0..3$ w.p. $.08,.42,.30,.20$&expression depth&$\le2$ (scalars $\ge1$), then anchored\\
+$\vartheta_\omega,\vartheta_\chi,\vartheta_\kappa$&log-uniform $[.12,1.6],[.25,2.5],[.15,2]$&density $\delta$&uniform $[.3,1]$\\
+$\omega_a/\vartheta_\omega$, $\gamma_a$&log-uniform $[.5,4.5]$, $[.3,1.5]$&$\mu_a$&uniform $[.1,1.8]$\\
+$\nu_a/\vartheta_\chi$, $\chi_a/\vartheta_\chi$&log-uniform $[.02,1.5]$, $[.1,3]$&$\varsigma_a$, $\alpha_a$&uniform $[.25,1.4]$, $[.15,.9]$\\
+$\beta_a$, $\tau_a$&log-uniform $[.1,1.5]$, $[.5,12]$&slow cells&w.p. $.3$, all local rates $\times[.03,.5]$\\
+noise&$\zeta_a\ne0$ only in $20\%$ of laws; $\eta$ leaves in any&$\tau_c$&log-uniform $[.2,8]$\\
+topology&ring, star, chain, modular, sparse, none&edges&$28\%$ diffusive, rest exchange\\
+triads&$0..3$ if $K\ge3$; $60\%$ chiral&chiral strength&$k_{t,a}/\gamma_a$ in $\pm[.18,2.8]$\\\bottomrule\end{tabular}\end{center}
+
+\section{Well-posedness and uniform boundedness}\label{sec:wp}
+Write $\rho^2=\sum_a\n{W_a}^2$ and
+\begin{equation}\bar\mu=\max_a\mu_a,\quad\underline\gamma=\min_a\gamma_a,\quad\bar\beta=\max_{a:\hat F_a\neq\emptyset}\beta_a,\quad K_3=\frac{2\sqrt N}{3^{3/2}}\sum_t\Big|\sum_ak_{t,a}\Big|,\quad\Phi_\g(\rho)=\bar\mu\rho+K_3\rho^2-\frac{\underline\gamma}K\rho^3+\bar\beta\sqrt K.\label{eq:phi}\end{equation}
+\begin{thm}[Uniform dissipativity]\PR\label{thm:diss} For every genome, every noise path, every memory state and every value of $(\bm\kappa,\mathbf s)$ in its range, $\dot\rho\le\Phi_\g(\rho)$ whenever $\rho>0$. Let $\rho_*$ be the largest root of $\Phi_\g$ (with $\bar\mu$ replaced by $\bar\mu^+$). Then
+(i) solutions exist globally and $\limsup_{t\to\infty}\rho(t)\le\rho_*$;
+(ii) the ball $\rho\le\rho_*$ is forward invariant;
+(iii) \emph{descent from infinity:} $\rho(t)\le y(t)$ for all $t>0$, where $\dot y=\Phi_\g(y)$, $y(0^+)=+\infty$, a finite bound that does not depend on the initial state.
+None of these bounds involves $\omega_a$, $\zeta_a$, $\kappa_e$, $\chi_a$, $\tau_a$, $\tau_c$, or any expression $\hat H,\hat Y,\hat g,\hat q$.\end{thm}
+\begin{proof}Take $\frac12\frac d{dt}\rho^2=\sum_a\ip{W_a}{\dot W_a}$ term by term. Transport, including the noise $\zeta_a\eta_a$ inside $\Theta_a$: zero by Lemma~\ref{lem:ineq}(ii). Exchange edge $e=(a,b)$: $\kappa_e\hat g_e(\ip{W_a}{T_eW_b}-\ip{W_b}{T_e^*W_a})=0$. Diffusion edge: $-\kappa_e\hat g_e\n{W_a-W_b}^2\le0$, as $\kappa_e\ge\bar\kappa_e(1-|h_e|)\ge0$ is preserved by \eqref{eq:plast}. Triad: $(\sum_ak_{t,a})\ip{W_a}{\cb{W_b}{W_c}}\le|\sum_a k_{t,a}|\,2\sqrt N\,(\rho^2/3)^{3/2}$ by Lemma~\ref{lem:ineq}(i),(iii) and the arithmetic--geometric mean inequality. Competition, fractional diffusion and dephasing: $\le0$. Pump: $\le\bar\mu\rho^2$. Saturation: $-\sum_a\gamma_a\n{W_a}^4\le-\underline\gamma\rho^4/K$ by Lemma~\ref{lem:ineq}(iv) and Cauchy--Schwarz. Drive: $\le\sum_a\beta_a\n{W_a}\le\bar\beta\sqrt K\rho$. Divide by $\rho$. The field is locally Lipschitz (Theorem~\ref{thm:sound}) with continuous dependence on $\eta$, so a unique local solution exists; the comparison principle for $\dot y=\Phi_\g(y)$ prevents blow-up and gives (i) and (ii). For (iii), $\int^\infty d\rho/|\Phi_\g(\rho)|<\infty$ because $\Phi_\g$ is cubic. $\bm\kappa$, $\mathbf s$ and $\mathbf m$ stay bounded by \eqref{eq:switch}, \eqref{eq:plast} and Proposition~\ref{prop:mem}(iii).\end{proof}
+\begin{rem}The noise enters as a \emph{random Hamiltonian}, so its amplitude cannot heat the system. That is why noise strength is absent from \eqref{eq:phi}. No clipping is applied anywhere: the caps $\cp\cdot$ are part of the law and are written in \eqref{eq:master}--\eqref{eq:theta}.\end{rem}
+\begin{thm}[Existence, uniqueness, statistics]\PR\label{thm:exist} (i) For each initial state and Brownian path, \eqref{eq:master}--\eqref{eq:ou} has a unique global solution, continuous in the initial state; it has moments of all orders. (ii) After adjoining the phases of explicit clocks as rotations of a torus, the process is Feller and has an invariant probability measure. (iii) It generates a random dynamical system with a unique compact random attractor $\mathcal A(\omega)$; without noise this is the global attractor.\end{thm}
+\begin{proof}(i) $\eta$ solves a linear equation and is a continuous Gaussian process. Pathwise, \eqref{eq:master}--\eqref{eq:plast} is an ordinary differential equation with continuous coefficients, locally Lipschitz in the state, bounded by Theorem~\ref{thm:diss}. (ii) Continuity in the initial state gives the Feller property. The non-noise components enter a compact set and $\eta$ is tight, so Krylov--Bogoliubov applies. (iii) The absorbing set for the non-noise components is deterministic, hence tempered, and finite-dimensional, hence compact; the existence theorem for random attractors applies \cite{CF}.\end{proof}
+\begin{thm}[No mutation can cause blow-up]\PR\label{thm:morph} Let $\g_0,\g_1$ be genomes with equal $(N,K)$ and let $\theta:[0,\infty)\to[0,1]$ be \emph{any} measurable function. Solutions of $\dot\W=(1-\theta(t))V_{\g_0}+\theta(t)V_{\g_1}$ obey $\dot\rho\le\bar\Phi(\rho)$ with $\bar\Phi$ built from $\max\bar\mu,\max K_3,\min\underline\gamma,\max\bar\beta$. The same holds for any finite family of laws and any switching rule, random or state-dependent.\end{thm}
+\begin{proof}The inequality of Theorem~\ref{thm:diss} holds pointwise in time and is preserved under convex combinations.\end{proof}
+So laws can be exchanged, crossed or morphed while running, at any speed. Discontinuous mutation changes the future but not the bound.
+\begin{prop}[Continuity under mutation]\PR\label{prop:gron} Let $L$ be a Lipschitz constant of $V_{\g_0}$ on the common absorbing ball $\mathcal B$ and $\delta=\sup_{\mathcal B}\n{V_{\g_1}-V_{\g_0}}$. Trajectories from the same point separate by at most $\frac\delta L(e^{Lt}-1)$. If $\g_\theta\to\g_0$ with $\sup_{\mathcal B}\n{V_{\g_\theta}-V_{\g_0}}\to0$, then $\sup_{x\in\mathcal A_\theta}\mathrm{dist}(x,\mathcal A_0)\to0$.\end{prop}
+\begin{proof}Gr\"onwall; then the standard upper-semicontinuity argument using the common compact absorbing set.\end{proof}
+Lower semicontinuity can fail: an attractor may vanish at a crisis or fold (Proposition~\ref{prop:fuzzy}). That is the mechanism behind abrupt changes of form, and the exact sense in which structural evolution is stable (bounds) and yet discontinuous (shapes).

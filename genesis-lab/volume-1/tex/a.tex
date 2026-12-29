@@ -1,0 +1,58 @@
+\maketitle
+\begin{abstract}\noindent
+GENESIS is a space of dynamical laws rather than one law. The state is a network of Hermitian matrices. A typed grammar writes the operators that move them, and three-dimensional geometry is read from the matrices by an equivariant moment map and by the zero set of a Dirac-type determinant. The architecture rests on one fact: a commutator $\cb HW$ does no work on $W$, whatever $H$ is. The grammar can therefore rewrite the interaction laws freely while a single inequality keeps every law it can produce bounded, uniformly in the noise amplitude, in the memory, and in the speed at which one law is morphed into another. This volume gives the definitions, proofs, stability calculations, reference implementation and measured results, favourable or not.
+\end{abstract}
+\section*{Status labels}
+Every numbered claim carries one label. \PR rigorous proof given here. \LI proved in the cited literature. \CO guarantee under a stated hypothesis that is not verified for every law. \AP approximate analysis. \NU numerical evidence with its sample size. \CJ conjecture, untested or only partly tested. Numbers in Sections~\ref{sec:protocol}--\ref{sec:evo} are written into this document by the analysis script from the raw result files.
+{\small\tableofcontents}
+
+\section{State algebra}\label{sec:algebra}
+\subsection{Hermitian matrices as multiscale fields}
+Fix $N\ge2$ and let $\HN=\{X\in\C^{N\times N}:X=X^\dagger\}$, a real vector space of dimension $N^2$, with
+\begin{equation}\ip XY=\tfrac1N\tr(XY),\qquad \n X^2=\ip XX,\qquad \op X=\max|\mathrm{spec}\,X|,\qquad \n X\le\op X\le\sqrt N\,\n X.\label{eq:ip}\end{equation}
+Two products live on $\HN$: the Jordan product and the Lie product,
+\begin{equation}\jp XY=\tfrac12(XY+YX),\qquad \cb XY=\mathrm i(XY-YX),\qquad XY=\jp XY-\tfrac{\mathrm i}{2}\,\cb XY .\label{eq:products}\end{equation}
+The first is commutative and not associative, the second antisymmetric. Both stay in $\HN$, whereas $XY$ does not.
+Let $J_1,J_2,J_3$ be the spin-$j$ matrices, $j=\frac{N-1}2$, $[J_p,J_q]=\mathrm i\varepsilon_{pqr}J_r$. $SU(2)$ acts by $U\cdot X=UXU^\dagger$, and the Casimir of this action is the \emph{fuzzy-sphere Laplacian}
+\begin{equation}\cas X=\sum_{p=1}^3[J_p,[J_p,X]].\label{eq:cas}\end{equation}
+\begin{lem}\PR\label{lem:decomp} $\HN=\bigoplus_{\ell=0}^{N-1}V_\ell$ with $\dim_\R V_\ell=2\ell+1$ and $\cas|_{V_\ell}=\ell(\ell+1)$. Every $SU(2)$-equivariant linear map $\HN\to\HN$ is $\sigma(\cas)=\sum_\ell\sigma_\ell P_\ell$ with real $\sigma_\ell$.\end{lem}
+\begin{proof}$\HN\otimes\C\cong V^{(j)}\otimes V^{(j)*}\cong\bigoplus_{\ell=0}^{2j}V^{(\ell)}$ by Clebsch--Gordan, and each spin is an integer, so the real structure $X\mapsto X^\dagger$ restricts to each summand. Each multiplicity is one, so Schur's lemma gives the second claim.\end{proof}
+So $W\in\HN$ is a band-limited real field on a noncommutative sphere: $V_0$ a scalar, $V_1$ a vector, $V_2$ a traceless symmetric tensor, and so on up to angular scale $\ell=N-1$. One object carries scalar, vector, tensor and spectral data. $\sigma(\cas)$ is the exact analogue of a rotation-invariant pseudodifferential operator with symbol $\sigma$. We use the normalised symbol variable $c_\ell=\ell(\ell+1)/(N(N-1))\in[0,1]$ and write $\hat\cas=\cas/(N(N-1))$. For $N=2$ the algebra is $\R\oplus\R^3$ and $\cb{\cdot}{\cdot}$ is the cross product, so quaternionic rotation is the smallest case.
+\begin{lem}\PR\label{lem:ineq} For $A,B,C\in\HN$: (i) $\ip{A}{\cb BC}=\ip{B}{\cb CA}=\ip{C}{\cb AB}$; (ii) $\ip W{\cb HW}=0$ for every $H\in\HN$; (iii) $|\ip A{\cb BC}|\le2\sqrt N\,\n A\n B\n C$; (iv) $\ip W{W^3}\ge\n W^4$; (v) $\ip W{[Y,[Y,W]]}=\n{\cb YW}^2\ge0$.\end{lem}
+\begin{proof}(i) is cyclicity of the trace and (ii) follows from (i) and $\cb WW=0$. (iii): $\frac1N|\tr A[B,C]|\le\frac2N\op A\|B\|_F\|C\|_F$, then \eqref{eq:ip}. (iv): with eigenvalues $w_i$, $\frac1N\sum w_i^4\ge(\frac1N\sum w_i^2)^2$. (v): $\tr W[Y,[Y,W]]=-\tr[Y,W]^2$ and $[Y,W]$ is anti-Hermitian.\end{proof}
+Identity (ii) is the hinge of the whole construction.
+\begin{lem}\PR\label{lem:trace} For the trace $\Tr$ of real-linear maps on $\HN$: $\Tr(X\mapsto\cb HX)=0$; $\Tr(X\mapsto[Y,[Y,X]])=2N\tr Y^2-2(\tr Y)^2$; $\Tr(X\mapsto XW^2+WXW+W^2X)=2N\tr W^2+(\tr W)^2$; $\Tr\,\sigma(\cas)=\sum_\ell(2\ell+1)\sigma_\ell$.\end{lem}
+\begin{proof}For a Frobenius-orthonormal basis $E_k$ of $\HN$, $\sum_kE_kXE_k=\tr(X)\mathbf 1$ and $\sum_kE_k^2=N\mathbf 1$. Hence $\sum_k\tr(E_k\cb H{E_k})=0$ by cyclicity, $\sum_k\tr(E_kE_kW^2)=N\tr W^2$ and $\sum_k\tr(E_kWE_kW)=(\tr W)^2$. In the eigenbasis of $Y$ the double commutator multiplies the $(i,j)$ entry by $(y_i-y_j)^2$, and the sum over $i,j$ is the stated value.\end{proof}
+
+\section{The master system}\label{sec:master}
+\subsection{State space}
+A \emph{genome} $\g$ fixes $N$, a number of cells $K$, a list of typed expressions, a coupling topology and coefficients. The state is
+\begin{equation}\Z=(\W,\mathbf m,\bm\kappa,\mathbf s;\bm\eta)\in\HN^K\times\HN^{JK_{\rm m}}\times\R^{E}\times[0,1]^K\times\HN^K,\qquad \W=(W_1,\dots,W_K),\label{eq:state}\end{equation}
+with cells $W_a$, memory chains $m_{a,1..J}$ ($J=4$), adaptive coupling strengths $\kappa_e$, law switches $s_a$ and coloured-noise matrices $\eta_a$. Independent real dimension $N^2(K+JK_{\rm m})+E+K_{\rm s}$, plus $N^2K_\eta$ for the noise. There is no spatial boundary: the space variable is the spectrum of $\cas$ on a closed fuzzy sphere, so boundary conditions are replaced by the band limit $\ell\le N-1$.
+\subsection{Equations}
+Write $\cp X=X/\sqrt{1+\n X^2}$ for the smooth equivariant cap, $\n{\cp X}<1$. Hatted symbols $\hat H,\hat Y,\hat F,\hat g,\hat q$ denote \emph{expressions produced by the grammar} of Section~\ref{sec:grammar}, evaluated on the full state.
+\begin{align}
+\dot W_a={}&\underbrace{\cb{\Theta_a}{W_a}}_{\text{transport}}
++\underbrace{\sum_{e:a\to b}\kappa_e\hat g_e\,T_eW_b-\sum_{e:b\to a}\kappa_e\hat g_e\,T_e^{*}W_b}_{\text{exchange}}
++\underbrace{\sum_{e\ni a}\kappa_e\hat g_e(W_b-W_a)}_{\text{diffusion}}
++\underbrace{\sum_{t\ni a}k_{t,a}\,\cb{W_{t,b}}{W_{t,c}}}_{\text{triads}}\notag\\
+&+\underbrace{\Big(\mu_a-\sum_b\rho_{ab}\n{W_b}^2\Big)W_a}_{\text{pump and competition}}
+-\underbrace{\gamma_aW_a^3}_{\text{saturation}}-\underbrace{\nu_a\hat\cas^{\,\varsigma_a}W_a}_{\text{fractional diffusion}}
+-\underbrace{\tfrac{\chi_a}{1+\n{\hat Y_a}^2}[\hat Y_a,[\hat Y_a,W_a]]}_{\text{dephasing}}+\underbrace{\beta_a\cp{\hat F_a}}_{\text{drive}},\label{eq:master}\\
+\Theta_a={}&\omega_a\cp{(1-s_a)\hat H_a^{0}+s_a\hat H_a^{1}}+\zeta_a\eta_a,\label{eq:theta}\\
+\dot s_a={}&\epsilon_a\big(S(6\hat q_a)-s_a\big),\qquad S(x)=(1+e^{-x})^{-1},\label{eq:switch}\\
+\dot\kappa_e={}&\epsilon_e\big(\bar\kappa_e\,(1+h_e\tanh2\ip{W_a}{T_eW_b})-\kappa_e\big),\qquad |h_e|\le1,\label{eq:plast}\\
+d\eta_a={}&-\tau_c^{-1}\eta_a\,dt+\sqrt{2/\tau_c}\,dB_a,\qquad B_a\ \text{standard GUE Brownian motion},\ \E\n{\eta_a}^2=1.\label{eq:ou}
+\end{align}
+\textbf{Linear super-operators.} $T_e\in\{\mathrm{id},\ \psi(\hat\cas),\ \cb{B_k}{\cdot},\ \cb{W_c}{\cdot},\ \jp{W_c}{\cdot}\}$ with $c\notin\{a,b\}$ and wavelet symbol $\psi(c)=\frac cp e^{1-c/p}$. Adjoints with respect to \eqref{eq:ip}: the first, second and fifth are self-adjoint, the third and fourth skew. $B_k\in\HN$ are fixed anisotropy tensors.
+\textbf{Triads.} $t=(a,b,c)$ with $\sum_ak_{t,a}=0$ (\emph{neutral}) or not (\emph{chiral}). For $N=2$ the neutral triad is Euler's rigid body. The chiral triad is the cubic term of matrix models with flux \cite{Myers,Jatkar}, where it turns commuting matrices into fuzzy spheres.
+\textbf{Signs.} $\gamma_a>0$; $\rho_{ab},\nu_a,\chi_a,\beta_a,\omega_a\ge0$; $\rho_{aa}=0$; diffusion edges have $\bar\kappa_e\ge0$ and $\hat g_e\in(0,1)$. $\mu_a$ and exchange strengths have any sign.
+\subsection{Memory as a linear realisation}
+Each cell may own a Volterra memory $M_a(t)=\int_0^\infty k_a(u)\,W_a(t-u)\,du$ with $k_a(u)=\mathbf c^{\!\top}e^{-u\Lambda}\mathbf b$, $\int k_a=1$, realised exactly by $J$ linear matrix equations:
+\begin{align}
+\text{Erlang:}\quad&\dot m_1=\tfrac J\tau(W-m_1),\ \ \dot m_j=\tfrac J\tau(m_{j-1}-m_j),\ \ M=m_J,\qquad k(u)=\tfrac{(J/\tau)^Ju^{J-1}}{(J-1)!}e^{-Ju/\tau};\label{eq:erl}\\
+\text{fractional:}\quad&\dot m_j=\lambda_j(W-m_j),\ \ M=\sum_jc_jm_j,\ \ \lambda_j=\tfrac4\tau4^{-(j-1)},\ c_j=\lambda_j^{-\alpha}\Big/\sum_i\lambda_i^{-\alpha}.\label{eq:frac}
+\end{align}
+\begin{prop}\PR\label{prop:mem}(i) As $J\to\infty$ the Erlang kernel converges weakly to $\delta_\tau$, so \eqref{eq:erl} tends to a discrete delay with relative width $J^{-1/2}$. (ii) From $u^{\alpha-1}=\Gamma(1-\alpha)^{-1}\int_0^\infty\lambda^{-\alpha}e^{-\lambda u}d\lambda$, geometric quadrature with ratio $r$ gives weights $c_j\lambda_j\propto\lambda_j^{1-\alpha}$, which is \eqref{eq:frac}; it converges to the Riemann--Liouville kernel as $r\to1$ and the node range grows. (iii) If $\n{W(s)}\le R$ for $s\le t$ and $\n{m_j(0)}\le R$ then $\n{m_j(t)},\n{M(t)}\le R$.\end{prop}
+\begin{proof}(i) Mean $\tau$ and variance $\tau^2/J$. (ii) Substitute $d\lambda=\lambda\ln r\,dj$. (iii) Each $m_j$ is a convex average of past inputs, since every $k$ is a probability density.\end{proof}
+\begin{rem}\NU With $J=4$ and ratio $4$ the law actually simulated is the four-exponential kernel, not the ideal fractional one. Over $u\in[0.3\tau,8\tau]$ its fitted exponents are $\fracA$, $\fracB$, $\fracC$ against targets $-0.8,-0.5,-0.2$. The memory is genuinely multiscale but only roughly a power law for large $\alpha$.\end{rem}

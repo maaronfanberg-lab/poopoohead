@@ -1,0 +1,81 @@
+\section{Real-time and mobile strategy}\label{sec:mobile}
+No interface was built in this phase, and no timing on a phone is claimed. What follows is design, constrained by what was measured.
+\begin{itemize}
+\item \textbf{Representation.} For $N\le4$ a cell is one $4\times4$ complex matrix, that is two \texttt{mat4}. Products, commutators and caps map directly to WebGL2 vertex-shader or WebGPU compute instructions. $N=5$ is the one size that breaks this packing.
+\item \textbf{Genome to shader.} The shared expression graph (median \dagMed\ nodes) is emitted as straight-line code. A structural mutation recompiles the program; a coefficient change is a uniform update. During recompilation the old law keeps running, and Theorem~\ref{thm:morph} guarantees a safe hand-over.
+\item \textbf{Swarm.} Geometry comes from many initial states of one law run in parallel. By Corollary~\ref{cor:multi} a swarm shows several signature classes at once, which one trajectory cannot.
+\item \textbf{Spectral calculus without eigenvectors.} Rational symbols need one Hermitian solve. Transcendental symbols can use Chebyshev recurrences of degree $d$ on the known absorbing interval; the error is geometric in $d$ for analytic symbols. Such a replacement must be reported as a changed law, with its $d_{\rm g}$ to the reference.
+\item \textbf{Multirate.} Slow cells (rates $\times[.03,.5]$) can be updated every $q$ steps; noise and plasticity every step of the slow clock.
+\item \textbf{Controls.} Nine of the ten subsystem gains of Table~\ref{tab:sobol} are the natural first panel, since each was measured. The noise gain must be redefined first (Section~\ref{sec:par}). The initial state deserves its own control. Then: morph target and speed $\dot\theta$, mutation kind and amplitude, operator locks (exclude a subtree from mutation), seed, undo as a stack of genomes (LZMA median \lzMed\ bytes each). Every control needs a tap path that works without dragging.
+\item \textbf{Loss accounting.} The reduced version should be scored by the same $\beta$ and by $d_{\rm g}$ to the reference engine on the same genomes. Until that is done, its fidelity is unknown.
+\end{itemize}
+
+\section{Where each requested calculation stands}\label{sec:cover}
+{\footnotesize\begin{longtable}{@{}rp{52mm}lp{82mm}@{}}\toprule &Item of the brief (Section 5)&Status&Where, and what is missing\\\midrule\endhead
+1&Jacobians and spectra&P, N&exact Jacobian \eqref{eq:var}, \eqref{eq:jac}, Prop.~\ref{prop:lin}; spectra of general laws only through Lyapunov exponents\\
+2&Equilibria, stability&P&Prop.~\ref{prop:lin}, \ref{prop:fuzzy}, Thm.~\ref{thm:skel}; no census of equilibria of generic laws\\
+3&Lyapunov spectra&N&Section~\ref{sec:dyn}, ten leading exponents, \nLyap\ laws\\
+4&Bifurcation boundaries&P&exchange Hopf, delay Hopf \eqref{eq:hopf}, fuzzy-sphere fold; global bifurcations open\\
+5&Divergence and curl&P&Thm.~\ref{thm:div}. The antisymmetric part of $DV$ is the transport, exchange and commutator part of \eqref{eq:jac}\\
+6&Curvature, torsion&P, N&\eqref{eq:frenet}, fingerprint block ``curve''\\
+7&Metric tensors, invariants&P&\eqref{eq:ip}, induced metric, Prop.~\ref{prop:env}\\
+8&Spectral energy distribution&P&selection rules, Prop.~\ref{prop:select}; flux identity; measured spectra not tabulated\\
+9&Fractal, correlation dimension&N&three-scale slopes; no asymptotic scaling claimed\\
+10&Kaplan--Yorke dimension&N&Section~\ref{sec:dyn}, with censoring share\\
+11&Entropy, mutual information&P, N&\eqref{eq:holevo} between law and geometry; between subsystems not measured\\
+12&Coupling, synchronisation&C&Prop.~\ref{prop:sync}\\
+13&Stiffness&A&\eqref{eq:lam}\\
+14&Integration error&N&Section~\ref{sec:conv}\\
+15&Boundedness&P, N&Thm.~\ref{thm:diss}, zero violations in \nMain\ laws\\
+16&Sensitivity to initial state&N&exponents; signature test, Section~\ref{sec:sig}\\
+17&Sensitivity to mutation&P, N&Prop.~\ref{prop:gron}, Table~\ref{tab:mut}\\
+18&Identifiability&N&Section~\ref{sec:par}: local rank against a null\\
+19&Effective parameter dimension&N&Section~\ref{sec:par}\\
+20&Diversity over genomes&N&Section~\ref{sec:geo}\\
+21&Computational complexity&P, N&Section~\ref{sec:num}\\
+22&Existence, uniqueness&P&Thm.~\ref{thm:exist}\\
+23&Noncommutative effects&P, N&Prop.~\ref{prop:bch}, Table~\ref{tab:abl}\\
+24&Delay and fractional feedback&P, N&Prop.~\ref{prop:delay}, Table~\ref{tab:abl}\\
+25&Symmetry breaking&P, L&Section~\ref{sec:homog}\\
+26&Cross-scale transfer&P&flux identity $\Pi_{N-1}=0$; information transfer not measured\\
+27&Stability under evolution&P&Thm.~\ref{thm:morph}, Prop.~\ref{prop:gron}\\
+28&Attractor formation, collapse&P, N&Prop.~\ref{prop:death}, \ref{prop:fuzzy}; share of dead laws, Section~\ref{sec:geo}\\
+29&Regime transitions&P&fold and Hopf curves; signature transitions conditional\\
+30&Robustness to approximation&N&Section~\ref{sec:conv}\\\bottomrule\end{longtable}}
+Of the measurements asked for in Section 9 of the brief, these were \emph{not} made: permutation and multiscale entropy, recurrence quantification, mutual information between subsystems, single-precision reruns, implicit and symplectic integrators, multi-resolution studies in $N$ for a fixed law, branching statistics, and $\beta$ for GENESIS at 10\,000 laws for each reference architecture.
+
+\section{Unresolved problems}\label{sec:open}
+\begin{enumerate}
+\item \textbf{OMEF comparison is partial.} It uses the executable attractor core. The written 26-page specification is not in the repositories or this conversation, so no comparison of equation count, operator count or description length against that document is made or implied. The source-size figures compare programs, not specifications.
+\item \CJ Is $\beta$ unbounded as the number of sampled laws grows? At the typical replicate radius the packing curve is still rising at the largest sample; at the strict radius it is nearly flat.
+\item \CJ Generic noise-free laws with $K\ge3$, $N\ge3$ and one non-commuting generator are chaotic on an open set of coefficients. Supported by the measured share of chaotic laws, not proved.
+\item Topology of membranes: degree $2N$ gives a bound on total Betti number that is cubic in $N$. Whether the determinantal form forces less is open.
+\item Signature transitions need sharper conditions than the norm bound after Corollary~\ref{cor:multi}.
+\item Expression equivalence is undecidable for this operator set, so structural counts are upper bounds after canonicalisation. Two laws with different syntax may be conjugate.
+\item Theorem~\ref{thm:clt} is a statement in the limit; its rate for this grammar is unknown.
+\item The fingerprint is one choice. Another set of invariants could rank systems differently; Table~\ref{tab:robust} shows how much the ranking moves over four choices.
+\end{enumerate}
+\appendix
+\section{Reproduction}
+Engine: \texttt{engine.cpp} (C++17). Grammar, prior, mutation, typing: \texttt{genome.py}. Features: \texttt{descr.cpp}, \texttt{descr.py}. Reference systems: \texttt{refs.py}, \texttt{omef\_run.js}. Experiments: \texttt{experiments.py}, \texttt{sig.py}. Identity checks: \texttt{verify.py}, \texttt{verify2.py}. Structure: \texttt{fingerprint.py}. Analysis: \texttt{analyze.py}. A genome is fully specified by its integer seed under a fixed version of \texttt{genome.py}, or by its JSON serialisation after mutation.
+\begin{center}\small\begin{tabular}{@{}lll@{\qquad}lll@{}}\toprule Experiment&first seed&laws&Experiment&first seed&laws\\\midrule
+main&$10^6$&\nMain&comparison&$2\cdot10^6$&\cmpG\\
+ablation&$3\cdot10^6$&\nAbl\ alive&Lyapunov&$4\cdot10^6$&\nLyap\\
+averaging&$5\cdot10^6$&90 per $m$&global gains&$6\cdot10^6$&\nSob\\
+local rank&$7\cdot10^6$&\nJac&mutation&$8\cdot10^6$&240 drawn, 185 alive\\
+evolution&$9\cdot10^6$&\evoEv\ runs&convergence&$1.1\cdot10^7$&\nConv\\
+membranes&$1.2\cdot10^7$&\nMem&signature&$1.3\cdot10^7$&100 $\times$ 10\\
+isotropy&$1.4,1.5\cdot10^7$&140&&&\\\bottomrule\end{tabular}\end{center}
+Machine: two cores of an Intel Xeon at 2.1 GHz, double precision, GCC with \texttt{-O3 -march=native -ffast-math -fno-finite-math-only}. Bitwise results depend on compiler and processor; statistics should not.
+\begin{thebibliography}{99}\small
+\bibitem{Zeitlin}V.~Zeitlin, Finite-mode analogs of 2D ideal hydrodynamics: coadjoint orbits and local canonical structure, \emph{Physica D} 49 (1991); Self-consistent finite-mode approximations for the hydrodynamics of an incompressible fluid on nonrotating and rotating spheres, \emph{Phys.\ Rev.\ Lett.} 93 (2004).
+\bibitem{MV}K.~Modin, M.~Viviani, Two-dimensional fluids via matrix hydrodynamics, \emph{Arch.\ Rational Mech.\ Anal.} 250:10 (2026).
+\bibitem{BD}D.~Berenstein, E.~Dzienkowski, Matrix embeddings on flat $\mathbb R^3$ and the geometry of membranes, \emph{Phys.\ Rev.\ D} 86, 086001 (2012).
+\bibitem{Myers}R.~C.~Myers, Dielectric-branes, \emph{JHEP} 12 (1999) 022.
+\bibitem{Jatkar}D.~P.~Jatkar, G.~Mandal, S.~R.~Wadia, K.~P.~Yogendran, Matrix dynamics of fuzzy spheres, arXiv:hep-th/0110172.
+\bibitem{Vendi}D.~Friedman, A.~B.~Dieng, The Vendi Score: a diversity evaluation metric for machine learning, \emph{Trans.\ Mach.\ Learn.\ Res.} (2023).
+\bibitem{Holevo}A.~S.~Holevo, Bounds for the quantity of information transmitted by a quantum communication channel, \emph{Probl.\ Inf.\ Transm.} 9 (1973).
+\bibitem{CF}H.~Crauel, F.~Flandoli, Attractors for random dynamical systems, \emph{Probab.\ Theory Relat.\ Fields} 100 (1994).
+\bibitem{GSS}M.~Golubitsky, I.~Stewart, D.~G.~Schaeffer, \emph{Singularities and Groups in Bifurcation Theory II}, Springer (1988).
+\end{thebibliography}
+\end{document}

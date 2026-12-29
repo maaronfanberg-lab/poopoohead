@@ -1,0 +1,4 @@
+*.so
+engine32.cpp
+__pycache__/
+out/

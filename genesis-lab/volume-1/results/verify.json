@@ -1,0 +1,45 @@
+{
+ "Casimir spectrum l(l+1), mult 2l+1: max error": 2.842170943040401e-14,
+ "divergence formula (cubic+Casimir+pump) rel. error": 2.4298718660381877e-11,
+ "div of i[LW,W], L self-adjoint (should vanish)": 2.9439090054594885e-12,
+ "isospectral drift over t=50, dt=0.02": 5.552713067125126e-09,
+ "isospectral drift over t=50, dt=0.01": 3.456189778816565e-10,
+ "neutral triad energy drift t=50": 1.1177441194831772e-09,
+ "fuzzy-sphere radius: engine vs root of mu - k r - ga r^2/4": [
+  5.842329219213242,
+  5.842329219213246
+ ],
+ "SU(2) covariance of typed-symmetric laws: worst rel. error": 9.631097779547866e-14,
+ "parity typing: laws typed symmetric / worst violation / symmetric but untyped": [
+  17,
+  0,
+  8
+ ],
+ "test law: largest exponent, number positive": [
+  -0.000200996526477803,
+  0
+ ],
+ "sum of all 27 Lyapunov exponents vs exact mean divergence": [
+  -37.23386196808368,
+  -37.2338752746582
+ ],
+ "fractional kernel alpha=0.2: fitted exponent (target -0.8), max log error": [
+  -0.88921280973516,
+  0.08661169721061235
+ ],
+ "fractional kernel alpha=0.5: fitted exponent (target -0.5), max log error": [
+  -0.6711182789756527,
+  0.1196438500099557
+ ],
+ "fractional kernel alpha=0.8: fitted exponent (target -0.2), max log error": [
+  -0.495901899564718,
+  0.1462735354951734
+ ],
+ "component": {
+  "N=2 vector reduction": 1.0658141036401503e-14,
+  "fuzzy product: 6j structure constants, N=2..4": 1.7763568394002505e-15,
+  "commutator = odd l1+l2+l part": 1.7763568394002505e-15,
+  "differential rules vs central differences": 1.6005116729876303e-09,
+  "l=1 moment of [T_l,T_l'], l != l' (should vanish)": 4.440892098500626e-16
+ }
+}

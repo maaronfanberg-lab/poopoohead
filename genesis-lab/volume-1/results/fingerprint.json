@@ -1,0 +1,111 @@
+{
+ "matrix expressions by depth (K=4,1 tensor)": [
+  "13",
+  "2158",
+  "4.242e+09",
+  "4.291e+28"
+ ],
+ "scalar expressions by depth": [
+  "5",
+  "547",
+  "1.678e+09",
+  "1.272e+28"
+ ],
+ "growth constant per node (n=60)": 30.944113583947637,
+ "share of raw typed draws rejected as vacuous": 0.06015,
+ "true dim": [
+  32.0,
+  155.0,
+  431.0499999999997
+ ],
+ "distinct operators": [
+  8.0,
+  15.0,
+  20.0
+ ],
+ "operator families": [
+  8.0,
+  13.0,
+  18.0
+ ],
+ "DAG nodes": [
+  12.0,
+  30.0,
+  59.04999999999973
+ ],
+ "tree nodes": [
+  15.0,
+  43.0,
+  89.0
+ ],
+ "depth": [
+  3.0,
+  4.0,
+  4.0
+ ],
+ "state dim": [
+  124.0,
+  483.0,
+  1257.0
+ ],
+ "cells": [
+  2.0,
+  4.0,
+  6.0
+ ],
+ "coupling density": [
+  0.6666666666666666,
+  1.15,
+  2.0
+ ],
+ "modularity": [
+  0.0,
+  0.0,
+  1.1102230246251565e-16
+ ],
+ "spectral gap": [
+  0.8104235651970519,
+  1.3333333333333326,
+  2.0
+ ],
+ "feedback cycles": [
+  2.0,
+  10.0,
+  24.0
+ ],
+ "largest SCC share": [
+  0.8333333333333334,
+  1.0,
+  1.0
+ ],
+ "non-zero coefficients": [
+  51.0,
+  115.0,
+  198.0
+ ],
+ "serialized bytes": [
+  1219.0,
+  2690.0,
+  4747.449999999997
+ ],
+ "LZMA bytes": [
+  458.0,
+  756.5,
+  1107.0
+ ],
+ "operators used overall": 26,
+ "distinct architectures in 3000": 3000,
+ "pairwise structural distance (5,50,95%)": [
+  0.702247191011236,
+  0.8059701492537313,
+  0.9021739130434783
+ ],
+ "equation source bytes raw/LZMA: OMEF-A": [
+  9576,
+  3427
+ ],
+ "equation source bytes raw/LZMA: GENESIS engine": [
+  12857,
+  4281
+ ]
+}

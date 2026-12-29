@@ -1,0 +1,88 @@
+name: GENESIS lab (Volume II)
+# Runs the tasks listed in genesis-lab/volume-2/jobs/run.json and stores results on the branch genesis-lab-data.
+on:
+  push:
+    branches: [main]
+    paths: ['genesis-lab/volume-2/jobs/run.json']
+permissions:
+  contents: write
+concurrency:
+  group: genesis-lab
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+      name: ${{ steps.m.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: |
+          python3 - <<'P' >> "$GITHUB_OUTPUT"
+          import json
+          r=json.load(open('genesis-lab/volume-2/jobs/run.json'))
+          m=[dict(id=t['id'],shard=i,of=t.get('shards',1)) for t in r['tasks'] for i in range(t.get('shards',1))]
+          assert len(m)<=250
+          print('matrix='+json.dumps(dict(include=m))); print('name='+r['name'])
+          P
+  work:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: genesis-lab/volume-2/requirements.txt
+      - run: pip install -q -r genesis-lab/volume-2/requirements.txt
+      - name: Build and run one shard
+        working-directory: genesis-lab/volume-2
+        env:
+          ID: ${{ matrix.id }}
+          SHARD: ${{ matrix.shard }}
+          OF: ${{ matrix.of }}
+        run: |
+          bash build.sh
+          mkdir -p out
+          T=$(python3 -c "import json,os;print(json.dumps(next(t for t in json.load(open('jobs/run.json'))['tasks'] if t['id']==os.environ['ID'])))")
+          python3 lab.py "$T" "$SHARD" "$OF" "out/$ID.$SHARD.npz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r-${{ matrix.id }}-${{ matrix.shard }}
+          path: genesis-lab/volume-2/out/*.npz
+          retention-days: 5
+  gather:
+    needs: [plan, work]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -q numpy==2.5.3
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+          merge-multiple: true
+      - name: Merge shards and store them on the data branch
+        env:
+          NAME: ${{ needs.plan.outputs.name }}
+        run: |
+          mkdir -p "merged/$NAME"
+          python3 genesis-lab/volume-2/merge.py parts "merged/$NAME" genesis-lab/volume-2/jobs/run.json
+          git config user.name "GENESIS lab"
+          git config user.email "noreply@anthropic.com"
+          git fetch -q origin genesis-lab-data && git checkout -q -B genesis-lab-data origin/genesis-lab-data || { git checkout -q --orphan genesis-lab-data && git rm -rqf . ; }
+          mkdir -p results && cp -r "merged/$NAME" results/
+          git add results
+          git commit -q -m "GENESIS lab: results of $NAME"
+          git push origin HEAD:genesis-lab-data
