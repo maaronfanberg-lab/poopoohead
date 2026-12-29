@@ -1,0 +1,25 @@
+name: Mathematical breeding
+on:
+  push:
+    branches: [main]
+    paths: ['mathlab/breed.py','.github/workflows/math-breeding.yml']
+permissions:
+  contents: write
+jobs:
+  breed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy==2.2.6
+      - run: python mathlab/breed.py
+      - run: |
+          git config user.name "Sarah MathLab"
+          git config user.email "mathlab@users.noreply.github.com"
+          git add mathlab/outbox/breeding-001.json
+          git commit -m "Save mathematical breeding results"
+          git pull --rebase origin main
+          git push origin HEAD:main
