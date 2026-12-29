@@ -288,7 +288,9 @@ def mutate(g,r,kind=None,amp=.25,d=3):
         i=int(r.integers(len(g['edges']))); e=g['edges'][i]; g['edges'][i]=new_edge(r,e['a'],e['b'],K,nB,d,None)
     elif kind=='tri+':
         if K<3: return g,kind,False
-        g['tri'].append(new_tri(r,K))
+        t=new_tri(r,K)
+        if t['my']: t['k']=[q4(x*g['cells'][a]['ga']) for x,a in zip(t['k'],t['v'])]  # chiral strength in units of the cell's own damping
+        g['tri'].append(t)
     elif kind=='tri-':
         if not g['tri']: return g,kind,False
         g['tri'].pop(int(r.integers(len(g['tri']))))
@@ -358,6 +360,8 @@ def crossover(a,b,r):
         if take[i]:
             c=b['cells'][i%b['K']]
             for n in SLOTS: c[n]=remap(c.get(n),f)
+            for t in g['tri']:
+                if t.get('my'): t['k']=[q4(x*c['ga']/g['cells'][i]['ga']) if v==i else x for x,v in zip(t['k'],t['v'])]
             g['cells'][i]=json.loads(json.dumps(c))
     if r.random()<.5: g['edges']=[dict(e,a=e['a']%K,b=e['b']%K,tc=e['tc']%(K if e['T']>=3 else max(1,g['nB'])),g=remap(e['g'],f)) for e in b['edges'] if e['a']%K!=e['b']%K]
     for e in g['edges']:
