@@ -1,0 +1,9 @@
+{
+  "protocol": "content-addressed-oracle-v1",
+  "ok": false,
+  "request_file": "bridge/inbox/claude-consult-20261229-genesis-poopoohead-01.json",
+  "request_sha256": "bbddd63318f3b8cad984066f296a70f59992654021601966a981d278f9eb56ad",
+  "request_nonce": "claude-consult-20261229-genesis-poopoohead-01",
+  "completed_at": "2026-12-29T13:12:08.253960Z",
+  "error": "RuntimeError: No telemetry-verified Claude answer was produced; every unverified or non-Claude response was discarded. attempt 1: requested=claude-sonnet-5.5 models=['unverified'] rc=1 stderr=''; attempt 2: requested=claude-opus-5.5 models=['unverified'] rc=1 stderr=''; attempt 3: requested=claude-haiku-5.5 models=['unverified'] rc=1 stderr=''"
+}
