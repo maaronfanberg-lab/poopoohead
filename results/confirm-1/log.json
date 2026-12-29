@@ -1,0 +1,464 @@
+{
+ "rep_v2": {
+  "task": {
+   "id": "rep_v2",
+   "task": "rep",
+   "s0": 20000000,
+   "n": 1500,
+   "shards": 4,
+   "sys": "genesis",
+   "m": 4,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 1.0,
+    "mod": 0.8,
+    "breath": 1.0,
+    "twist": 0.35,
+    "modmax": 2.0
+   }
+  },
+  "shards": 4,
+  "missing": [],
+  "laws": 1500
+ },
+ "rep_v1": {
+  "task": {
+   "id": "rep_v1",
+   "task": "rep",
+   "s0": 20000000,
+   "n": 1600,
+   "shards": 4,
+   "sys": "genesis",
+   "m": 4,
+   "o": {}
+  },
+  "shards": 4,
+  "missing": [],
+  "laws": 1600
+ },
+ "rep_omef": {
+  "task": {
+   "id": "rep_omef",
+   "task": "rep",
+   "s0": 100000,
+   "n": 1500,
+   "shards": 3,
+   "sys": "omef",
+   "m": 4
+  },
+  "shards": 3,
+  "missing": [],
+  "laws": 1500
+ },
+ "rep_g_zoo": {
+  "task": {
+   "id": "rep_g_zoo",
+   "task": "rep",
+   "s0": 100000,
+   "n": 1500,
+   "shards": 2,
+   "sys": "g_zoo",
+   "m": 4
+  },
+  "shards": 2,
+  "missing": [],
+  "laws": 1500
+ },
+ "rep_g_osc": {
+  "task": {
+   "id": "rep_g_osc",
+   "task": "rep",
+   "s0": 100000,
+   "n": 1700,
+   "shards": 2,
+   "sys": "g_osc",
+   "m": 4
+  },
+  "shards": 2,
+  "missing": [],
+  "laws": 1700
+ },
+ "rep_g_rnn": {
+  "task": {
+   "id": "rep_g_rnn",
+   "task": "rep",
+   "s0": 100000,
+   "n": 3600,
+   "shards": 2,
+   "sys": "g_rnn",
+   "m": 4
+  },
+  "shards": 2,
+  "missing": [],
+  "laws": 3600
+ },
+ "rep_g_four": {
+  "task": {
+   "id": "rep_g_four",
+   "task": "rep",
+   "s0": 100000,
+   "n": 1500,
+   "shards": 2,
+   "sys": "g_four",
+   "m": 4
+  },
+  "shards": 2,
+  "missing": [],
+  "laws": 1500
+ },
+ "rep_g_lab": {
+  "task": {
+   "id": "rep_g_lab",
+   "task": "rep",
+   "s0": 100000,
+   "n": 1700,
+   "shards": 2,
+   "sys": "g_lab",
+   "m": 4
+  },
+  "shards": 2,
+  "missing": [],
+  "laws": 1700
+ },
+ "big_v2": {
+  "task": {
+   "id": "big_v2",
+   "task": "big",
+   "s0": 21000000,
+   "n": 10000,
+   "shards": 5,
+   "sys": "genesis",
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 1.0,
+    "mod": 0.8,
+    "breath": 1.0,
+    "twist": 0.35,
+    "modmax": 2.0
+   }
+  },
+  "shards": 5,
+  "missing": [],
+  "laws": 10000
+ },
+ "big_v1": {
+  "task": {
+   "id": "big_v1",
+   "task": "big",
+   "s0": 21000000,
+   "n": 10000,
+   "shards": 5,
+   "sys": "genesis",
+   "o": {}
+  },
+  "shards": 5,
+  "missing": [],
+  "laws": 10000
+ },
+ "big_omef": {
+  "task": {
+   "id": "big_omef",
+   "task": "big",
+   "s0": 200000,
+   "n": 10000,
+   "shards": 4,
+   "sys": "omef"
+  },
+  "shards": 4,
+  "missing": [],
+  "laws": 10000
+ },
+ "big_g_zoo": {
+  "task": {
+   "id": "big_g_zoo",
+   "task": "big",
+   "s0": 200000,
+   "n": 10000,
+   "shards": 3,
+   "sys": "g_zoo"
+  },
+  "shards": 3,
+  "missing": [],
+  "laws": 10000
+ },
+ "big_g_osc": {
+  "task": {
+   "id": "big_g_osc",
+   "task": "big",
+   "s0": 200000,
+   "n": 10000,
+   "shards": 3,
+   "sys": "g_osc"
+  },
+  "shards": 3,
+  "missing": [],
+  "laws": 10000
+ },
+ "big_g_rnn": {
+  "task": {
+   "id": "big_g_rnn",
+   "task": "big",
+   "s0": 200000,
+   "n": 10000,
+   "shards": 3,
+   "sys": "g_rnn"
+  },
+  "shards": 3,
+  "missing": [],
+  "laws": 10000
+ },
+ "big_g_four": {
+  "task": {
+   "id": "big_g_four",
+   "task": "big",
+   "s0": 200000,
+   "n": 10000,
+   "shards": 3,
+   "sys": "g_four"
+  },
+  "shards": 3,
+  "missing": [],
+  "laws": 10000
+ },
+ "big_g_lab": {
+  "task": {
+   "id": "big_g_lab",
+   "task": "big",
+   "s0": 200000,
+   "n": 10000,
+   "shards": 3,
+   "sys": "g_lab"
+  },
+  "shards": 3,
+  "missing": [],
+  "laws": 10000
+ },
+ "lyap": {
+  "task": {
+   "id": "lyap",
+   "task": "lyap",
+   "s0": 22000000,
+   "n": 900,
+   "shards": 8,
+   "ne": 24,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 1.0,
+    "mod": 0.8,
+    "breath": 1.0,
+    "twist": 0.35,
+    "modmax": 2.0
+   }
+  },
+  "shards": 8,
+  "missing": [],
+  "laws": 900
+ },
+ "abl": {
+  "task": {
+   "id": "abl",
+   "task": "abl",
+   "s0": 23000000,
+   "n": 900,
+   "shards": 4,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 1.0,
+    "mod": 0.8,
+    "breath": 1.0,
+    "twist": 0.35,
+    "modmax": 2.0
+   }
+  },
+  "shards": 4,
+  "missing": [],
+  "laws": 900
+ },
+ "int": {
+  "task": {
+   "id": "int",
+   "task": "int",
+   "s0": 24000000,
+   "n": 400,
+   "shards": 2,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 1.0,
+    "mod": 0.8,
+    "breath": 1.0,
+    "twist": 0.35,
+    "modmax": 2.0
+   }
+  },
+  "shards": 2,
+  "missing": [],
+  "laws": 400
+ },
+ "flux": {
+  "task": {
+   "id": "flux",
+   "task": "flux",
+   "s0": 25000000,
+   "n": 1200,
+   "shards": 1,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 1.0,
+    "mod": 0.8,
+    "breath": 1.0,
+    "twist": 0.35,
+    "modmax": 2.0
+   }
+  },
+  "shards": 1,
+  "missing": [],
+  "laws": 1200
+ },
+ "sobol": {
+  "task": {
+   "id": "sobol",
+   "task": "sobol",
+   "s0": 26000000,
+   "n": 64,
+   "shards": 10,
+   "npts": 128,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 1.0,
+    "mod": 0.8,
+    "breath": 1.0,
+    "twist": 0.35,
+    "modmax": 2.0
+   }
+  },
+  "shards": 10,
+  "missing": [
+   2,
+   3,
+   6
+  ],
+  "laws": 41
+ },
+ "nres": {
+  "task": {
+   "id": "nres",
+   "task": "nres",
+   "s0": 27000000,
+   "n": 120,
+   "shards": 4,
+   "Ns": [
+    3,
+    4,
+    5,
+    6
+   ],
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 1.0,
+    "mod": 0.8,
+    "breath": 1.0,
+    "twist": 0.35,
+    "modmax": 2.0
+   }
+  },
+  "shards": 4,
+  "missing": [],
+  "laws": 120
+ },
+ "evo": {
+  "task": {
+   "id": "evo",
+   "task": "evo",
+   "s0": 28000000,
+   "n": 8,
+   "shards": 8,
+   "pop": 60,
+   "gens": 18,
+   "m": 3,
+   "ref": "ref.json",
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 1.0,
+    "mod": 0.8,
+    "breath": 1.0,
+    "twist": 0.35,
+    "modmax": 2.0
+   }
+  },
+  "shards": 8,
+  "missing": [],
+  "laws": 8
+ },
+ "stress": {
+  "task": {
+   "id": "stress",
+   "task": "stress",
+   "s0": 29000000,
+   "n": 20000,
+   "shards": 10,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 1.0,
+    "mod": 0.8,
+    "breath": 1.0,
+    "twist": 0.35,
+    "modmax": 2.0
+   }
+  },
+  "shards": 10,
+  "missing": [],
+  "laws": 20000
+ },
+ "bitsA": {
+  "task": {
+   "id": "bitsA",
+   "task": "bits",
+   "s0": 25000000,
+   "n": 100,
+   "shards": 1,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 1.0,
+    "mod": 0.8,
+    "breath": 1.0,
+    "twist": 0.35,
+    "modmax": 2.0
+   }
+  },
+  "shards": 1,
+  "missing": [],
+  "laws": 100
+ },
+ "bitsB": {
+  "task": {
+   "id": "bitsB",
+   "task": "bits",
+   "s0": 25000000,
+   "n": 100,
+   "shards": 1,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 1.0,
+    "mod": 0.8,
+    "breath": 1.0,
+    "twist": 0.35,
+    "modmax": 2.0
+   }
+  },
+  "shards": 1,
+  "missing": [],
+  "laws": 100
+ }
+}
