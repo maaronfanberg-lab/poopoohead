@@ -1,0 +1,36 @@
+{
+  "ok": true,
+  "result": {
+    "canonical": "Add(Mul(Symbol('f'), tanh(Mul(Symbol('x'), Symbol('y'), Symbol('z')))), Mul(Integer(-1), Symbol('g'), Symbol('x')), tanh(Add(Mul(Symbol('a'), sin(Mul(Symbol('x'), Symbol('y')))), Mul(Symbol('b'), cos(Mul(Symbol('y'), Symbol('z')))), Mul(Symbol('c'), sin(Mul(Symbol('x'), Symbol('z')))), Mul(Symbol('d'), sin(Symbol('z')), tanh(Add(Symbol('x'), Mul(Integer(-1), Symbol('y'))))), Mul(Symbol('e'), sin(Add(Symbol('x'), Symbol('y'))), cos(Add(Symbol('y'), Mul(Integer(-1), Symbol('z'))))))))",
+    "expression": "f*tanh(x*y*z) - g*x + tanh(a*sin(x*y) + b*cos(y*z) + c*sin(x*z) + d*sin(z)*tanh(x - y) + e*sin(x + y)*cos(y - z))",
+    "tree_nodes": 54,
+    "unique_dag_nodes": 38,
+    "depth": 8,
+    "operator_types": [
+      "<class 'sympy.core.add.Add'>",
+      "<class 'sympy.core.mul.Mul'>",
+      "cos",
+      "sin",
+      "tanh"
+    ],
+    "operations": 32,
+    "compressed_bytes": 140,
+    "derivatives": {
+      "a": "(1 - tanh(a*sin(x*y) + b*cos(y*z) + c*sin(x*z) + d*sin(z)*tanh(x - y) + e*sin(x + y)*cos(y - z))**2)*sin(x*y)",
+      "b": "(1 - tanh(a*sin(x*y) + b*cos(y*z) + c*sin(x*z) + d*sin(z)*tanh(x - y) + e*sin(x + y)*cos(y - z))**2)*cos(y*z)",
+      "c": "(1 - tanh(a*sin(x*y) + b*cos(y*z) + c*sin(x*z) + d*sin(z)*tanh(x - y) + e*sin(x + y)*cos(y - z))**2)*sin(x*z)",
+      "d": "(1 - tanh(a*sin(x*y) + b*cos(y*z) + c*sin(x*z) + d*sin(z)*tanh(x - y) + e*sin(x + y)*cos(y - z))**2)*sin(z)*tanh(x - y)",
+      "e": "(1 - tanh(a*sin(x*y) + b*cos(y*z) + c*sin(x*z) + d*sin(z)*tanh(x - y) + e*sin(x + y)*cos(y - z))**2)*sin(x + y)*cos(y - z)",
+      "f": "tanh(x*y*z)",
+      "g": "-x",
+      "x": "f*y*z*(1 - tanh(x*y*z)**2) - g + (1 - tanh(a*sin(x*y) + b*cos(y*z) + c*sin(x*z) + d*sin(z)*tanh(x - y) + e*sin(x + y)*cos(y - z))**2)*(a*y*cos(x*y) + c*z*cos(x*z) + d*(1 - tanh(x - y)**2)*sin(z) + e*cos(x + y)*cos(y - z))",
+      "y": "f*x*z*(1 - tanh(x*y*z)**2) + (1 - tanh(a*sin(x*y) + b*cos(y*z) + c*sin(x*z) + d*sin(z)*tanh(x - y) + e*sin(x + y)*cos(y - z))**2)*(a*x*cos(x*y) - b*z*sin(y*z) + d*(tanh(x - y)**2 - 1)*sin(z) - e*sin(x + y)*sin(y - z) + e*cos(x + y)*cos(y - z))",
+      "z": "f*x*y*(1 - tanh(x*y*z)**2) + (1 - tanh(a*sin(x*y) + b*cos(y*z) + c*sin(x*z) + d*sin(z)*tanh(x - y) + e*sin(x + y)*cos(y - z))**2)*(-b*y*sin(y*z) + c*x*cos(x*z) + d*cos(z)*tanh(x - y) + e*sin(x + y)*sin(y - z))"
+    }
+  },
+  "sha256": "3be21dc932dccc427483dc86a51b47fc1ff83661e5b86c4d916f0fb6cca92274",
+  "versions": {
+    "sympy": "1.13.3",
+    "numpy": "2.2.6"
+  }
+}
