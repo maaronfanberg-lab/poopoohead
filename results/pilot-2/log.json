@@ -1,0 +1,202 @@
+{
+ "B0": {
+  "task": {
+   "id": "B0",
+   "task": "rep",
+   "sys": "genesis",
+   "s0": 40000,
+   "n": 600,
+   "m": 4,
+   "o": {
+    "quiet": true,
+    "sig": true
+   },
+   "shards": 2
+  },
+  "shards": 2,
+  "missing": [],
+  "laws": 600
+ },
+ "B1": {
+  "task": {
+   "id": "B1",
+   "task": "rep",
+   "sys": "genesis",
+   "s0": 40000,
+   "n": 600,
+   "m": 4,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 0.7
+   },
+   "shards": 2
+  },
+  "shards": 2,
+  "missing": [],
+  "laws": 600
+ },
+ "B2": {
+  "task": {
+   "id": "B2",
+   "task": "rep",
+   "sys": "genesis",
+   "s0": 40000,
+   "n": 600,
+   "m": 4,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 0.7,
+    "mod": 0.5
+   },
+   "shards": 2
+  },
+  "shards": 2,
+  "missing": [],
+  "laws": 600
+ },
+ "B3": {
+  "task": {
+   "id": "B3",
+   "task": "rep",
+   "sys": "genesis",
+   "s0": 40000,
+   "n": 600,
+   "m": 4,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 1.0,
+    "mod": 0.7
+   },
+   "shards": 2
+  },
+  "shards": 2,
+  "missing": [],
+  "laws": 600
+ },
+ "B4": {
+  "task": {
+   "id": "B4",
+   "task": "rep",
+   "sys": "genesis",
+   "s0": 40000,
+   "n": 600,
+   "m": 4,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 0.7,
+    "mod": 0.5,
+    "twist": 0.35
+   },
+   "shards": 2
+  },
+  "shards": 2,
+  "missing": [],
+  "laws": 600
+ },
+ "B5": {
+  "task": {
+   "id": "B5",
+   "task": "rep",
+   "sys": "genesis",
+   "s0": 40000,
+   "n": 600,
+   "m": 4,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 0.7,
+    "mod": 0.5,
+    "twist": 0.7
+   },
+   "shards": 2
+  },
+  "shards": 2,
+  "missing": [],
+  "laws": 600
+ },
+ "B6": {
+  "task": {
+   "id": "B6",
+   "task": "rep",
+   "sys": "genesis",
+   "s0": 40000,
+   "n": 600,
+   "m": 4,
+   "o": {
+    "lock": 0.7,
+    "mod": 0.5
+   },
+   "shards": 2
+  },
+  "shards": 2,
+  "missing": [],
+  "laws": 600
+ },
+ "B7": {
+  "task": {
+   "id": "B7",
+   "task": "rep",
+   "sys": "genesis",
+   "s0": 40000,
+   "n": 600,
+   "m": 4,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 1.0,
+    "mod": 1.0,
+    "twist": 0.35
+   },
+   "shards": 2
+  },
+  "shards": 2,
+  "missing": [],
+  "laws": 600
+ },
+ "omef": {
+  "task": {
+   "id": "omef",
+   "task": "rep",
+   "sys": "omef",
+   "s0": 1000,
+   "n": 420,
+   "m": 4,
+   "shards": 2
+  },
+  "shards": 2,
+  "missing": [],
+  "laws": 420
+ },
+ "g_zoo": {
+  "task": {
+   "id": "g_zoo",
+   "task": "rep",
+   "sys": "g_zoo",
+   "s0": 1000,
+   "n": 420,
+   "m": 4,
+   "shards": 2
+  },
+  "shards": 2,
+  "missing": [],
+  "laws": 420
+ },
+ "g_rnn": {
+  "task": {
+   "id": "g_rnn",
+   "task": "rep",
+   "sys": "g_rnn",
+   "s0": 1000,
+   "n": 900,
+   "m": 4,
+   "shards": 2
+  },
+  "shards": 2,
+  "missing": [],
+  "laws": 900
+ }
+}
