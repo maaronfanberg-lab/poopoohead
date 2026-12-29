@@ -1,0 +1,1 @@
+{"operation":"expression","expression":"sin(x*y)**2 + cos(x*y)**2 + x**3"}
