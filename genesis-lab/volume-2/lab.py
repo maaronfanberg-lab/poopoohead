@@ -78,6 +78,15 @@ def t_sobol(a,sh,ns,p):
         for i in range(k+1): C=A.copy(); C[:,i]=B[:,i]; rows.append(C)
         X=np.concatenate(rows); Y.append(np.array(p.map(w_gain,[(s,a['o'],np.exp((x[:k]-.5)*2*np.log(3)),int(1+x[k]*1e6)) for x in X],chunksize=8),np.float32).reshape(k+3,n,46)); S.append(s); I.append([has_noise(g),any(c.get('X') is not None for c in g['cells']),any(c['ze']>0 for c in g['cells']),len(g['tri'])>0,sum(e['mode'] for e in g['edges']),sum(1-e['mode'] for e in g['edges']),g['comp']!='none',any(c['Y'] is not None for c in g['cells']),any(c['F'] is not None for c in g['cells'])])
     return dict(seed=S,Y=np.array(Y).reshape(-1,k+3,n,46),I=np.array(I).reshape(-1,9))
+def t_sobolrows(a,sh,ns,p):
+    """the design of t_sobol for ONE law, cut into runs so that a stiff law can be spread over many machines; same rows, same seeds"""
+    from scipy.stats import qmc
+    k=len(GN); n=a['npts']; s=a['law']; g=genome2(s,prior(a['o'])); assert np.isfinite(views(traj('genesis',s,0,a['o'])[0])[0,0]),'law not alive'
+    u=qmc.Sobol(2*(k+1),seed=s).random(n); A,B=u[:,:k+1],u[:,k+1:]; rows=[A,B]
+    for i in range(k+1): C=A.copy(); C[:,i]=B[:,i]; rows.append(C)
+    X=np.concatenate(rows); J=list(range(len(X)))[sh::ns]; Y=np.array(p.map(w_gain,[(s,a['o'],np.exp((X[j][:k]-.5)*2*np.log(3)),int(1+X[j][k]*1e6)) for j in J],chunksize=1),np.float32)
+    I=[has_noise(g),any(c.get('X') is not None for c in g['cells']),any(c['ze']>0 for c in g['cells']),len(g['tri'])>0,sum(e['mode'] for e in g['edges']),sum(1-e['mode'] for e in g['edges']),g['comp']!='none',any(c['Y'] is not None for c in g['cells']),any(c['F'] is not None for c in g['cells'])]
+    return dict(seed=J,Y=Y,I=np.array([I]*len(J)))
 AB=['TRANS','EXCH','DIFF','TRI','PUMP','COMP','CAS','DEPH','DRIVE','MEM','PLAS','SWIT','NOISE','LAB','NONC','TWIST','BREATH']
 def w_abl(a):
     s,o=a; g=genome2(s,prior(o)); c=compile_g(g); y=start(g,s,c); f=lambda **k:views(simulate(g,T=240,Ttr=80,seed=s,comp=c,**{'y0':y,**k})['X'])[[0,2]]; r=np.random.default_rng(s); return np.array([f(),f(y0=y*(1+1e-4*r.normal(size=len(y))))]+[f(mask=ALL&~MASKS[m]) for m in AB])
