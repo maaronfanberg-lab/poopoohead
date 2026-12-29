@@ -22,7 +22,7 @@ MULTN=['heat','green','wavelet','riesz','lowpass']
 COMM={'JORD','INNER','CURV'}
 wM=dict(W=5,MEM=2,LAB=.8,ETA=.5,SPEC=3,MULT=2.5,JORD=2,LIE=3,CAYL=1.5,SAND=.8,DCOM=1.2,NAMB=1,LINC=2.5,GATE=1.5,BLEND=1)
 wS=dict(INNER=2,ENTR=1.2,SKEW=1,CURV=1.5,BANDF=1.2,PROD=.6,SMIX=.8,SHARE=1.2,CHIR=1.2,CLOCK=.6)
-MASKS=dict(TRANS=1,EXCH=2,TRI=4,PUMP=8,COMP=16,CUB=32,CAS=64,DEPH=128,DRIVE=256,MEM=512,PLAS=1024,SWIT=2048,NOISE=4096,LAB=8192,NONC=16384,DIFF=32768); ALL=131071; MASKS['TWIST']=65536; SLOTS=('H0','H1','S','Y','F','X')
+MASKS=dict(TRANS=1,EXCH=2,TRI=4,PUMP=8,COMP=16,CUB=32,CAS=64,DEPH=128,DRIVE=256,MEM=512,PLAS=1024,SWIT=2048,NOISE=4096,LAB=8192,NONC=16384,DIFF=32768); ALL=262143; MASKS['TWIST']=65536; MASKS['BREATH']=131072; SLOTS=('H0','H1','S','Y','F','X','Br')
 q4=lambda x: float('%.4g'%x)
 def logu(r,a,b): return q4(math.exp(r.uniform(math.log(a),math.log(b))))
 def params(r,op,K,nB):
@@ -161,7 +161,7 @@ def roots(g):
     out=[]
     for a,c in enumerate(g['cells']): out+=[((a,n),c[n]) for n in('H0','H1','S','Y','F') if c[n] is not None]
     out+=[(('e',i),e['g']) for i,e in enumerate(g['edges']) if e['g'] is not None]
-    return out+[((a,'X'),c['X']) for a,c in enumerate(g['cells']) if c.get('X') is not None]
+    return out+[((a,n),c[n]) for n in('X','Br') for a,c in enumerate(g['cells']) if c.get(n) is not None]
 def compile_g(g):
     """hash-consing: identical subexpressions are emitted once -> nonredundant expression graph"""
     K,N=g['K'],g['N']; tab={}; ins=[]
@@ -182,21 +182,25 @@ def compile_g(g):
     if any(c.get('X') is not None for c in g['cells']):
         I.append(777)
         for a,c in enumerate(g['cells']): I+=[R.get((a,'X'),-1),c.get('tf',3)]; D+=[c.get('tw',0.),c.get('tp',1.)]
-    else: I.append(0)
+    if any(c.get('Br') is not None for c in g['cells']):
+        I.append(778)
+        for a,c in enumerate(g['cells']): I.append(R.get((a,'Br'),-1)); D.append(c.get('bh',0.))
+    if any(c.get('lockp') for c in g['cells']): I.append(779); D+=[.5*c['om']*(c.get('lockp') or 0.) for c in g['cells']]  # rate of the lock, for the step rule only
+    I+=[0,0,0]
     return np.array([N,K,len(ins),len(g['edges']),len(g['tri']),g['nB']]+I,np.int32),np.array(D,np.float64)
 DT=.025
 def ms_ptr(ms): return None if ms is None else np.asarray(ms,np.float64).ctypes.data_as(VP)
 def simulate(g,T=400,Ttr=100,ev=2,seed=1,mask=ALL,noise=1.,ms=None,dt=DT,y0=None,full=False,comp=None,method=0):
     G,P=comp or compile_g(g); K,N=g['K'],g['N']; n=int(round(T/dt)); m=int(round(Ttr/dt)); nr=(n+ev-1)//ev; out=np.zeros((nr,K,3),np.float32); d=np.zeros(16); dim=L.g_dim(G,P); y=np.zeros(dim) if y0 is None else y0.copy()
-    fl=np.zeros((nr,K,2,N,N),np.float32) if full else None; msa=None if ms is None else np.concatenate([np.asarray(ms,np.float64),np.ones(11)])[:11]
+    fl=np.zeros((nr,K,2,N,N),np.float32) if full else None; msa=None if ms is None else np.concatenate([np.asarray(ms,np.float64),np.ones(12)])[:12]
     bad=L.g_sim(G,P,mask,noise,None if msa is None else msa.ctypes.data_as(VP),dt,n,m,ev,seed,out.ctypes.data_as(VP),d,y,int(y0 is not None)+16*method,None if fl is None else fl.ctypes.data_as(VP))
     return dict(X=out,bad=bad,rmax=d[0],E=d[1],spec=d[3:3+N].copy(),y=y,W=(fl[:,:,0]+1j*fl[:,:,1]) if full else None,dim=dim)
 def rhs(g,y,mask=ALL,eta=None,t=0.,ms=None,comp=None,noise=1.):
-    G,P=comp or compile_g(g); dy=np.zeros_like(y); msa=None if ms is None else np.concatenate([np.asarray(ms,np.float64),np.ones(11)])[:11]; L.g_rhs(G,P,mask,noise,None if msa is None else msa.ctypes.data_as(VP),y,None if eta is None else eta.ctypes.data_as(VP),t,dy); return dy
+    G,P=comp or compile_g(g); dy=np.zeros_like(y); msa=None if ms is None else np.concatenate([np.asarray(ms,np.float64),np.ones(12)])[:12]; L.g_rhs(G,P,mask,noise,None if msa is None else msa.ctypes.data_as(VP),y,None if eta is None else eta.ctypes.data_as(VP),t,dy); return dy
 def lyap(g,ne=8,Ttr=200,T=800,per=20,seed=1,mask=ALL,dt=DT,ms=None,series=False):
-    G,P=compile_g(g); le=np.zeros(ne); nr=int(T/dt/per); s=np.zeros((nr,3)); msa=None if ms is None else np.concatenate([np.asarray(ms,np.float64),np.ones(11)])[:11]; bad=L.g_lyap(G,P,mask,None if msa is None else msa.ctypes.data_as(VP),dt,int(Ttr/dt),nr,per,ne,seed,le,s.ctypes.data_as(VP) if ne>=3 else None); return (le,bad,s) if series else (le,bad)
+    G,P=compile_g(g); le=np.zeros(ne); nr=int(T/dt/per); s=np.zeros((nr,3)); msa=None if ms is None else np.concatenate([np.asarray(ms,np.float64),np.ones(12)])[:12]; bad=L.g_lyap(G,P,mask,None if msa is None else msa.ctypes.data_as(VP),dt,int(Ttr/dt),nr,per,ne,seed,le,s.ctypes.data_as(VP) if ne>=3 else None); return (le,bad,s) if series else (le,bad)
 def bcoef(g):
-    c=g['cells']; K=g['K']; return max(x['mu'] for x in c), sum(abs(sum(t['k'])) for t in g['tri'])*2*math.sqrt(g['N'])/3**1.5, min(x['ga'] for x in c)/K, max((x['be'] if x['F'] is not None else 0) for x in c)*math.sqrt(K)
+    c=g['cells']; K=g['K']; return max(x['mu']+(x.get('bh',0.) if x.get('Br') is not None else 0.) for x in c), sum(abs(sum(t['k'])) for t in g['tri'])*2*math.sqrt(g['N'])/3**1.5, min(x['ga'] for x in c)/K, max((x['be'] if x['F'] is not None else 0) for x in c)*math.sqrt(K)
 def rho_bound(g):
     """absorbing radius: largest root of mu r + k3 r^2 - a r^3 + b = 0 (Theorem: uniform dissipativity)"""
     mu,k3,a,b=bcoef(g); mu=max(mu,0); z=np.roots([-a,k3,mu,b]); z=z[np.abs(z.imag)<1e-9].real; return float(max(z.max(),0))
@@ -223,7 +227,7 @@ def parity(e):
 def symmetry(g):
     gl=min([2]+[group(e) for _,e in roots(g)]+[0 for e in g['edges'] if not e['mode'] and e['T']==2]); z=not g['tri']
     for k,e in roots(g):
-        n=k[1] if k[0]!='e' else 'g'; s=parity(e); z&=(s==1 if n in('H0','H1','S','g','X') else s!=0 if n=='Y' else s==-1)
+        n=k[1] if k[0]!='e' else 'g'; s=parity(e); z&=(s==1 if n in('H0','H1','S','g','X','Br') else s!=0 if n=='Y' else s==-1)
     z&=all(e['mode'] or e['T']<3 for e in g['edges']); return gl,bool(z)
 # ---- mutation / crossover
 def sub_paths(e,p=()):
@@ -237,7 +241,7 @@ def put(e,p,x):
     if not p: return x
     c=list(e[2]); c[p[0]]=put(c[p[0]],p[1:],x); return (e[0],e[1],tuple(c))
 def allvac(e): return vacuous(e) or any(allvac(c) for c in e[2])
-MUT=['twist','coef','replace','regrow','reindex','edge+','edge-','edgeT','tri+','tri-','mech','cell+','cell-','dimN','memory','comp']
+MUT=['breath','lock','twist','coef','replace','regrow','reindex','edge+','edge-','edgeT','tri+','tri-','mech','cell+','cell-','dimN','memory','comp']
 def cp(g): return json_in(json_out(g))
 def json_out(g): return json.dumps(g)
 def tup(e): return None if e is None else (e[0],tuple([int(e[1][0]),int(e[1][1]),float(e[1][2]),float(e[1][3])]),tuple(tup(c) for c in e[2]))
@@ -309,6 +313,14 @@ def mutate(g,r,kind=None,amp=.25,d=3):
         c=g['cells'][int(r.integers(K))]
         if c.get('X') is not None: c['X']=None
         else: add_twist_cell(c,r,K,nB,g.get('lat',[1.])[0])
+    elif kind=='breath':
+        c=g['cells'][int(r.integers(K))]
+        if c.get('Br') is not None: c['Br']=None
+        else: add_breath_cell(g,int(r.integers(K)),r)
+    elif kind=='lock':
+        if not nB: return g,kind,False
+        class Z: lock=1./K; mod=.6; quiet=True
+        add_locks(g,Z,int(r.integers(2**31)))
     elif kind=='memory': c=g['cells'][int(r.integers(K))]; c['mt']=int(r.choice([m for m in(0,1,2) if m!=c['mt']])); c['tau']=logu(r,.5,12)
     elif kind=='comp':
         a,b=r.choice(K,2,replace=False); g['rho'][a][b]=0. if g['rho'][a][b] else q4(r.uniform(.2,2.4)); g['comp']='mutated'
@@ -440,11 +452,21 @@ def add_locks(g,sp,seed):
         k=int(r.integers(g['nB'])); n=min(N-1,3); mods=[None]*n
         for i in range(n):
             if r.random()<sp.mod: 
-                o=[b for b in range(K) if b!=a]; m=gen(r,'S',1,K,g['nB'],None if not sp.quiet else set(SIG)-{'ETA'}); mods[i]=(r.choice([-1,1])*math.exp(r.uniform(math.log(.1),math.log(.8))),m)
-        e=lock_expr(a,k,[r.uniform(-.45,.45) for _ in range(n)],[math.exp(r.uniform(math.log(4),math.log(30))) for _ in range(n)],mods); st=q4(math.exp(r.uniform(math.log(.5),math.log(3)))); B=('LAB',(k,0,0.,0.),())
+                o=[b for b in range(K) if b!=a]; m=gen(r,'S',1,K,g['nB'],None if not sp.quiet else set(SIG)-{'ETA'}); mods[i]=(r.choice([-1,1])*math.exp(r.uniform(math.log(.1),math.log(getattr(sp,'modmax',.8)))),m)
+        ps=[math.exp(r.uniform(math.log(4),math.log(30))) for _ in range(n)]; c['lockp']=q4(max(ps)); e=lock_expr(a,k,[r.uniform(-.45,.45) for _ in range(n)],ps,mods); st=q4(math.exp(r.uniform(math.log(.5),math.log(3)))); B=('LAB',(k,0,0.,0.),())
         h=c['H0']; base=('LINC',(0,0,q4(r.choice([-1,1])*r.uniform(.5,1.6)),st),(B,e)); c['H0']=base if h is None else ('LINC',(0,0,q4(r.uniform(.1,.7)),1.),(h,base))
     return g
-V2.lock=0.; V2.mod=0.
+def add_breath_cell(g,a,r,hmax=2.5):
+    """breathing pump: signal = tanh mix of one own-phase signal and one signal from elsewhere (cell, clock)"""
+    K,nB=g['K'],g['nB']; c=g['cells'][a]; W=('W',(a,0,0.,0.),()); own=('INNER',(0,0,0.,0.),(W,('LAB',params(r,'LAB',K,nB),()) if nB else ('W',(int((a+1)%K),0,0.,0.),())))
+    b=int((a+r.integers(1,K))%K); oth=('CLOCK',(0,0,logu(r,.03,1.2),q4(r.uniform(0,2*math.pi))),()) if r.random()<.5 else ('INNER',(0,0,0.,0.),(('W',(b,0,0.,0.),()),('LAB',params(r,'LAB',K,nB),()) if nB else W)) if r.random()<.5 else ('SHARE',(b,0,q4(r.uniform(-4,4)),0.),())
+    c['Br']=('SMIX',(0,0,q4(r.choice([-1,1])*r.uniform(.3,2.)),q4(r.choice([-1,1])*r.uniform(.3,2.))),(own,oth)); c['bh']=q4(c['ga']*math.exp(r.uniform(math.log(.4),math.log(hmax))))
+def add_breath(g,sp,seed):
+    r=np.random.default_rng([seed,5])
+    for a in range(g['K']):
+        if r.random()<sp.breath: add_breath_cell(g,a,r)
+    return g
+V2.lock=0.; V2.mod=0.; V2.breath=0.; V2.modmax=.8
 _g2=genome2
 def genome2(seed,sp=V2):
-    g=_g2(seed,sp); return add_locks(g,sp,seed) if sp.lock>0 else g
+    g=_g2(seed,sp); g=add_locks(g,sp,seed) if sp.lock>0 else g; return add_breath(g,sp,seed) if sp.breath>0 else g

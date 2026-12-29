@@ -1,50 +1,8 @@
 {
- "name": "pilot-2",
+ "name": "pilot-3",
  "tasks": [
   {
-   "id": "B0",
-   "task": "rep",
-   "sys": "genesis",
-   "s0": 40000,
-   "n": 600,
-   "m": 4,
-   "o": {
-    "quiet": true,
-    "sig": true
-   },
-   "shards": 2
-  },
-  {
-   "id": "B1",
-   "task": "rep",
-   "sys": "genesis",
-   "s0": 40000,
-   "n": 600,
-   "m": 4,
-   "o": {
-    "quiet": true,
-    "sig": true,
-    "lock": 0.7
-   },
-   "shards": 2
-  },
-  {
-   "id": "B2",
-   "task": "rep",
-   "sys": "genesis",
-   "s0": 40000,
-   "n": 600,
-   "m": 4,
-   "o": {
-    "quiet": true,
-    "sig": true,
-    "lock": 0.7,
-    "mod": 0.5
-   },
-   "shards": 2
-  },
-  {
-   "id": "B3",
+   "id": "C0",
    "task": "rep",
    "sys": "genesis",
    "s0": 40000,
@@ -54,12 +12,12 @@
     "quiet": true,
     "sig": true,
     "lock": 1.0,
-    "mod": 0.7
+    "mod": 0.8
    },
    "shards": 2
   },
   {
-   "id": "B4",
+   "id": "C1",
    "task": "rep",
    "sys": "genesis",
    "s0": 40000,
@@ -68,14 +26,64 @@
    "o": {
     "quiet": true,
     "sig": true,
-    "lock": 0.7,
-    "mod": 0.5,
+    "lock": 1.0,
+    "mod": 0.8,
+    "breath": 0.7
+   },
+   "shards": 2
+  },
+  {
+   "id": "C2",
+   "task": "rep",
+   "sys": "genesis",
+   "s0": 40000,
+   "n": 600,
+   "m": 4,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 1.0,
+    "mod": 0.8,
+    "breath": 1.0
+   },
+   "shards": 2
+  },
+  {
+   "id": "C3",
+   "task": "rep",
+   "sys": "genesis",
+   "s0": 40000,
+   "n": 600,
+   "m": 4,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 1.0,
+    "mod": 0.8,
+    "breath": 0.7,
     "twist": 0.35
    },
    "shards": 2
   },
   {
-   "id": "B5",
+   "id": "C4",
+   "task": "rep",
+   "sys": "genesis",
+   "s0": 40000,
+   "n": 600,
+   "m": 4,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 1.0,
+    "mod": 0.8,
+    "breath": 0.7,
+    "twist": 0.7
+   },
+   "shards": 2
+  },
+  {
+   "id": "C5",
    "task": "rep",
    "sys": "genesis",
    "s0": 40000,
@@ -86,25 +94,13 @@
     "sig": true,
     "lock": 0.7,
     "mod": 0.5,
-    "twist": 0.7
+    "breath": 0.7,
+    "twist": 0.35
    },
    "shards": 2
   },
   {
-   "id": "B6",
-   "task": "rep",
-   "sys": "genesis",
-   "s0": 40000,
-   "n": 600,
-   "m": 4,
-   "o": {
-    "lock": 0.7,
-    "mod": 0.5
-   },
-   "shards": 2
-  },
-  {
-   "id": "B7",
+   "id": "C6",
    "task": "rep",
    "sys": "genesis",
    "s0": 40000,
@@ -114,7 +110,26 @@
     "quiet": true,
     "sig": true,
     "lock": 1.0,
-    "mod": 1.0,
+    "mod": 0.8,
+    "breath": 1.0,
+    "twist": 0.35,
+    "modmax": 2.0
+   },
+   "shards": 2
+  },
+  {
+   "id": "C7",
+   "task": "rep",
+   "sys": "genesis",
+   "s0": 40000,
+   "n": 600,
+   "m": 4,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 1.0,
+    "mod": 0.8,
+    "breath": 0.4,
     "twist": 0.35
    },
    "shards": 2
@@ -135,7 +150,7 @@
    "s0": 1000,
    "n": 420,
    "m": 4,
-   "shards": 2
+   "shards": 1
   },
   {
    "id": "g_rnn",
@@ -144,7 +159,23 @@
    "s0": 1000,
    "n": 900,
    "m": 4,
-   "shards": 2
+   "shards": 1
+  },
+  {
+   "id": "stress",
+   "task": "stress",
+   "s0": 60000,
+   "n": 4000,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 1.0,
+    "mod": 0.8,
+    "breath": 1.0,
+    "twist": 0.35,
+    "modmax": 2.0
+   },
+   "shards": 4
   }
  ]
 }

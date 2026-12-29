@@ -1,6 +1,6 @@
 // GENESIS reference engine, Volume II. With twist absent and noise gain 1 it is bit-identical to Volume I.
 // New: scale twist T_X W = sigma(C)(X o W) - X o (sigma(C) W) (energy-neutral, crosses scales); noise gain reaches every noise input;
-// alternative integrators (implicit midpoint, transport splitting). State: K Hermitian NxN matrices W_a + memory chains + plastic couplings + law switches.
+// breathing pump mu_a + h_a tanh(2 s) with a grammar scalar s; alternative integrators (implicit midpoint, transport splitting). State: K Hermitian NxN matrices W_a + memory chains + plastic couplings + law switches.
 // Every law is a typed straight-line program (hash-consed DAG). See genesis.pdf for the mathematics.
 #include <cmath>
 #include <cstring>
@@ -11,7 +11,7 @@
 using std::vector;
 enum Op{ W_=0,MEM=1,BLAB=2,ETA=3, SPEC=10,MULT=11, JORD=20,LIE=21,CAYL=22,SAND=23,DCOM=24,NAMB=25,LINC=26,GATE=27,CAP=28,BLEND=29,
          INNER=40,ENTR=41,SKEW=42,CURV=43,BANDF=44,SIGM=45,PROD=46,SMIX=47,SHARE=48,CHIR=49,CLOCK=51 };
-enum Mask{ mTRANS=1,mEXCH=2,mTRI=4,mPUMP=8,mCOMP=16,mCUB=32,mCAS=64,mDEPH=128,mDRIVE=256,mMEM=512,mPLAS=1024,mSWIT=2048,mNOISE=4096,mLAB=8192,mNONC=16384,mDIFF=32768,mTWIST=65536 };
+enum Mask{ mTRANS=1,mEXCH=2,mTRI=4,mPUMP=8,mCOMP=16,mCUB=32,mCAS=64,mDEPH=128,mDRIVE=256,mMEM=512,mPLAS=1024,mSWIT=2048,mNOISE=4096,mLAB=8192,mNONC=16384,mDIFF=32768,mTWIST=65536,mBREATH=131072 };
 struct Ins{int op,a,b,c,f; double p,q;};
 static const int JM=4;
 template<int N> struct H{ double r[N][N], i[N][N]; };
@@ -77,7 +77,7 @@ template<int N> static inline void apply(const Mult<N>&M,const H<N>&X,H<N>&Y){fo
 // symbols on the normalized Casimir c_l=l(l+1)/(N(N-1))
 static double symb(int f,double c,double p,double q){switch(f){case 0:return std::exp(-p*c);case 1:return 1/(1+p*c);case 2:{double u=c/p;return u*std::exp(1-u);}case 3:return std::pow(c,p);case 4:return c<=p?1.:0.;}return 1;}
 template<int N> struct Sys{
-  int K,nI,nE,nT,nB;vector<Ins>I;struct Cell{int H0,H1,S,Y,F,mt;double om,mu,nu,s,ga,ch,be,tau,al,ze,es;double lam[JM],cw[JM];Mult<N>D;int X=-1;double tw=0;Mult<N>S2;};vector<Cell>c;vector<double>rho;
+  int K,nI,nE,nT,nB;vector<Ins>I;struct Cell{int H0,H1,S,Y,F,mt;double om,mu,nu,s,ga,ch,be,tau,al,ze,es;double lam[JM],cw[JM];Mult<N>D;int X=-1;double tw=0;Mult<N>S2;int Br=-1;double bh=0,ex=0;};vector<Cell>c;vector<double>rho;
   struct Edge{int a,b,mode,T,tc,g;double k,h,e,p;Mult<N>M;};vector<Edge>E;struct Tri{int a,b,c;double k[3];};vector<Tri>T;vector<H<N>>B;vector<Mult<N>>IM;Basis<N>bs;int dim,oM,oK,oS;int mask;double noise=1,tc=1;
   vector<H<N>>R;vector<double>S;vector<Warm<N>>ws;vector<H<N>>eta;double mscale[16];int method=0;
   void load(const int*g,const double*p){int i=0,d=0;K=g[1];nI=g[2];nE=g[3];nT=g[4];nB=g[5];i=6;I.resize(nI);IM.resize(nI);
@@ -90,6 +90,8 @@ template<int N> struct Sys{
     T.resize(nT);for(auto&x:T){x.a=g[i];x.b=g[i+1];x.c=g[i+2];i+=3;for(int j=0;j<3;j++)x.k[j]=p[d++];}
     tc=p[d++];B.resize(nB);for(auto&b:B){for(int a=0;a<N;a++)for(int e=0;e<N;e++)b.r[a][e]=p[d++];for(int a=0;a<N;a++)for(int e=0;e<N;e++)b.i[a][e]=p[d++];}
     if(g[5]>=0&&g[i]==777){i++;for(auto&x:c){x.X=g[i];int f=g[i+1];i+=2;x.tw=p[d];double pw=p[d+1];d+=2;double s[N];for(int l=0;l<N;l++)s[l]=symb(f,l*(l+1.)/(N*(N-1.)),pw,0);bs.make(s,x.S2);}}
+    if(g[5]>=0&&g[i]==778){i++;for(auto&x:c){x.Br=g[i++];x.bh=p[d++];}}
+    if(g[5]>=0&&g[i]==779){i++;for(auto&x:c)x.ex=p[d++];}
     oM=K*2*N*N;oK=oM*(1+JM);oS=oK+nE;dim=oS+K;R.resize(nI);S.resize(nI);ws.resize(nI);eta.resize(K);for(auto&x:eta)zero(x);for(double&x:mscale)x=1;}
   H<N>&cell(double*y,int a)const{return*(H<N>*)(y+a*2*N*N);}const H<N>&cell(const double*y,int a)const{return*(const H<N>*)(y+a*2*N*N);}
   const H<N>&mem(const double*y,int a,int j)const{return*(const H<N>*)(y+oM+(a*JM+j)*2*N*N);}
@@ -125,7 +127,7 @@ template<int N> struct Sys{
     for(int a=0;a<K;a++){Cell&x=c[a];const H<N>&W=cell(y,a);H<N>&D=cell(dy,a);double s=(mask&mSWIT)?y[oS+a]:.5;
       if(nc){zero(Z);bool any=false;if((mask&mTRANS)&&x.H0>=0){if(x.H1>=0)lin(P,1-s,R[x.H0],s,R[x.H1]);else P=R[x.H0];double n=mscale[0]*x.om/std::sqrt(1+ip(P,P));axpy(Z,n,P);any=true;}if((mask&mNOISE)&&x.ze>0){axpy(Z,mscale[8]*noise*x.ze,eta[a]);any=true;}if(any){lie(Z,W,P);axpy(D,1.,P);}}
       if((mask&mTWIST)&&x.X>=0){const H<N>&X=R[x.X];double n=mscale[10]*x.tw/std::sqrt(1+ip(X,X));jor(X,W,P);apply(x.S2,P,Q);axpy(D,n,Q);apply(x.S2,W,P);jor(X,P,Q);axpy(D,-n,Q);}
-      double lin0=0;if(mask&mPUMP)lin0+=mscale[3]*x.mu;if(mask&mCOMP)for(int b=0;b<K;b++)lin0-=mscale[9]*rho[a*K+b]*n2[b];axpy(D,lin0,W);
+      double lin0=0;if(mask&mPUMP)lin0+=mscale[3]*x.mu;if((mask&mBREATH)&&x.Br>=0)lin0+=mscale[11]*x.bh*std::tanh(2*S[x.Br]);if(mask&mCOMP)for(int b=0;b<K;b++)lin0-=mscale[9]*rho[a*K+b]*n2[b];axpy(D,lin0,W);
       if(mask&mCUB){mul(W,W,P);mul(P,W,Q);axpy(D,-x.ga,Q);}
       if(mask&mCAS){apply(x.D,W,P);axpy(D,-mscale[4]*x.nu,P);}
       if((mask&mDEPH)&&nc&&x.Y>=0){const H<N>&Y=R[x.Y];lie(Y,W,P);lie(Y,P,Q);axpy(D,mscale[5]*x.ch/(1+ip(Y,Y)),Q);} // -chi[Y,[Y,W]]
@@ -146,7 +148,7 @@ template<int N> struct Sys{
   void init(Rng&g,double*y){memset(y,0,dim*sizeof(double));std::uniform_real_distribution<double>u(.2,1.2);for(int a=0;a<K;a++){gue(g,cell(y,a),u(g)/std::sqrt((double)N));if(c[a].mt)for(int j=0;j<JM;j++)*(H<N>*)(y+oM+(a*JM+j)*2*N*N)=cell(y,a);y[oS+a]=.5;}for(int e=0;e<nE;e++)y[oK+e]=E[e].k;}
   vector<double>k1,k2,k3,k4,yt;vector<H<N>>eta1,eta0;
   // substep count from an a-priori rate bound (no clipping of the law): dt_sub * Lambda <= 0.9
-  int nsub(const double*y,double h)const{double w[16],m=0;for(int a=0;a<K;a++){w[a]=std::sqrt(ip(cell(y,a),cell(y,a)));m=std::max(m,w[a]);}double L=0;for(int a=0;a<K;a++){const Cell&x=c[a];double r=3*x.ga*std::min(N*w[a]*w[a],2.*N*.5*w[a]*w[a])+x.nu*mscale[4]+4*x.ch*mscale[5]+x.om*mscale[0];if(x.X>=0&&(mask&mTWIST))r+=2*x.tw*mscale[10];L=std::max(L,r);}double q=0;for(auto&t:T)for(double k:t.k)q=std::max(q,std::fabs(k));L+=2*q*mscale[2]*std::sqrt(N*.5)*m;return std::min(64,std::max(1,(int)std::ceil(h*L/.9)));}
+  int nsub(const double*y,double h)const{double w[16],m=0;for(int a=0;a<K;a++){w[a]=std::sqrt(ip(cell(y,a),cell(y,a)));m=std::max(m,w[a]);}double L=0;for(int a=0;a<K;a++){const Cell&x=c[a];double r=3*x.ga*std::min(N*w[a]*w[a],2.*N*.5*w[a]*w[a])+x.nu*mscale[4]+4*x.ch*mscale[5]+x.om*mscale[0];if(x.X>=0&&(mask&mTWIST))r+=2*x.tw*mscale[10];if(x.Br>=0&&(mask&mBREATH))r+=x.bh*mscale[11];if(mask&mTRANS)r+=x.ex*mscale[0];L=std::max(L,r);}double q=0;for(auto&t:T)for(double k:t.k)q=std::max(q,std::fabs(k));L+=2*q*mscale[2]*std::sqrt(N*.5)*m;return std::min(64,std::max(1,(int)std::ceil(h*L/.9)));}
   void step(double*y,double t,double H_,bool st,int*ns=0){int n=ns&&*ns?*ns:nsub(y,H_);if(ns)*ns=n;for(int j=0;j<n;j++){if(method==1)imid(y,t+j*H_/n,H_/n,st,double(j)/n,1./n);else if(method==2)split(y,t+j*H_/n,H_/n,st,double(j)/n,1./n);else rk4(y,t+j*H_/n,H_/n,st,double(j)/n,1./n);}}
   // implicit midpoint: conserves every quadratic invariant of the energy-neutral part exactly
   void imid(double*y,double t,double h,bool stoch,double f0,double df){int n=dim;k1.resize(n);yt.resize(n);if(stoch)for(int a=0;a<K;a++)lin(eta[a],1-(f0+.5*df),eta0[a],f0+.5*df,eta1[a]);
@@ -181,9 +183,9 @@ template<int N> struct Sys{
 template<class F> static int disp(int N,F f){switch(N){case 2:return f((Sys<2>*)0);case 3:return f((Sys<3>*)0);case 4:return f((Sys<4>*)0);case 5:return f((Sys<5>*)0);case 6:return f((Sys<6>*)0);case 7:return f((Sys<7>*)0);case 8:return f((Sys<8>*)0);}return -9;}
 extern "C"{
 int g_dim(const int*g,const double*p){return disp(g[0],[&](auto*q){std::decay_t<decltype(*q)>S;S.load(g,p);return S.dim;});}
-int g_sim(const int*g,const double*p,int mask,double noise,const double*ms,double dt,long nst,long ntr,int ev,uint64_t seed,float*out,double*diag,double*yio,int ui,float*full){return disp(g[0],[&](auto*q){std::decay_t<decltype(*q)>S;S.load(g,p);S.mask=mask;S.noise=noise;if(ms)memcpy(S.mscale,ms,11*8);S.method=ui>>4;ui&=15;return S.sim(dt,nst,ntr,ev,seed,out,diag,yio,ui,full);});}
-int g_rhs(const int*g,const double*p,int mask,double noise,const double*ms,const double*y,const double*eta,double t,double*dy){return disp(g[0],[&](auto*q){std::decay_t<decltype(*q)>S;S.load(g,p);S.mask=mask;S.noise=noise;if(ms)memcpy(S.mscale,ms,11*8);if(eta)memcpy((void*)S.eta.data(),eta,S.K*sizeof(S.eta[0]));S.rhs(y,t,dy);return 0;});}
-int g_lyap(const int*g,const double*p,int mask,const double*ms,double dt,long ntr,long nren,int per,int ne,uint64_t seed,double*le,double*ser){return disp(g[0],[&](auto*q){std::decay_t<decltype(*q)>S;S.load(g,p);S.mask=mask;if(ms)memcpy(S.mscale,ms,11*8);return S.lyap(dt,ntr,nren,per,ne,seed,le,ser);});}
+int g_sim(const int*g,const double*p,int mask,double noise,const double*ms,double dt,long nst,long ntr,int ev,uint64_t seed,float*out,double*diag,double*yio,int ui,float*full){return disp(g[0],[&](auto*q){std::decay_t<decltype(*q)>S;S.load(g,p);S.mask=mask;S.noise=noise;if(ms)memcpy(S.mscale,ms,12*8);S.method=ui>>4;ui&=15;return S.sim(dt,nst,ntr,ev,seed,out,diag,yio,ui,full);});}
+int g_rhs(const int*g,const double*p,int mask,double noise,const double*ms,const double*y,const double*eta,double t,double*dy){return disp(g[0],[&](auto*q){std::decay_t<decltype(*q)>S;S.load(g,p);S.mask=mask;S.noise=noise;if(ms)memcpy(S.mscale,ms,12*8);if(eta)memcpy((void*)S.eta.data(),eta,S.K*sizeof(S.eta[0]));S.rhs(y,t,dy);return 0;});}
+int g_lyap(const int*g,const double*p,int mask,const double*ms,double dt,long ntr,long nren,int per,int ne,uint64_t seed,double*le,double*ser){return disp(g[0],[&](auto*q){std::decay_t<decltype(*q)>S;S.load(g,p);S.mask=mask;if(ms)memcpy(S.mscale,ms,12*8);return S.lyap(dt,ntr,nren,per,ne,seed,le,ser);});}
 int g_eig(int N,const double*A,double*w,double*V){return disp(N,[&](auto*q){typedef std::decay_t<decltype(*q)>T;typename std::remove_reference<decltype(((T*)0)->R[0])>::type a,v;memcpy(&a,A,sizeof a);eig(a,w,v);memcpy(V,&v,sizeof v);return 0;});}
 int g_basis(int N,double*J,double*spec){return disp(N,[&](auto*q){typedef std::decay_t<decltype(*q)>T;T S;memcpy(J,S.bs.J,sizeof S.bs.J);int k=0;for(int m=0;m<N;m++)for(int a=0;a<N-m;a++)spec[k++]=S.bs.L[m][a];return 0;});}
 double g_fspec(int f,double x,double m){return fspec(f,x,m);}

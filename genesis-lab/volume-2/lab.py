@@ -5,7 +5,7 @@ from multiprocessing import Pool
 NC=int(os.environ.get('NC',os.cpu_count())); NOM=ALL&~MASKS['NOISE']
 def prior(o):
     """option dict -> prior class"""
-    d=dict(twist=o.get('twist',0.),quiet=o.get('quiet',False),sig=o.get('sig',False),lock=o.get('lock',0.),mod=o.get('mod',0.))
+    d=dict(twist=o.get('twist',0.),quiet=o.get('quiet',False),sig=o.get('sig',False),lock=o.get('lock',0.),mod=o.get('mod',0.),breath=o.get('breath',0.),modmax=o.get('modmax',.8))
     if o.get('bigN'): d['pN']={2:.05,3:.25,4:.35,5:.2,6:.15}
     if o.get('N'): d['pN']={int(o['N']):1.}
     if o.get('Kmin'): d['Kmin']=o['Kmin']
@@ -66,7 +66,7 @@ def w_lyap(a):
     s,o,ne=a; g=genome2(s,prior(o)); G,P=compile_g(g); y=None; le,bad=lyap(g,ne=ne,Ttr=150,T=400,seed=s); r=simulate(g,T=240,Ttr=150,noise=0.,mask=NOM,seed=s); b=meta(r['X'])[1]; ln=lyap(g,ne=1,Ttr=150,T=400,seed=s,mask=ALL&~MASKS['NONC'])[0][0]; lt=lyap(g,ne=1,Ttr=150,T=400,seed=s,mask=ALL&~MASKS['TWIST'])[0][0]
     return np.concatenate([le,[bad,b,ln,lt,g['N'],g['K'],has_noise(g)]])
 def t_lyap(a,sh,ns,p): L=rng_(a,sh,ns); return dict(seed=L,Y=np.array(p.map(w_lyap,[(s,a['o'],a['ne']) for s in L],chunksize=1)))
-GN=['transport','exchange','triads','pump','diffusion','dephasing','drive','memory time','noise','competition','scale twist']
+GN=['transport','exchange','triads','pump','diffusion','dephasing','drive','memory time','noise','competition','scale twist','breathing']
 def w_gain(a): s,o,ms,sd=a; g=genome2(s,prior(o)); c=compile_g(g); X=simulate(g,T=240,Ttr=80,seed=sd,comp=c,y0=start(g,sd,c),ms=ms)['X']; return views(X)[0]
 def t_sobol(a,sh,ns,p):
     from scipy.stats import qmc
@@ -78,7 +78,7 @@ def t_sobol(a,sh,ns,p):
         for i in range(k+1): C=A.copy(); C[:,i]=B[:,i]; rows.append(C)
         X=np.concatenate(rows); Y.append(np.array(p.map(w_gain,[(s,a['o'],np.exp((x[:k]-.5)*2*np.log(3)),int(1+x[k]*1e6)) for x in X],chunksize=8),np.float32).reshape(k+3,n,46)); S.append(s); I.append([has_noise(g),any(c.get('X') is not None for c in g['cells']),any(c['ze']>0 for c in g['cells']),len(g['tri'])>0,sum(e['mode'] for e in g['edges']),sum(1-e['mode'] for e in g['edges']),g['comp']!='none',any(c['Y'] is not None for c in g['cells']),any(c['F'] is not None for c in g['cells'])])
     return dict(seed=S,Y=np.array(Y).reshape(-1,k+3,n,46),I=np.array(I).reshape(-1,9))
-AB=['TRANS','EXCH','DIFF','TRI','PUMP','COMP','CAS','DEPH','DRIVE','MEM','PLAS','SWIT','NOISE','LAB','NONC','TWIST']
+AB=['TRANS','EXCH','DIFF','TRI','PUMP','COMP','CAS','DEPH','DRIVE','MEM','PLAS','SWIT','NOISE','LAB','NONC','TWIST','BREATH']
 def w_abl(a):
     s,o=a; g=genome2(s,prior(o)); c=compile_g(g); y=start(g,s,c); f=lambda **k:views(simulate(g,T=240,Ttr=80,seed=s,comp=c,**{'y0':y,**k})['X'])[[0,2]]; r=np.random.default_rng(s); return np.array([f(),f(y0=y*(1+1e-4*r.normal(size=len(y))))]+[f(mask=ALL&~MASKS[m]) for m in AB])
 def t_abl(a,sh,ns,p): L=rng_(a,sh,ns); return dict(seed=L,F=np.array(p.map(w_abl,[(s,a['o']) for s in L],chunksize=1),np.float32))
@@ -140,7 +140,7 @@ def w_nres(a):
         h=cp(g); h['N']=N; h.pop('sig',None); f=np.sqrt((N*N-1)/8.)
         for c in h['cells']: c['om']=c['om']*f; c['ze']=c['ze']*f
         for t in h['tri']: t['k']=[x*f for x in t['k']]
-        G,P=compile_g(h); nd=2*N*N*h['nB']; P=P.copy(); off=len(P)-nd-(2*h['K'] if any(c.get('X') is not None for c in h['cells']) else 0)
+        G,P=compile_g(h); nd=2*N*N*h['nB']; P=P.copy(); off=len(P)-nd-(2*h['K'] if any(c.get('X') is not None for c in h['cells']) else 0)-(h['K'] if any(c.get('Br') is not None for c in h['cells']) else 0)-(h['K'] if any(c.get('lockp') for c in h['cells']) else 0)
         for b,(v1,v2) in enumerate(co): B=mk(N,0.,v1,v2,1.); P[off+b*2*N*N:off+(b+1)*2*N*N]=np.concatenate([B.real.ravel(),B.imag.ravel()])
         y=simulate(h,T=0,Ttr=0,seed=s,comp=(G,P))['y']; m=2*N*N; K=h['K']
         for a_ in range(K):
@@ -152,6 +152,16 @@ def w_nres(a):
 def t_nres(a,sh,ns,p): L=rng_(a,sh,ns); return dict(seed=L,F=np.array(p.map(w_nres,[(s,a['o'],a['Ns']) for s in L],chunksize=1),np.float32))
 def t_bits(a,sh,ns,p):
     import hashlib; L=rng_(a,sh,ns); return dict(seed=L,h=np.array([hashlib.sha256(b''.join([traj('genesis',s,0,a['o'])[0].tobytes()])).hexdigest() for s in L]))
+def w_stress(a):
+    """failures and bound violations for a law, two mutants and a crossover; JSON round trip; run-time morph between two laws of equal size"""
+    s,o=a; P=prior(o); g=genome2(s,P); k=np.random.default_rng([s,9]); L_=[g]
+    for _ in range(2): L_.append(mutate(L_[-1],k)[0])
+    L_.append(crossover(L_[-1],genome2(s+10**6,P),k)); out=[]
+    for z in L_:
+        if z.get('sig'): z['sig']=[max(1,min(z['N']-1,(z['sig']*6)[i])) for i in range(z['K'])]
+        c=compile_g(z); r=simulate(z,T=120,Ttr=20,seed=s,comp=c,y0=start(z,s,c)); out+=[r['bad'],r['rmax']/max(rho_bound_t(z,20.),1e-9)]
+    h=json_in(json_out(g)); a_=simulate(g,T=40,Ttr=0,seed=s,y0=start(g,s))['X']; b_=simulate(h,T=40,Ttr=0,seed=s,y0=start(h,s))['X']; return out+[np.array_equal(a_,b_,equal_nan=True)]
+def t_stress(a,sh,ns,p): L=rng_(a,sh,ns); return dict(seed=L,Y=np.array(p.map(w_stress,[(s,a['o']) for s in L],chunksize=4),float))
 if __name__=='__main__':
     a=json.loads(sys.argv[1]); sh,ns=int(sys.argv[2]),int(sys.argv[3]); t=time.time()
     if a.get('ref'): z=json.load(open(HERE+'/'+a['ref'])); a.update(z)
