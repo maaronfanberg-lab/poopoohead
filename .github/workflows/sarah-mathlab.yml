@@ -1,0 +1,35 @@
+name: Sarah Math Laboratory
+on:
+  push:
+    branches: [main]
+    paths: ['mathlab/inbox/*.json']
+permissions:
+  contents: write
+concurrency:
+  group: sarah-mathlab
+  cancel-in-progress: false
+jobs:
+  calculate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install sympy==1.13.3 numpy==2.2.6
+      - name: Calculate
+        run: |
+          git diff-tree --no-commit-id --name-only -r "$GITHUB_SHA" | grep '^mathlab/inbox/.*\.json$' | while IFS= read -r f; do
+            timeout 60 python mathlab/run.py "$f"
+          done
+      - name: Save results
+        run: |
+          git config user.name "Sarah MathLab"
+          git config user.email "mathlab@users.noreply.github.com"
+          git add mathlab/outbox/
+          git commit -m "Save mathematical results"
+          git pull --rebase origin main
+          git push origin HEAD:main
