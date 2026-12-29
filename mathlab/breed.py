@@ -18,9 +18,9 @@ def evaluate(g):
   y=np.empty_like(x);omega=np.linspace(.4,2.4,D//2)
   y[:,::2]=(1-r)*p-omega*q;y[:,1::2]=(1-r)*q+omega*p
   base=y+w*z*.45
- cross=np.roll(x,2,axis=1)
- alternatives=[base,base+.5*np.sin(3*u-v),base+.45*(u*np.roll(v,1,axis=1)-v*np.roll(u,1,axis=1)),base+.7*np.tanh(memory-cross),base+.5*np.sin(2*u)*np.cos(3*v),base+.5*np.tanh(u*v)*np.sin(cross)]
- return np.choose(family,alternatives)+.22*np.tanh(memory-x)-.12*np.tanh(np.roll(x,D//2,axis=1))*x-.12*np.tanh(x-np.roll(x,2,axis=1))
+  cross=np.roll(x,2,axis=1)
+  alternatives=[base,base+.5*np.sin(3*u-v),base+.45*(u*np.roll(v,1,axis=1)-v*np.roll(u,1,axis=1)),base+.7*np.tanh(memory-cross),base+.5*np.sin(2*u)*np.cos(3*v),base+.5*np.tanh(u*v)*np.sin(cross)]
+  return np.choose(family,alternatives)+.22*np.tanh(memory-x)-.12*np.tanh(np.roll(x,D//2,axis=1))*x-.12*np.tanh(x-np.roll(x,2,axis=1))
  samples=[]
  for t in range(800):
   k=f(x);l=f(x+.025*k);m=f(x+.025*l);n=f(x+.05*m)
