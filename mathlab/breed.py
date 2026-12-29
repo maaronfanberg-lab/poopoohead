@@ -58,3 +58,5 @@ for generation in range(12):
  new=fresh();g=tuple(np.where(mut,z,np.where(mask,v[i],v[j])) for v,z in zip(g,new))
  for v,c in zip(g,champions[-1]["genome"]):v[0]=c
 out=Path("mathlab/outbox/breeding-ecosystem-001.json");out.parent.mkdir(exist_ok=True);out.write_text(json.dumps(dict(seed=20261230,population=N,generations=12,history=history,champions=champions),indent=2))
+
+# Retry ecosystem workflow
