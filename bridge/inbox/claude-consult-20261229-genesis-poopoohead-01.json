@@ -1,0 +1,7 @@
+{
+  "nonce": "claude-consult-20261229-genesis-poopoohead-01",
+  "prompt": "Design GENESIS, a novel stochastic coupled mathematical system for emergent 3D sculptures. Target 32–40 pages of genuinely compact journal mathematics, exceeding OMEF's 26 compact pages, not enumeration of coefficients. Provide concrete distinct coupled subsystems, typed random operator grammar, tensor/spectral/geometric/nonlocal memory mechanisms, boundedness and well-posedness conditions, integrators, parameter controls, ablation and geometric diversity tests, practical iPhone execution. No predetermined shapes or padding. Distinguish proven results from conjectures. Previous 4096-node scalar DAG prototype lacked architectural diversity.",
+  "expected_response": "Detailed formal mathematical design and falsification tests, read-only review.",
+  "claude_code_model": "sonnet",
+  "claude_code_max_turns": 4
+}
