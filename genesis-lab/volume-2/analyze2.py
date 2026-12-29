@@ -86,9 +86,12 @@ def sec_sobol():
     mu,sc,h,_=refscale(); z=L('sobol'); Y,I=z['Y'],z['I']; T=[]; S1=[]
     q_='data/confirm-2/sobol_rest.npz'; tag('soRest','0')
     if os.path.exists(q_): w=np.load(q_); Y,I=np.concatenate([Y,w['Y']]),np.concatenate([I,w['I']]); tag('soRest',len(w['Y']))
+    for f in('law23','law56'):
+        q_=f'data/confirm-3/{f}.npz'; w=np.load(q_); assert len(w['Y'])==15*128 and (w['seed']==np.arange(15*128)).all(),'incomplete '+f
+        Y,I=np.concatenate([Y,w['Y'].reshape(1,15,128,46)]),np.concatenate([I,w['I'][:1]])
     for y in Y:
         q=np.nan_to_num(zs(y,mu,sc)[:,:,CL]).astype(float); a,b=q[0],q[1]; v=np.concatenate([a,b]).var(0)+1e-9; w=v>.02; n=len(GN)+1; T.append([((a-q[2+i])**2).mean(0)[w].sum()/2/v[w].sum() for i in range(n)]); S1.append([(b*(q[2+i]-a)).mean(0)[w].sum()/v[w].sum() for i in range(n)])
-    T,S1=np.array(T),np.array(S1); nz=I[:,0]>0; k=GN.index('noise'); tag('soN',len(Y)); tag('soNz',int(nz.sum())); tag('soNoise',f2(T[nz,k].mean())); tag('soNoiseMin',f2(T[nz,k].min())); tag('soNoiseHit','%d of %d'%((T[nz,k]>.05).sum(),nz.sum())); tag('soNoiseQuiet',f2(np.abs(T[~nz,k]).max())); tag('soSeed',f2(T[:,-1].mean())); tag('soFirst',f2(S1.sum(1).mean())); tag('soInter',pc(1-S1.sum(1).mean()))
+    T,S1=np.array(T),np.array(S1); nz=I[:,0]>0; k=GN.index('noise'); tag('soN',len(Y)); tag('soDrawn','64'); tag('soDead',64-len(Y)); tag('soNz',int(nz.sum())); tag('soNoise',f2(T[nz,k].mean())); tag('soNoiseMin',f2(T[nz,k].min())); tag('soNoiseHit','%d of %d'%((T[nz,k]>.05).sum(),nz.sum())); tag('soNoiseQuiet',f2(np.abs(T[~nz,k]).max())); tag('soSeed',f2(T[:,-1].mean())); tag('soFirst',f2(S1.sum(1).mean())); tag('soInter',pc(1-S1.sum(1).mean()))
     table('t_sobol',[({'diffusion':'fractional diffusion'}.get(GN[i],GN[i]),f2(T[:,i].mean()),'%s--%s'%(f2(T[:,i].min()),f2(T[:,i].max())),f2(S1[:,i].mean()),'%d/%d'%((T[:,i]>.05).sum(),len(Y))) for i in np.argsort(-T[:,:-1].mean(0))]+[(r'\emph{starting state}',f2(T[:,-1].mean()),'%s--%s'%(f2(T[:,-1].min()),f2(T[:,-1].max())),f2(S1[:,-1].mean()),'')],'lrrrr','Control&total effect&range over laws&alone&laws moved'); print(NUM,T[:,k].round(3))
 def sec_int():
     mu,sc,h,_=refscale(); Y=L('int')['Y']; e=Y[:,:9].reshape(-1,3,3); g=(e[:,:,1]<.3).all(1)&(e[:,:,2]>1e-13).all(1); od=np.log2(e[g][:,:,1]/e[g][:,:,2]); F=Y[:,9:].reshape(len(Y),6,46); ok=np.isfinite(F[:,:,0]).all(1); z=zs(F[ok],mu,sc)[:,:,CL]; d=lambda j:np.sqrt(((z[:,j]-z[:,0])**2).sum(1)); H_=np.load('data/half.npz')['Y'][:,:138].reshape(-1,3,46); H_=zs(H_[np.isfinite(H_[:,:,0]).all(1)],mu,sc)[:,:,CL]; HA,HS=(np.median(np.sqrt(((H_[:,j]-H_[:,0])**2).sum(1))) for j in(1,2)); tag('inN',len(Y)); tag('inG',int(g.sum())); tag('inOk',int(ok.sum())); rows=[]

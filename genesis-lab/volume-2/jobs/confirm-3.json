@@ -1,0 +1,37 @@
+{
+ "name": "confirm-3",
+ "tasks": [
+  {
+   "id": "law23",
+   "task": "sobolrows",
+   "law": 26000023,
+   "shards": 10,
+   "npts": 128,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 1.0,
+    "mod": 0.8,
+    "breath": 1.0,
+    "twist": 0.35,
+    "modmax": 2.0
+   }
+  },
+  {
+   "id": "law56",
+   "task": "sobolrows",
+   "law": 26000056,
+   "shards": 10,
+   "npts": 128,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 1.0,
+    "mod": 0.8,
+    "breath": 1.0,
+    "twist": 0.35,
+    "modmax": 2.0
+   }
+  }
+ ]
+}

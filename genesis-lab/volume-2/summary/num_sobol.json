@@ -1,12 +1,14 @@
 {
  "soRest": "16",
- "soN": "57",
- "soNz": "21",
+ "soN": "59",
+ "soDrawn": "64",
+ "soDead": "5",
+ "soNz": "22",
  "soNoise": "0.22",
  "soNoiseMin": "0.01",
- "soNoiseHit": "19 of 21",
+ "soNoiseHit": "20 of 22",
  "soNoiseQuiet": "0.00",
  "soSeed": "0.40",
- "soFirst": "0.39",
- "soInter": "60.6\\%"
+ "soFirst": "0.41",
+ "soInter": "59.3\\%"
 }
