@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#020202">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Shape, evolve and collect five families of luminous three-dimensional curves.">
+<title>Apsis Lab · Orbital sculptures</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?lab=2">
+<script defer src="parameters.js?lab=2"></script>
+<script defer src="orbit.js?lab=2"></script>
+<script defer src="silver.js?lab=2"></script>
+<script defer src="light.js?lab=2"></script>
+<script defer src="studies.js?lab=2"></script>
+<script defer src="collection.js?lab=2"></script>
+<script defer src="studio.js?lab=2"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
+<defs>
+<symbol id="i-pause" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><rect x="6" y="4.5" width="4" height="15" rx=".85"/><rect x="14" y="4.5" width="4" height="15" rx=".85"/></g></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6.2 4.6Q6.2 3.1 7.6 3.95L20 11.25Q21.25 12 20 12.75L7.6 20.05Q6.2 20.9 6.2 19.4Z"/></symbol>
+<symbol id="i-focus" viewBox="0 0 24 24"><path d="M8.5 3.5h-4a1 1 0 0 0-1 1v4m12-5h4a1 1 0 0 1 1 1v4m-17 7v4a1 1 0 0 0 1 1h4m12-5v4a1 1 0 0 1-1 1h-4"/></symbol>
+<symbol id="i-photo" viewBox="0 0 24 24"><path d="M4.2 6.75h3.1l1.35-2.2c.2-.32.5-.5.9-.5h4.9c.4 0 .7.18.9.5l1.35 2.2h3.1c1.25 0 2.2 1 2.2 2.15v9.05c0 1.13-.95 2.05-2.2 2.05H4.2C3 20 2 19.08 2 17.95V8.9c0-1.15 1-2.15 2.2-2.15Z"/><circle cx="12" cy="13" r="4.08"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.15"/><path d="M12 10.75V16.6" stroke-width="1.9"/><circle fill="currentColor" stroke="none" r="1.22" cx="12" cy="7.58"/></symbol>
+<symbol id="i-mix" viewBox="0 0 24 24"><rect x="3.45" y="3.45" width="17.1" height="17.1" rx="4.22" transform="rotate(14 12 12)"/><g fill="currentColor" stroke="none" transform="rotate(14 12 12)"><circle cx="8.2" cy="8.2" r="1.34"/><circle cx="15.8" cy="8.2" r="1.34"/><circle cx="12" cy="12" r="1.34"/><circle cx="15.8" cy="15.8" r="1.34"/><circle cx="8.2" cy="15.8" r="1.34"/></g></symbol>
+<symbol id="i-adjust" viewBox="0 0 24 24"><path d="M2.8 6h3.1m4.5 0h10.8M2.8 12h10.8m4.5 0h3.1M2.8 18h5.4m4.5 0h8.5"/><g stroke-width="1.65"><circle cx="8.15" cy="6" r="2.2"/><circle cx="15.85" cy="12" r="2.2"/><circle cx="10.45" cy="18" r="2.2"/></g></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m5.5 5.5 13 13m0-13-13 13"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M4 4.4v5.2h5.2M4 9.6A8.4 8.4 0 1 1 4 15"/></symbol>
+
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-5-7 5z"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+<symbol id="i-open" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 7.8-1.3M12 14v3"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="i-delete" viewBox="0 0 24 24"><path d="M3 6h18M6 6l1 14h10l1-14M9 6V3h6v3m-5 4v6m4-6v6"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 7l4-4 4 4M7 3v15M13 17l4 4 4-4M17 21V6"/></symbol>
+<symbol id="i-evolve" viewBox="0 0 24 24"><path d="M12 12C9.4 8.3 8 6.7 5.9 6.7A4.9 5.3 0 0 0 6 17.3c4.6 0 7.4-10.6 12-10.6a4.9 5.3 0 0 1 0 10.6c-2.2 0-3.5-1.6-6-5.3Z"/></symbol>
+</defs>
+</svg>
+<main id="room">
+  <div id="surface" role="img" aria-label="Animated 3D orbital sculpture. Drag to rotate, pinch or scroll to zoom, tap to make a ripple." tabindex="0"><canvas id="space" aria-hidden="true"></canvas></div>
+
+<header class="hud">
+    <h1><img alt="" src="mark.svg" width="44" height="44">Apsis <span>Lab</span></h1>
+    <nav aria-label="Studio">
+      <button id="info" aria-label="About Apsis" title="About Apsis" aria-haspopup="dialog"><svg><use href="#i-info"/></svg></button>
+      <button id="camera" aria-label="Save a still" title="Save a still" aria-haspopup="dialog"><svg><use href="#i-photo"/></svg></button>
+      <button id="library" aria-label="Save and open collection" title="Save and open collection" aria-haspopup="dialog"><svg><use href="#i-book"/></svg><span>Collection</span></button>
+      <button id="focus" aria-label="Hide controls" title="Hide controls (F)"><svg><use href="#i-focus"/></svg></button>
+    </nav>
+  </header>
+<footer class="hud">
+    <div class="current">
+      <button class="disc" id="run" title="Pause (Space)" aria-label="Pause"><svg><use href="#i-pause"/></svg></button>
+      <h2 id="name" aria-live="polite">Penumbra</h2>
+    </div>
+    <div id="gallery" role="group" aria-label="Choose a sculpture">
+      <p id="hint"><span>Drag to rotate</span><i></i><span id="touch">Tap to ripple</span><i></i><span id="zoom">Pinch to zoom</span></p>
+      <button aria-label="Penumbra" aria-pressed="true"><img src="penumbra.png" alt=""><span>Penumbra</span></button>
+      <button aria-label="Hourglass" aria-pressed="false"><img src="hourglass.png" alt=""><span>Hourglass</span></button>
+      <button aria-label="Rosette" aria-pressed="false"><img src="rosette.png" alt=""><span>Rosette</span></button>
+      <button aria-label="Gemini" aria-pressed="false"><img src="gemini.png" alt=""><span>Gemini</span></button>
+      <button aria-label="Nautilus" aria-pressed="false"><img src="nautilus.png" alt=""><span>Nautilus</span></button>
+    </div>
+    <div class="actions">
+
+      <button id="evolveQuick" class="disc" aria-label="Evolve" aria-pressed="false" title="Evolve (E)"><svg><use href="#i-evolve"/></svg></button>
+      <button id="mix" class="disc" aria-label="Random variation" title="Random variation (R)"><svg><use href="#i-mix"/></svg></button>
+      <button class="pill" id="edit" aria-controls="panel" aria-expanded="false"><svg><use href="#i-adjust"/></svg><span>Tune</span></button>
+    </div>
+  </footer>
+  <section id="panel" aria-label="Tune the sculpture" hidden>
+    <div id="tabs" role="tablist" aria-label="Controls">
+      <button role="tab" id="tabShape" aria-selected="true" aria-controls="settings">Shape</button>
+      <button role="tab" id="tabMotion" aria-selected="false" aria-controls="settings">Motion</button>
+      <button role="tab" id="tabLight" aria-selected="false" aria-controls="settings">Light</button>
+      <button role="tab" id="tabEvolve" aria-selected="false" aria-controls="settings">Evolve</button>
+    </div>
+    <div id="settings" role="tabpanel" aria-labelledby="tabShape" tabindex="0"></div>
+    <div class="tools">
+      <button id="undo" aria-label="Undo" title="Undo"><svg><use href="#i-undo"/></svg></button>
+      <button id="redo" aria-label="Redo" title="Redo"><svg><use href="#i-undo"/></svg></button>
+      <button id="reset" title="Restore original sculpture">Reset</button>
+      <button id="store" aria-label="Save design"><svg><use href="#i-book"/></svg>Save</button>
+    </div>
+  </section>
+  <div role="status" id="notice"></div>
+  <button id="return" hidden>Show controls</button>
+</main>
+<dialog id="collection" aria-labelledby="collectionTitle">
+  <div class="topline"><h3 id="collectionTitle">Collection</h3><button class="close" aria-label="Close collection"><svg><use href="#i-close"/></svg></button></div>
+  <form id="saveDesign">
+    <img id="thumb" alt="" width="58" height="58">
+    <div><label for="designName">Current sculpture</label><input id="designName" maxlength="48" type="text" autocomplete="off" placeholder="Name this design"></div>
+    <button class="pill" type="submit">Save</button>
+  </form>
+  <p id="storeMsg" role="status">Saved on this browser. Export a copy to keep your designs.</p>
+  <div id="savedList"></div>
+  <div id="examples"><h4>Starting shapes</h4><div id="studies"></div></div>
+  <div class="exportRow">
+    <button id="importDesigns">Import file</button>
+    <input type="file" id="fileData" accept=".json,application/json" hidden>
+    <button id="exportDesigns">Export collection</button>
+  </div>
+</dialog>
+<dialog id="about" aria-labelledby="story">
+  <div class="topline"><h3 id="story">Apsis Lab</h3><button class="close" aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+  <div id="exhibit"><img alt="" id="detail" src="penumbra.png"><div><h4 id="title"></h4><p id="caption"></p></div></div>
+  <p>Each sculpture is made of hundreds of fine curves. The more threads pass through a point, the brighter it becomes.</p>
+  <dl><dt>Turn</dt><dd>Drag to rotate. Pinch or scroll to zoom. Double-tap to recenter.</dd>
+  <dt>Ripple</dt><dd>Tap the sculpture with the controls visible.</dd>
+  <dt>Tune</dt><dd>Choose a shape and move a slider. Tap its value to restore that setting.</dd>
+  <dt>Evolve</dt><dd>Lock any shape settings you want to keep. Roll the die for one variation or use the infinity symbol for continuous changes.</dd>
+  <dt>Save</dt><dd>Open the bookmark to save your design or try a starting shape. The camera makes a PNG.</dd></dl>
+  <button class="pill wide finish">Back to the sculpture</button>
+  <a id="classic" href="./classic/">Open the original Apsis</a>
+</dialog>
+<dialog id="print" aria-labelledby="shot">
+  <div class="topline"><h3 id="shot">Still</h3><button class="close" aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+  <div id="frame"><span>Developing…</span><img alt="" id="photo" hidden></div>
+  <p id="saveTip">Only the sculpture and sky appear in the image.</p>
+  <div class="printActions">
+    <a class="pill wide" id="save" hidden>Save PNG</a>
+    <button class="pill wide outline" id="share" hidden>Share</button>
+  </div>
+</dialog>
+<noscript>To see the sculptures in motion, open Apsis with JavaScript enabled.</noscript>
+</body>
+</html>
