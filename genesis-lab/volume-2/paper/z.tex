@@ -1,0 +1,59 @@
+\section{Verdict on the pass conditions}\label{sec:verdict}
+\begin{center}\small\begin{tabular}{@{}llp{118mm}@{}}\toprule &Verdict&Evidence\\\midrule \verdictRows\bottomrule\end{tabular}\end{center}
+\verdictText
+
+\section{What this means for a phone version}\label{sec:mobile}
+No interface was built and no timing on a phone is claimed. The measurements settle some design questions of Section~I.18.
+\begin{itemize}
+\item \textbf{Precision.} \mobPrec
+\item \textbf{Integrator.} \mobInt
+\item \textbf{Controls.} \mobCtl
+\item \textbf{Rendering.} In the standard run a GENESIS strand turns about ten times more slowly than OMEF's (median autocorrelation time \nLag\ against \mLag\ samples), so it draws fewer turns (Figure~\ref{fig:strands}). A phone version should run many starts of one law in parallel, which also shows the signature classes side by side.
+\item \textbf{Step limiter.} Its re-evaluation inside the step must be kept. Without it one crossover in 4\,000 failed.
+\end{itemize}
+
+\section{Status of the requested calculations}\label{sec:cover}
+Changes against the table in Section~I.19. All other rows stand as they were.
+{\footnotesize\begin{longtable}{@{}rp{58mm}lp{82mm}@{}}\toprule &Item&Status&Now\\\midrule\endhead
+3&Lyapunov spectra&N&24 leading exponents, \lyN\ laws of the new prior\\
+8&Spectral energy distribution&N&measured, Table~\ref{tab:flux}\\
+10&Kaplan--Yorke dimension&N&censored share \kyC\ with 24 exponents\\
+11&Entropy, mutual information&N&between strands measured for eight systems, Table~\ref{tab:dyn}\\
+14&Integration error&N&three integrators, Table~\ref{tab:int}\\
+19&Effective parameter dimension&--&not repeated for the new prior\\
+20&Diversity over genomes&N&10\,000 laws for each of eight systems, Table~\ref{tab:big}\\
+26&Cross-scale transfer&P, N&Proposition~\ref{prop:twist}, Theorem~\ref{thm:complete}, Table~\ref{tab:flux}; \emph{directed} information transfer not measured\\
+30&Robustness to approximation&N&single precision, step, integrator, resolution $N$\\\bottomrule\end{longtable}}
+All measurements that \VI\ listed as missing have been made, one of them in part: with 10\,000 laws per system there is one run per law, and $\beta$ with reruns is measured on \G\ laws.
+
+\section{Open problems}\label{sec:open}
+\begin{enumerate}
+\item \textbf{OMEF comparison is still partial.} It uses the executable attractor core, as in \VI. The written OMEF specification is not available here, so nothing is claimed about that document.
+\item The $(N-1)(N-2)$ neutral dimensions left by the lock (Theorem~\ref{thm:lock}) are a likely source of the remaining scatter within a law. A second, non-commuting family of latitudes would remove more, but two such locks compete and the convexity argument no longer applies.
+\item \CJ With pump, coupling and caps present, the lock still selects finitely many latitudes for almost every start. Supported by the simulations quoted after Theorem~\ref{thm:lock}, not proved.
+\item Theorem~\ref{thm:complete} concerns linear motions of one cell at a frozen instant. Which \emph{curves} the full nonlinear law can draw is a controllability question that remains open.
+\item The fingerprint has no notion of beauty and was not meant to. Whether a more diverse system is also a more interesting one to look at is for a person to judge.
+\end{enumerate}
+\appendix
+\section{Reproduction}\label{sec:rep}
+Everything is in \texttt{genesis-lab/volume-2} of the repository \texttt{maaronfanberg-lab/poopoohead}: engine \texttt{engine.cpp}, laws \texttt{genome.py}, runner \texttt{lab.py}, task lists \texttt{jobs/}, analysis \texttt{analyze2.py}. The raw results are on the branch \texttt{genesis-lab-data}. Checks: \texttt{t\_add.py} (bit identity with \VI), \texttt{theory.py}, \texttt{theory2.py} (identities and theorems, the second without engine code), \texttt{t\_lock.py}, \texttt{check2.py} (recomputes the headline numbers by separate code).
+\begin{center}\small\begin{tabular}{@{}lll@{\qquad}lll@{}}\toprule Task&first seed&laws&Task&first seed&laws\\\midrule
+diversity, GENESIS&$2.0\cdot10^7$&1\,500 / 1\,600 $\times$ 4&diversity, others&$10^5$&1\,500--3\,600 $\times$ 4\\
+large sample, GENESIS&$2.1\cdot10^7$&10\,000&large sample, others&$2\cdot10^5$&10\,000 each\\
+Lyapunov&$2.2\cdot10^7$&900&ablation&$2.3\cdot10^7$&900\\
+integrators&$2.4\cdot10^7$&400&scale flux, bit test&$2.5\cdot10^7$&1\,200, 100\\
+global gains&$2.6\cdot10^7$&64&resolution&$2.7\cdot10^7$&120\\
+evolution&$2.8\cdot10^7$&8 runs&stress&$2.9\cdot10^7$&20\,000 $\times$ 4\\\bottomrule\end{tabular}\end{center}
+\begin{center}\small\begin{tabular}{@{}lp{135mm}@{}}\toprule Version&Changes\\\midrule
+1.0&\VI. Frozen; its code and data are kept unchanged in \texttt{genesis-lab/volume-1}.\\
+2.0&Added: scale twist, latitude lock, breathing pump, signature gene, readout gene. Changed: noise gain acts on all noise inputs; quiet expressions; chiral strength converted in mutation and crossover; step limiter complete and re-evaluated; strict IEEE arithmetic. Removed: nothing.\\\bottomrule\end{tabular}\end{center}
+\begin{thebibliography}{99}\small
+\bibitem{HNP}J.~Hilgert, K.-H.~Neeb, W.~Plank, Symplectic convexity theorems and coadjoint orbits, \emph{Compositio Math.} 94 (1994) 129--180.
+\bibitem{BOR}P.~Birtea, J.-P.~Ortega, T.~S.~Ratiu, Openness and convexity for momentum maps, arXiv:math/0511576.
+\bibitem{BP}C.~Bandt, B.~Pompe, Permutation entropy: a natural complexity measure for time series, \emph{Phys.\ Rev.\ Lett.} 88 (2002) 174102.
+\bibitem{RM}J.~S.~Richman, J.~R.~Moorman, Physiological time-series analysis using approximate entropy and sample entropy, \emph{Am.\ J.\ Physiol.\ Heart Circ.\ Physiol.} 278 (2000) H2039--H2049.
+\bibitem{Costa}M.~Costa, A.~L.~Goldberger, C.-K.~Peng, Multiscale entropy analysis of complex physiologic time series, \emph{Phys.\ Rev.\ Lett.} 89 (2002) 068102.
+\bibitem{Marwan}N.~Marwan, M.~C.~Romano, M.~Thiel, J.~Kurths, Recurrence plots for the analysis of complex systems, \emph{Phys.\ Rep.} 438 (2007) 237--329.
+\bibitem{KSG}A.~Kraskov, H.~St\"ogbauer, P.~Grassberger, Estimating mutual information, \emph{Phys.\ Rev.\ E} 69 (2004) 066138.
+\end{thebibliography}
+\end{document}

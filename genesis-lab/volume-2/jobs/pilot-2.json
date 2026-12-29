@@ -1,0 +1,150 @@
+{
+ "name": "pilot-2",
+ "tasks": [
+  {
+   "id": "B0",
+   "task": "rep",
+   "sys": "genesis",
+   "s0": 40000,
+   "n": 600,
+   "m": 4,
+   "o": {
+    "quiet": true,
+    "sig": true
+   },
+   "shards": 2
+  },
+  {
+   "id": "B1",
+   "task": "rep",
+   "sys": "genesis",
+   "s0": 40000,
+   "n": 600,
+   "m": 4,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 0.7
+   },
+   "shards": 2
+  },
+  {
+   "id": "B2",
+   "task": "rep",
+   "sys": "genesis",
+   "s0": 40000,
+   "n": 600,
+   "m": 4,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 0.7,
+    "mod": 0.5
+   },
+   "shards": 2
+  },
+  {
+   "id": "B3",
+   "task": "rep",
+   "sys": "genesis",
+   "s0": 40000,
+   "n": 600,
+   "m": 4,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 1.0,
+    "mod": 0.7
+   },
+   "shards": 2
+  },
+  {
+   "id": "B4",
+   "task": "rep",
+   "sys": "genesis",
+   "s0": 40000,
+   "n": 600,
+   "m": 4,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 0.7,
+    "mod": 0.5,
+    "twist": 0.35
+   },
+   "shards": 2
+  },
+  {
+   "id": "B5",
+   "task": "rep",
+   "sys": "genesis",
+   "s0": 40000,
+   "n": 600,
+   "m": 4,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 0.7,
+    "mod": 0.5,
+    "twist": 0.7
+   },
+   "shards": 2
+  },
+  {
+   "id": "B6",
+   "task": "rep",
+   "sys": "genesis",
+   "s0": 40000,
+   "n": 600,
+   "m": 4,
+   "o": {
+    "lock": 0.7,
+    "mod": 0.5
+   },
+   "shards": 2
+  },
+  {
+   "id": "B7",
+   "task": "rep",
+   "sys": "genesis",
+   "s0": 40000,
+   "n": 600,
+   "m": 4,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 1.0,
+    "mod": 1.0,
+    "twist": 0.35
+   },
+   "shards": 2
+  },
+  {
+   "id": "omef",
+   "task": "rep",
+   "sys": "omef",
+   "s0": 1000,
+   "n": 420,
+   "m": 4,
+   "shards": 2
+  },
+  {
+   "id": "g_zoo",
+   "task": "rep",
+   "sys": "g_zoo",
+   "s0": 1000,
+   "n": 420,
+   "m": 4,
+   "shards": 2
+  },
+  {
+   "id": "g_rnn",
+   "task": "rep",
+   "sys": "g_rnn",
+   "s0": 1000,
+   "n": 900,
+   "m": 4,
+   "shards": 2
+  }
+ ]
+}

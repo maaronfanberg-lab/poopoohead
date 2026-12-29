@@ -1,0 +1,18 @@
+{
+ "abN": "785",
+ "abFloor": "0.00",
+ "abTw": "2.22",
+ "abTwP": "\\ensuremath{1\\times10^{-92}}",
+ "abBr": "4.27",
+ "abBrP": "\\ensuremath{3\\times10^{-109}}",
+ "abNo": "1.90",
+ "abNoP": "\\ensuremath{5\\times10^{-33}}",
+ "abPl": "0.61",
+ "abPlP": "\\ensuremath{4\\times10^{-55}}",
+ "abMe": "0.94",
+ "abMeP": "\\ensuremath{9\\times10^{-102}}",
+ "abSw": "0.72",
+ "abSwP": "\\ensuremath{1\\times10^{-60}}",
+ "abLow": "plasticity, law switching, memory",
+ "abIns": "none"
+}

@@ -22,6 +22,9 @@ for k,p in(('v2','n'),('v1','o'),('omef','m')):
     for v,c in((0,'A'),(2,'C')): z=Z[k][:,:,v]; chk.append((p+'b'+c,np.exp(ent(z.reshape(-1,37))-np.mean([ent(x) for x in z])),None))
 B=L('big_v2'); chk+=[('bigBad',B['B'][:,0].sum(),None),('bigViol',B['B'][:,1].sum(),None),('nLive',100*np.mean(~np.isnan(B['F'][:,0,0])),None),('oLive',100*np.mean(~np.isnan(L('big_v1')['F'][:,0,0])),None),('mLive',100*np.mean(~np.isnan(L('big_omef')['F'][:,0,0])),None),('nCpu',B['B'][:,2].mean(),None)]
 Y=L('lyap')['Y']; Y=Y[Y[:,24]==0]; chk+=[('lyN',len(Y),None),('lyCh',100*np.mean((Y[:,0]>.02)&(Y[:,25]>.01)),None),('lyFix',100*np.mean(Y[:,25]<=.01),None)]
+def reid(z): X=z.reshape(-1,37); d=cdist(X,X); np.fill_diagonal(d,9e9); l=np.repeat(np.arange(len(z)),z.shape[1]); return (l[d.argmin(1)]==l).mean()
+chk+=[('nrC',reid(Z['v2'][:,:,2]),None),('orC',reid(Z['v1'][:,:,2]),None),('mrC',reid(Z['omef'][:,:,2]),None)]
+src=open('tex2/numbers.tex').read(); nm_=re.findall(r'\\newcommand\{\\(\w+)\}',src); dup={k for k in nm_ if nm_.count(k)>1}; dup and bad.append(('reused names',dup))
 S=L('stress')['Y']; chk+=[('stBad',S[:,[0,2,4,6]].sum(),None),('stMax',np.nanmax(S[:,[1,3,5,7]]),None)]
 for k,v,tol in chk:
     d=len(n[k].replace('\\%','').split('.')[1]) if '.' in n[k] else 0; ok=abs(q(k)-v)<=(tol or .51*10**-d); print('%-8s paper %-9s recomputed %.4f %s'%(k,n[k],v,'ok' if ok else 'MISMATCH')); ok or bad.append((k,v))

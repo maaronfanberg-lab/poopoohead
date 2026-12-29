@@ -1,0 +1,181 @@
+{
+ "name": "pilot-3",
+ "tasks": [
+  {
+   "id": "C0",
+   "task": "rep",
+   "sys": "genesis",
+   "s0": 40000,
+   "n": 600,
+   "m": 4,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 1.0,
+    "mod": 0.8
+   },
+   "shards": 2
+  },
+  {
+   "id": "C1",
+   "task": "rep",
+   "sys": "genesis",
+   "s0": 40000,
+   "n": 600,
+   "m": 4,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 1.0,
+    "mod": 0.8,
+    "breath": 0.7
+   },
+   "shards": 2
+  },
+  {
+   "id": "C2",
+   "task": "rep",
+   "sys": "genesis",
+   "s0": 40000,
+   "n": 600,
+   "m": 4,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 1.0,
+    "mod": 0.8,
+    "breath": 1.0
+   },
+   "shards": 2
+  },
+  {
+   "id": "C3",
+   "task": "rep",
+   "sys": "genesis",
+   "s0": 40000,
+   "n": 600,
+   "m": 4,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 1.0,
+    "mod": 0.8,
+    "breath": 0.7,
+    "twist": 0.35
+   },
+   "shards": 2
+  },
+  {
+   "id": "C4",
+   "task": "rep",
+   "sys": "genesis",
+   "s0": 40000,
+   "n": 600,
+   "m": 4,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 1.0,
+    "mod": 0.8,
+    "breath": 0.7,
+    "twist": 0.7
+   },
+   "shards": 2
+  },
+  {
+   "id": "C5",
+   "task": "rep",
+   "sys": "genesis",
+   "s0": 40000,
+   "n": 600,
+   "m": 4,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 0.7,
+    "mod": 0.5,
+    "breath": 0.7,
+    "twist": 0.35
+   },
+   "shards": 2
+  },
+  {
+   "id": "C6",
+   "task": "rep",
+   "sys": "genesis",
+   "s0": 40000,
+   "n": 600,
+   "m": 4,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 1.0,
+    "mod": 0.8,
+    "breath": 1.0,
+    "twist": 0.35,
+    "modmax": 2.0
+   },
+   "shards": 2
+  },
+  {
+   "id": "C7",
+   "task": "rep",
+   "sys": "genesis",
+   "s0": 40000,
+   "n": 600,
+   "m": 4,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 1.0,
+    "mod": 0.8,
+    "breath": 0.4,
+    "twist": 0.35
+   },
+   "shards": 2
+  },
+  {
+   "id": "omef",
+   "task": "rep",
+   "sys": "omef",
+   "s0": 1000,
+   "n": 420,
+   "m": 4,
+   "shards": 2
+  },
+  {
+   "id": "g_zoo",
+   "task": "rep",
+   "sys": "g_zoo",
+   "s0": 1000,
+   "n": 420,
+   "m": 4,
+   "shards": 1
+  },
+  {
+   "id": "g_rnn",
+   "task": "rep",
+   "sys": "g_rnn",
+   "s0": 1000,
+   "n": 900,
+   "m": 4,
+   "shards": 1
+  },
+  {
+   "id": "stress",
+   "task": "stress",
+   "s0": 60000,
+   "n": 4000,
+   "o": {
+    "quiet": true,
+    "sig": true,
+    "lock": 1.0,
+    "mod": 0.8,
+    "breath": 1.0,
+    "twist": 0.35,
+    "modmax": 2.0
+   },
+   "shards": 4
+  }
+ ]
+}
