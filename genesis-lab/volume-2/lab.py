@@ -40,7 +40,7 @@ def w_rep(a):
     return views4(Xs,mixw(s,Xs[0].shape[1]) if len(Xs[0]) else None),np.array(B)
 def w_om(a): 
     return views4([x[:,3:12].reshape(len(x),3,3) for x in a],readout=[x[:,None,:3] for x in a])
-def rng_(a,sh,ns): L=list(range(a['s0'],a['s0']+a['n'])); return L[sh::ns]
+def rng_(a,sh,ns): L=a.get('seeds') or list(range(a['s0'],a['s0']+a['n'])); return L[sh::ns]
 def t_rep(a,sh,ns,p):
     L=rng_(a,sh,ns)
     if a['sys']=='omef':
