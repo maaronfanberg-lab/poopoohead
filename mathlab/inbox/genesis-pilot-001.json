@@ -1,0 +1,1 @@
+{"operation":"expression","expression":"tanh(a*sin(x*y)+b*cos(y*z)+c*sin(z*x)+d*tanh(x-y)*sin(z)+e*sin(x+y)*cos(y-z))+f*tanh(x*y*z)-g*x"}
