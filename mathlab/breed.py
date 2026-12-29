@@ -24,14 +24,26 @@ def evaluate(g):
  s=np.linalg.svd(p,compute_uv=False)**2
  rank=s.sum(1)**2/np.maximum(1e-20,(s*s).sum(1))
  variance=s.sum(1)/len(samples)
- score=rank*np.minimum(1,variance/.5)
- return score,rank,variance
+ # Fixed orthonormal projection, shared by every genome.
+ projection=np.linalg.qr(np.random.default_rng(42).normal(size=(D,3)))[0]
+ xyz=p@projection
+ xyz/=np.maximum(1e-10,np.sqrt(np.mean(np.sum(xyz*xyz,axis=2),axis=1)))[:,None,None]
+ occupancy=[];turn=[]
+ for q in xyz:
+  bins=np.floor(q*4).astype(int)
+  occupancy.append(len(np.unique(bins,axis=0))/len(q))
+  v=np.diff(q,axis=0);v/=np.maximum(1e-10,np.linalg.norm(v,axis=1))[:,None]
+  turn.append(float(np.mean(np.arccos(np.clip(np.sum(v[1:]*v[:-1],axis=1),-1,1)))))
+ occupancy=np.array(occupancy);turn=np.array(turn)
+ score=(rank/D+occupancy+np.minimum(turn,1))*np.minimum(1,variance/.5)
+
+ return score,rank,variance,occupancy,turn
 g=fresh();history=[];champions=[]
 for generation in range(12):
- score,rank,var=evaluate(g); order=np.argsort(score)[::-1];best=order[0]
- history.append(dict(generation=generation,mean_rank=float(rank.mean()),best_score=float(score[best]),best_rank=float(rank[best]),finite=int(np.isfinite(score).sum())))
+ score,rank,var,occ,turn=evaluate(g); order=np.argsort(score)[::-1];best=order[0]
+ history.append(dict(generation=generation,mean_rank=float(rank.mean()),mean_occupancy=float(occ.mean()),mean_turn=float(turn.mean()),best_occupancy=float(occ[best]),best_turn=float(turn[best]),best_score=float(score[best]),best_rank=float(rank[best]),finite=int(np.isfinite(score).sum())))
  champions.append(dict(genome=[v[best].tolist() for v in g],score=float(score[best])))
  parents=order[:64];i=rng.choice(parents,N);j=rng.choice(parents,N);mask=rng.random((N,D))<.5;mut=rng.random((N,D))<.12
  new=fresh();g=tuple(np.where(mut,z,np.where(mask,v[i],v[j])) for v,z in zip(g,new))
  for v,c in zip(g,champions[-1]["genome"]):v[0]=c
-out=Path("mathlab/outbox/breeding-001.json");out.parent.mkdir(exist_ok=True);out.write_text(json.dumps(dict(seed=20261230,population=N,generations=12,history=history,champions=champions),indent=2))
+out=Path("mathlab/outbox/breeding-geometry-001.json");out.parent.mkdir(exist_ok=True);out.write_text(json.dumps(dict(seed=20261230,population=N,generations=12,history=history,champions=champions),indent=2))
