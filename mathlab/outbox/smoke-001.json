@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "result": {
+    "canonical": "Add(Pow(Symbol('x'), Integer(3)), Pow(sin(Mul(Symbol('x'), Symbol('y'))), Integer(2)), Pow(cos(Mul(Symbol('x'), Symbol('y'))), Integer(2)))",
+    "expression": "x**3 + sin(x*y)**2 + cos(x*y)**2",
+    "tree_nodes": 16,
+    "unique_dag_nodes": 11,
+    "depth": 5,
+    "operator_types": [
+      "<class 'sympy.core.add.Add'>",
+      "<class 'sympy.core.mul.Mul'>",
+      "<class 'sympy.core.power.Pow'>",
+      "cos",
+      "sin"
+    ],
+    "operations": 9,
+    "compressed_bytes": 69,
+    "derivatives": {
+      "x": "3*x**2",
+      "y": "0"
+    }
+  },
+  "sha256": "250522a85968b339907c2659ae4aa1fffea7aa458cc4ff56468d22cf99283faa",
+  "versions": {
+    "sympy": "1.13.3",
+    "numpy": "2.2.6"
+  }
+}
