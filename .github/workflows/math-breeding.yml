@@ -2,7 +2,7 @@ name: Mathematical breeding
 on:
   push:
     branches: [main]
-    paths: ['mathlab/breed.py','.github/workflows/math-breeding.yml']
+    paths: ['mathlab/breed.py']
 permissions:
   contents: write
 jobs:
@@ -19,7 +19,7 @@ jobs:
       - run: |
           git config user.name "Sarah MathLab"
           git config user.email "mathlab@users.noreply.github.com"
-          git add mathlab/outbox/breeding-001.json
+          git add mathlab/outbox/breeding-geometry-001.json
           git commit -m "Save mathematical breeding results"
           git pull --rebase origin main
           git push origin HEAD:main
