@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "result": {
+    "canonical": "Integer(0)",
+    "expression": "0",
+    "tree_nodes": 1,
+    "unique_dag_nodes": 1,
+    "depth": 1,
+    "operator_types": [],
+    "operations": 0,
+    "compressed_bytes": 18,
+    "derivatives": {}
+  },
+  "sha256": "0a9a641a5d91b35e419107c961439eeedf7faf7b894b3b7024e63ea6834c7705",
+  "versions": {
+    "sympy": "1.13.3",
+    "numpy": "2.2.6"
+  }
+}
