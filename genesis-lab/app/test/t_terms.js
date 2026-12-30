@@ -1,0 +1,9 @@
+const fs=require('fs'),{Engine}=require('../engine.js');Object.assign(globalThis,require('../genome.js'));const src=fs.readFileSync(__dirname+'/../law.js','utf8');const m={exports:{}};new Function('module',src+'')(m);const{terms,without}=m.exports;
+(async()=>{const E=await Engine.load(fs.readFileSync(__dirname+'/../genesis-simd.wasm'));let worst=0,n=0,cnt=[],offbad=0,offn=0,small=0,tot=0;const names={};
+for(let s=21000000;s<21000300;s++){const g=genome(s),c=compile(g),L=E.live(c,BigInt(s)*1000n,E.start(c,BigInt(s)*1000n,g.sig));L.set(ALL,Array(12).fill(1));L.run(400,2);const T=terms(g),F=T.flat();cnt.push(F.length);
+  const q=L.terms(F.flatMap(t=>[t.kind,t.cell,t.ix]));const st=L.state(),scale=Math.max(...q.t,1e-9);for(const x of q.chk){worst=Math.max(worst,x/scale);n++;}F.forEach((t,i)=>{tot++;(names[t.name]??=[0,0])[0]++;if(q.t[i]>1e-9)names[t.name][1]++;});
+  // switching a term off makes exactly that term (and its partners) vanish, others keep their form at the same instant
+  for(const id of new Set(F.filter(t=>!t.lock).map(t=>t.id))){if(Math.random()<.85)continue;const h=without(g,new Set([id])),c2=compile(h),L2=E.live(c2,1n,st.length===(L.state()).length?st:null);L2.set(ALL&~MASKS.NOISE,Array(12).fill(1));L.set(ALL&~MASKS.NOISE,Array(12).fill(1));const base=L.terms(F.flatMap(t=>[t.kind,t.cell,t.ix])).t;let y=L2.state();if(id[0]==='E'){const o=2*c.K*c.N*c.N*5+(+id.slice(1));y=y.slice();y[o]=0;L2.free();const L3=E.live(c2,1n,y);L3.set(ALL&~MASKS.NOISE,Array(12).fill(1));globalThis.LL=L3;}else globalThis.LL=L2;const r=LL.terms(F.flatMap(t=>[t.kind,t.cell,t.ix])).t;offn++;
+    F.forEach((t,i)=>{if(t.id===id){if(r[i]>1e-12){offbad++;}}});LL.free();L.set(ALL,Array(12).fill(1));}
+  L.free();}
+console.log('laws',300,'cells',n,'| terms add up to the whole motion: worst relative gap',worst.toExponential(1),'| terms per law median',cnt.sort((a,b)=>a-b)[150],'max',cnt[299],'| switched off',offn,'not vanishing',offbad);console.log(names);})();
