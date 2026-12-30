@@ -1,0 +1,62 @@
+{
+ "mind_mind": {
+  "task": {
+   "id": "mind_mind",
+   "task": "mind",
+   "mode": "mind",
+   "s0": 1,
+   "n": 12,
+   "steps": 40,
+   "nc": 8,
+   "shards": 5
+  },
+  "shards": 5,
+  "missing": [],
+  "laws": 12
+ },
+ "mind_nolearn": {
+  "task": {
+   "id": "mind_nolearn",
+   "task": "mind",
+   "mode": "nolearn",
+   "s0": 1,
+   "n": 12,
+   "steps": 40,
+   "nc": 8,
+   "shards": 5
+  },
+  "shards": 5,
+  "missing": [],
+  "laws": 12
+ },
+ "mind_greedy": {
+  "task": {
+   "id": "mind_greedy",
+   "task": "mind",
+   "mode": "greedy",
+   "s0": 1,
+   "n": 12,
+   "steps": 40,
+   "nc": 8,
+   "shards": 5
+  },
+  "shards": 5,
+  "missing": [],
+  "laws": 12
+ },
+ "mind_drift": {
+  "task": {
+   "id": "mind_drift",
+   "task": "mind",
+   "mode": "drift",
+   "s0": 1,
+   "n": 12,
+   "steps": 40,
+   "nc": 8,
+   "shards": 5
+  },
+  "shards": 5,
+  "missing": [],
+  "laws": 12
+ }
+}
