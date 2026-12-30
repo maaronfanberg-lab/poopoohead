@@ -1,25 +1,35 @@
 {
- "name": "mind-2",
+ "name": "mind-3",
  "tasks": [
-  {
-   "id": "mind_mind",
-   "task": "mind",
-   "mode": "mind",
-   "s0": 13,
-   "n": 48,
-   "steps": 40,
-   "nc": 8,
-   "shards": 10
-  },
   {
    "id": "mind_nolearn",
    "task": "mind",
    "mode": "nolearn",
-   "s0": 13,
+   "s0": 100,
    "n": 48,
    "steps": 40,
    "nc": 8,
-   "shards": 10
+   "shards": 6
+  },
+  {
+   "id": "mind_mind",
+   "task": "mind",
+   "mode": "mind",
+   "s0": 100,
+   "n": 48,
+   "steps": 40,
+   "nc": 8,
+   "shards": 7
+  },
+  {
+   "id": "mind_bold",
+   "task": "mind",
+   "mode": "bold",
+   "s0": 100,
+   "n": 48,
+   "steps": 40,
+   "nc": 8,
+   "shards": 7
   }
  ]
 }
