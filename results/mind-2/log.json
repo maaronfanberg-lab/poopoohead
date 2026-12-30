@@ -1,0 +1,32 @@
+{
+ "mind_mind": {
+  "task": {
+   "id": "mind_mind",
+   "task": "mind",
+   "mode": "mind",
+   "s0": 13,
+   "n": 48,
+   "steps": 40,
+   "nc": 8,
+   "shards": 10
+  },
+  "shards": 10,
+  "missing": [],
+  "laws": 48
+ },
+ "mind_nolearn": {
+  "task": {
+   "id": "mind_nolearn",
+   "task": "mind",
+   "mode": "nolearn",
+   "s0": 13,
+   "n": 48,
+   "steps": 40,
+   "nc": 8,
+   "shards": 10
+  },
+  "shards": 10,
+  "missing": [],
+  "laws": 48
+ }
+}
