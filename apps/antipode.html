@@ -1,0 +1,124 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111111"><title>Antipode · Audio Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#101010;--panel:#1b1b1b;--line:#3a3a3a;--muted:#b6b6b6;--hi:#e4e4e4}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#eee;font:16px/1.45 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}main{max-width:760px;margin:auto;padding:24px 16px calc(50px + env(safe-area-inset-bottom))}header{margin-bottom:20px}h1{font-weight:440;font-size:clamp(32px,8vw,54px);letter-spacing:-.055em;margin:0}h2{font-size:19px;font-weight:600;margin:0 0 9px}p{margin:5px 0 12px;color:var(--muted)}.kicker{letter-spacing:.22em;text-transform:uppercase;font-size:12px;color:#bdbdbd}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;margin:12px 0}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.row>*{min-width:0}button,select,label.file{appearance:none;border:1px solid #5b5b5b;border-radius:10px;background:#222;color:#f5f5f5;font:inherit;padding:11px 12px;min-height:44px;cursor:pointer;text-align:center}button.primary{background:#ececec;color:#161616;border-color:#ececec;font-weight:650;flex:1}button.selected{background:#e5e5e5;color:#101010;border-color:#eee;font-weight:650}button:disabled{opacity:.45;cursor:default}.mode button{flex:1}.source select{flex:1;min-width:130px;text-align:left}.file{display:inline-block;position:relative}input[type=file]{position:absolute;opacity:0;inset:0;width:100%;cursor:pointer}.status{min-height:26px;font-size:14px;color:#ddd;margin-top:10px}input[type=range]{width:100%;accent-color:#e8e8e8;margin:8px 0 1px;height:30px}.sl{display:grid;grid-template-columns:1fr auto;align-items:center;padding:8px 0;border-top:1px solid #333}.sl input{grid-column:1/-1}.sl output{font-size:14px;font-variant-numeric:tabular-nums;color:#ddd}.sl span{font-weight:500}.note{font-size:14px}.chain{display:grid;grid-template-columns:1fr;gap:7px;margin:11px 0}.path{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.path span{font-size:12px;letter-spacing:.05em;color:#999;min-width:55px}.chip{border:1px solid #555;border-radius:7px;padding:5px 7px;font-size:14px}.dot{color:#999;font-size:13px}details summary{cursor:pointer;font-weight:600;font-size:17px;min-height:40px;display:flex;align-items:center}details summary:before{content:"＋";margin-right:8px}details[open] summary:before{content:"−"}.meter{height:4px;border-radius:10px;background:#444;overflow:hidden;margin:12px 0}.meter div{height:100%;background:#eee;width:0}.muted{color:#aaa;font-size:13px}.report button{flex:1}.hidden,[hidden]{display:none!important}a{color:#ddd}.footer{font-size:13px;color:#aaa;text-wrap:pretty}.result{white-space:pre-line;font-size:14px}.volume{flex:1;min-width:120px;display:flex;align-items:center;gap:6px}.volume input{height:28px;margin:0}.volume label{font-size:12px;color:#aaa}.titleRow{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.tag{font-size:11px;color:#cfcfcf;border:1px solid #555;padding:4px 7px;border-radius:999px;white-space:nowrap}.sub{font-size:14px;margin:8px 0}.stats{font-variant-numeric:tabular-nums;font-size:14px;color:#bcbcbc}.switch{margin-top:10px}.hint{font-size:13px;color:#999;margin:3px 0 0}
+</style></head><body><main>
+<header><div class="kicker">Spatial listening experiment</div><h1>Antipode</h1><p>Same sound. Same four operations. Opposite order.</p></header>
+<section class="panel"><div class="titleRow"><h2>Listen</h2><span class="tag">Bass protected</span></div>
+<div class="row source"><select id="source" aria-label="Test source"><option value="pulse">Noise & impact probe</option><option value="texture">Moving-frequency probe</option></select><label class="file">Your audio<input id="file" type="file" accept="audio/*" aria-label="Choose local audio"></label></div>
+<div class="row" style="margin-top:12px"><button id="play" class="primary">Play loop</button><button id="restart">Restart</button><div class="volume"><label for="volume">Volume</label><input id="volume" type="range" min="0" max="1" step=".01" value=".60"></div></div>
+<div class="meter" aria-hidden="true"><div id="progress"></div></div><div class="row mode" id="normal"><button data-mode="0">Original</button><button data-mode="1" class="selected">Forward</button><button data-mode="2">Reverse</button></div>
+<div class="row mode" id="blindModes" hidden><button data-blind="0">A</button><button data-blind="1">B</button></div>
+<div id="status" class="status" aria-live="polite">Preparing the same test sound for all modes…</div>
+<div class="row switch"><button id="blind">Start blind test</button><button id="save">Save comparison WAV</button></div>
+<div id="blindReport" hidden><p class="sub">Where does the sound seem to come from? Listen to A and B before revealing.</p><div class="row report"><button data-vote="0">A has more depth</button><button data-vote="1">B has more depth</button><button data-vote="2">No difference</button></div><div id="reveal" class="result" aria-live="polite" style="margin-top:10px"></div></div></section>
+<section class="panel" id="math"><div class="titleRow"><h2>The pair</h2><span class="tag">T · M · R · S</span></div><div class="chain"><div class="path"><span>Forward</span><b class="chip">Timing</b><i class="dot">›</i><b class="chip">Mix</b><i class="dot">›</i><b class="chip">Reflect</b><i class="dot">›</i><b class="chip">Shape</b></div><div class="path"><span>Reverse</span><b class="chip">Shape</b><i class="dot">›</i><b class="chip">Reflect</b><i class="dot">›</i><b class="chip">Mix</b><i class="dot">›</i><b class="chip">Timing</b></div></div><div id="stats" class="stats">Measuring signal difference…</div><p class="hint">Signal difference is not proof of perceived depth. The blind test is the important part.</p></section>
+<section class="panel"><details id="controls" open><summary>Adjust the equation</summary><p class="sub">Both chains share these values. Changes rerender the same excerpt.</p><div id="sliders"></div><div class="row"><button id="random">New combination</button><button id="reset">Reset</button></div><p class="hint">Adjust at ordinary listening volume. Timing and rotation are signed; the low-frequency band is kept outside the spatial operations.</p></details></section>
+<p class="footer">Inspired by the reversal operation in <a href="https://arxiv.org/abs/2112.06243">Dixon et al.</a>, adapted to noncommuting audio filters. This is an experimental stereo processor, not a reproduction of particle physics or calibrated 3D sound. Local audio stays on your device. The Sony receives ordinary stereo over Bluetooth.</p>
+</main><script>'use strict';
+const AntipodeDSP = (() => {
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  function rng(seed=3941){let x=seed>>>0;return()=>{x=(1664525*x+1013904223)>>>0;return x/4294967296;}}
+  function rms(pair){let s=0;for(const a of pair)for(let i=0;i<a.length;i++)s+=a[i]*a[i];return Math.sqrt(s/(pair[0].length*2));}
+  function peak(pair){let p=0;for(const a of pair)for(let i=0;i<a.length;i++)p=Math.max(p,Math.abs(a[i]));return p;}
+  function delayAt(a,i,d){let j=i-d;if(j<0)return 0;let k=Math.floor(j);return a[k]*(1-(j-k))+(a[Math.min(k+1,a.length-1)]||0)*(j-k);}
+  function biquad(a,b0,b1,b2,a1,a2){
+    let out=new Float32Array(a.length),x1=0,x2=0,y1=0,y2=0;
+    for(let i=0;i<a.length;i++){const x=a[i], y=b0*x+b1*x1+b2*x2-a1*y1-a2*y2;out[i]=y;x2=x1;x1=x;y2=y1;y1=y;}
+    return out;
+  }
+  function lowpass(a,sr,hz){
+    let w=2*Math.PI*hz/sr,c=Math.cos(w),al=Math.sin(w)/(2*Math.SQRT1_2),a0=1+al;
+    let coeff=[(1-c)/2/a0,(1-c)/a0,(1-c)/2/a0,-2*c/a0,(1-al)/a0];
+    return biquad(biquad(a,...coeff).reverse(),...coeff).reverse();
+  }
+  function peaking(a,sr,hz,db,q=1.5){if(!db)return a.slice();const A=10**(db/40),w=2*Math.PI*clamp(hz,100,sr*.43)/sr,c=Math.cos(w),al=Math.sin(w)/(2*q),a0=1+al/A;return biquad(a,(1+al*A)/a0,-2*c/a0,(1-al*A)/a0,-2*c/a0,(1-al/A)/a0);}
+  function scale(p,g){return p.map(a=>Float32Array.from(a,x=>x*g));}
+  const defaults={time:.48,angle:24,reflection:34,room:12,spectral:7,notch:7300,crossover:320};
+  function op(pair,key,p,sr){
+    const [L,R]=pair,N=L.length,a=new Float32Array(N),b=new Float32Array(N);
+    if(key==='T'){const d=p.time*sr/1000;for(let i=0;i<N;i++){a[i]=delayAt(L,i,Math.max(0,-d));b[i]=delayAt(R,i,Math.max(0,d));}return [a,b];}
+    if(key==='M'){let v=p.angle*Math.PI/180,c=Math.cos(v),s=Math.sin(v);for(let i=0;i<N;i++){a[i]=c*L[i]-s*R[i];b[i]=s*L[i]+c*R[i];}return [a,b];}
+    if(key==='R'){let g=p.reflection/100,d=p.room*sr/1000;
+      for(let i=0;i<N;i++){a[i]=L[i]+g*(.72*delayAt(R,i,d)+.38*delayAt(L,i,d*1.73));b[i]=R[i]+g*(.72*delayAt(L,i,d*1.27)-.38*delayAt(R,i,d*2.13));}return [a,b];}
+    if(key==='S')return [peaking(L,sr,p.notch,-p.spectral),peaking(R,sr,p.notch*1.26,-p.spectral)];
+    throw Error('Unknown operation '+key);
+  }
+  function fade(pair,sr){let n=Math.min(Math.round(sr*.035),Math.floor(pair[0].length/2));for(const a of pair)for(let i=0;i<n;i++){const g=(1-Math.cos(Math.PI*i/n))*.5;a[i]*=g;a[a.length-1-i]*=g;}return pair;}
+  function probe(sr=44100,kind='pulse',seconds=10){
+    const N=Math.round(sr*seconds),a=new Float32Array(N),rand=rng(kind==='pulse'?10049:8120);
+    let prev=0,lp=0;const times=kind==='pulse'?[.55,1.65,2.9,4.5,5.15,6.8,8.1,9.05]:[.6,2.1,3.6,5.4,7.1,8.5];
+    for(let i=0;i<N;i++){const t=i/sr,white=2*rand()-1;lp+=.18*(white-lp);
+      let x=0; for(const start of times){const z=t-start;if(z<0||z>.78)continue;
+        const env=Math.min(1,z/.007)*Math.exp(-z/(kind==='pulse'?.105:.24));
+        x+=env*(kind==='pulse'?(.38*(white-prev)+.22*lp):(.54*lp+.13*Math.sin(2*Math.PI*(700*z+1900*z*z))));
+        x+=.10*Math.exp(-z/.13)*Math.min(1,z/.009)*Math.sin(2*Math.PI*64*z);
+      }prev=white;a[i]=x;
+    }return fade([a,a.slice()],sr);
+  }
+  function process(src,p,sr){
+    const order=['T','M','R','S'], low=src.map(a=>lowpass(a,sr,p.crossover)),high=src.map((a,c)=>Float32Array.from(a,(x,i)=>x-low[c][i]));
+    const hr=rms(high);
+    function render(seq){let out=high;for(const k of seq)out=op(out,k,p,sr);
+      const norm=hr>1e-9?clamp(hr/Math.max(rms(out),1e-9),.25,4):1;
+      return out.map((a,c)=>Float32Array.from(a,(x,i)=>low[c][i]+x*norm));
+    }
+    const A=render(order),B=render(order.slice().reverse());
+    let output=[src.map(a=>a.slice()),A,B];let max=Math.max(...output.map(peak),1e-6);
+    // Common safety gain: all three modes retain equal bass-reference gain.
+    const common=Math.min(1,.82/max);output=output.map(pair=>fade(scale(pair,common),sr));
+    const [original,forward,reverse]=output;
+    const diff=forward.map((a,c)=>Float32Array.from(a,(x,i)=>x-reverse[c][i]));
+    const db=x=>20*Math.log10(Math.max(1e-9,x));
+    return {original,forward,reverse,metrics:{differenceDb:db(rms(diff)/Math.max(rms(forward),1e-9)),levels:output.map(r=>db(rms(r))),peak:Math.max(...output.map(peak)),common}};
+  }
+  return {defaults,probe,process,rms,peak,op,fade};
+})();
+if(typeof module!=='undefined')module.exports=AntipodeDSP;
+</script><script>
+'use strict';
+const $=id=>document.getElementById(id),D=AntipodeDSP,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+let ctx=null,master=null,sources=[],gains=[],sourceRate=44100,input=D.probe(sourceRate),buffers=null,params={...D.defaults},playing=false,offset=0,started=0,mode=1,blind=false,blindMap=[1,2],blindChoice=0,heard=new Set(),sourceName='Noise & impact probe',renderId=0,busy=false,loading=0;
+const config=[
+ ['time','Interaural timing',-1.4,1.4,.01,' ms'],['angle','Channel rotation',-40,40,1,'°'],
+ ['reflection','Early reflection level',0,65,1,'%'],['room','Reflection timing',3,35,.5,' ms'],
+ ['spectral','Asymmetric spectral notch',0,15,.5,' dB'],['notch','Notch frequency',3200,10500,100,' Hz'],
+ ['crossover','Bass protection',160,700,10,' Hz']
+];
+function setStatus(s){$('status').textContent=s;}
+function ensureCtx(){if(!ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)throw Error('Web Audio unavailable in this browser');ctx=new A();master=ctx.createGain();master.gain.value=+$('volume').value;master.connect(ctx.destination);}return ctx.resume();}
+function stopNodes(){for(let i=0;i<sources.length;i++){try{sources[i].stop();sources[i].disconnect();gains[i].disconnect()}catch{}}sources=[];gains=[];}
+function pos(){return playing&&ctx&&buffers?(offset+Math.max(0,ctx.currentTime-started))%(buffers.original[0].length/sourceRate):offset;}
+function playAt(o){if(!ctx||!buffers)return;stopNodes();const n=buffers.original[0].length,dur=n/sourceRate;offset=((o%dur)+dur)%dur;const when=ctx.currentTime+.045;started=when;
+ for(const [i,pair] of [buffers.original,buffers.forward,buffers.reverse].entries()){let b=ctx.createBuffer(2,n,sourceRate);b.copyToChannel(pair[0],0);b.copyToChannel(pair[1],1);let src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=b;src.loop=true;g.gain.value=i===mode?1:0;src.connect(g).connect(master);src.start(when,offset);sources.push(src);gains.push(g);}
+ playing=true;$('play').textContent='Pause';if(blind)heard.add(blindChoice);
+}
+function pause(){offset=pos();stopNodes();playing=false;$('play').textContent='Play loop';}
+function selectMode(i){mode=i;if(ctx&&playing)for(let n=0;n<gains.length;n++){const g=gains[n].gain;g.cancelScheduledValues(ctx.currentTime);g.setTargetAtTime(n===i?1:0,ctx.currentTime,.009);}
+ document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('selected',+b.dataset.mode===i));
+ if(blind&&playing)heard.add(blindChoice);
+}
+function meters(){if(!buffers)return;const m=buffers.metrics;$('stats').textContent='Forward vs reverse difference: '+m.differenceDb.toFixed(1)+' dB relative to forward · RMS '+m.levels[0].toFixed(1)+' / '+m.levels[1].toFixed(1)+' / '+m.levels[2].toFixed(1)+' dBFS';}
+function render({restart=false}={}){const id=++renderId;const was=playing,o=restart?0:pos();busy=true;$('play').disabled=true;$('save').disabled=true;if(was)pause();setStatus('Rendering both chains…');
+ requestAnimationFrame(()=>setTimeout(()=>{if(id!==renderId)return;try{buffers=D.process(input,params,sourceRate);offset=o;meters();setStatus(sourceName+' · '+(input[0].length/sourceRate).toFixed(1)+' s loop · ready');if(was)playAt(o);}catch(e){setStatus('Render failed: '+e.message);}finally{busy=false;$('play').disabled=false;$('save').disabled=!buffers;}},20));
+}
+function exitBlind(){blind=false;heard.clear();$('normal').hidden=false;$('blindModes').hidden=true;$('math').hidden=false;$('controls').parentElement.hidden=false;$('blindReport').hidden=true;$('blind').textContent='Start blind test';$('save').disabled=!buffers;selectMode(1);}
+function chooseBlind(i){blindChoice=i;document.querySelectorAll('[data-blind]').forEach(b=>b.classList.toggle('selected',+b.dataset.blind===i));selectMode(blindMap[i]);}
+$('play').onclick=async()=>{if(busy)return;if(playing){pause();return;}try{await ensureCtx();playAt(offset);setStatus(sourceName+' · playing loop');}catch(e){setStatus('Audio could not start: '+e.message);}};
+$('restart').onclick=()=>{offset=0;if(playing)playAt(0);};
+$('volume').oninput=()=>{if(master)master.gain.setTargetAtTime(+$('volume').value,ctx.currentTime,.02);};
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>selectMode(+b.dataset.mode));
+document.querySelectorAll('[data-blind]').forEach(b=>b.onclick=()=>chooseBlind(+b.dataset.blind));
+$('blind').onclick=()=>{if(blind){exitBlind();return;}if(busy)return;blind=true;heard.clear();blindMap=Math.random()<.5?[1,2]:[2,1];$('normal').hidden=true;$('blindModes').hidden=false;$('math').hidden=true;$('controls').parentElement.hidden=true;$('blindReport').hidden=false;$('reveal').textContent='';$('blind').textContent='End blind test';$('save').disabled=true;chooseBlind(0);};
+document.querySelectorAll('[data-vote]').forEach(b=>b.onclick=()=>{if(heard.size<2){$('reveal').textContent='Play and listen to both A and B first.';return;}const i=+b.dataset.vote;const labels={1:'Forward',2:'Reverse'};const verdict=i===2?'No difference reported.':labels[blindMap[i]]+' sounded deeper to you.';$('reveal').textContent=verdict+'\nA = '+labels[blindMap[0]]+'; B = '+labels[blindMap[1]]+'.';});
+function setSource(kind){loading++;if(blind)exitBlind();pause();sourceRate=44100;input=D.probe(sourceRate,kind);sourceName=kind==='pulse'?'Noise & impact probe':'Moving-frequency probe';$('file').value='';render({restart:true});}
+$('source').onchange=()=>setSource($('source').value);
+$('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;if(f.size>60*1024*1024){setStatus('Please choose an audio file smaller than 60 MB.');return;}const id=++loading;if(blind)exitBlind();pause();setStatus('Decoding local audio…');try{await ensureCtx();const b=await ctx.decodeAudioData(await f.arrayBuffer());if(id!==loading)return;sourceRate=b.sampleRate;const n=Math.min(b.length,Math.round(10*sourceRate));if(n<sourceRate*.1)throw Error('Recording is too short');input=D.fade([b.getChannelData(0).slice(0,n),b.getChannelData(Math.min(1,b.numberOfChannels-1)).slice(0,n)],sourceRate);sourceName=f.name;render({restart:true});}catch(e){if(id===loading)setStatus('Could not decode this file: '+e.message);}};
+for(const [key,label,min,max,step,unit] of config){const row=document.createElement('label');row.className='sl';row.innerHTML='<span>'+label+'</span><output id="o-'+key+'"></output><input aria-label="'+label+'" type="range" id="p-'+key+'" min="'+min+'" max="'+max+'" step="'+step+'">';$('sliders').appendChild(row);const i=$('p-'+key);i.value=params[key];const update=()=>{$('o-'+key).textContent=Number(i.value).toLocaleString('en-US',{maximumFractionDigits:2})+unit;params[key]=+i.value;};i.oninput=update;i.onchange=()=>{update();render();};update();}
+function applyParams(p){for(const [key] of config){$('p-'+key).value=p[key];$('p-'+key).oninput();}render();}
+$('reset').onclick=()=>applyParams(D.defaults);
+$('random').onclick=()=>applyParams({...D.defaults,time:(Math.random()-.5)*2.6,angle:Math.round((Math.random()-.5)*70),room:Math.round(6+25*Math.random()),reflection:Math.round(15+45*Math.random()),spectral:3+Math.round(10*Math.random()),notch:Math.round((4200+4300*Math.random())/100)*100,crossover:params.crossover});
+function wav(pairs,sr){const gap=Math.round(sr*.5),n=pairs.reduce((s,p)=>s+p[0].length,0)+gap*(pairs.length-1),buf=new ArrayBuffer(44+n*4),v=new DataView(buf);let w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};w(0,'RIFF');v.setUint32(4,36+n*4,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,sr,true);v.setUint32(28,sr*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*4,true);let ix=44;for(const p of pairs){for(let i=0;i<p[0].length;i++)for(const a of p){v.setInt16(ix,Math.round(clamp(a[i],-1,1)*32767),true);ix+=2;}ix+=gap*4;}return new Blob([buf],{type:'audio/wav'});}
+$('save').onclick=()=>{if(!buffers||blind)return;const file=wav([buffers.original,buffers.forward,buffers.reverse],sourceRate);const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='Antipode-original-forward-reverse.wav';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);};
+function progress(){if(buffers){const d=buffers.original[0].length/sourceRate;$('progress').style.width=(100*(pos()%d)/d)+'%';}requestAnimationFrame(progress);}
+render({restart:true});progress();
+</script></body></html>
