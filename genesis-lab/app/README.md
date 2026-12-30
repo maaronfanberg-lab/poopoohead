@@ -47,4 +47,14 @@ Forty moves per journey, eight children per move, two starts per child. Novelty 
 Against random wandering the judgement won 12 of 12 journeys (gain in novelty 1.96, 95% interval 1.65 to 2.33).
 The first form of learning, a tally of gains per kind of change, did not help: over 48 fresh journeys it gained 0.02 (interval -0.19 to 0.21) and won 26 of 48.
 
+The second form starts from what 41,461 tested children showed and updates the chance that each kind of change gives the best child. It was tried with one change at a time and with one to three, on 48 fresh journeys each.
+
+| 48 journeys each | Mean novelty | Rarer than | Different forms (Vendi) |
+|---|---|---|---|
+| no learning | 4.78 | 87.9% | 10.1 |
+| learning, one change at a time | 4.88 | 87.9% | 9.9 |
+| learning, one to three changes at once | 4.88 | 89.3% | 11.5 |
+
+Learning gave no proven gain in novelty (0.10, interval -0.09 to 0.27, 31 of 48 for the last row). One to three changes at once gave more varied journeys (1.36 more forms, interval 0.51 to 2.21, 33 of 48). The app uses the last row. The gain in variety may come from the larger changes alone; that was not tested separately.
+
 Browser checks used Chromium at phone sizes. The app was not run on an iPhone before release, so its speed there is unmeasured.

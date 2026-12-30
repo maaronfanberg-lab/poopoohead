@@ -4,7 +4,7 @@ const KINDS=[...MUT,'cross'];
 // how often a kind of change gave the best child of its batch in 100 test journeys (41,461 children): where it starts from
 const PRIOR={cross:.121,'cell+':.191,dimN:.124,coef:.187,'cell-':.147,edgeT:.14,lock:.162,comp:.122,'edge-':.122,'edge+':.141,'tri+':.117,twist:.108,mech:.101,breath:.119,regrow:.094,'tri-':.118,replace:.105,reindex:.101,memory:.07};
 class Mind{
-  constructor(o={}){this.r=o.rnd||new Rnd(Math.floor(Math.random()*4e9));this.mode=o.mode||'mind';this.ops=o.ops||{};this.mem=o.mem||[];this.elite=o.elite||[];this.bored=o.bored||0;this.step=o.step||0;for(const k of[...KINDS,'x1','x2','x3'])this.ops[k]??=[0,0];} // tries, summed gain, summed gain squared
+  constructor(o={}){this.r=o.rnd||new Rnd(Math.floor(Math.random()*4e9));this.mode=o.mode||'bold';this.ops=o.ops||{};this.mem=o.mem||[];this.elite=o.elite||[];this.bored=o.bored||0;this.step=o.step||0;for(const k of[...KINDS,'x1','x2','x3'])this.ops[k]??=[0,0];} // tries, summed gain, summed gain squared
   // chance that a kind of change gives the best child: its own record on top of what the tests taught, worth 40 tries
   worth(k){const[n,s]=this.ops[k];return(s+40*PRIOR[k])/(n+40);}
   // how many changes at once: its own record on top of an even start, worth 16 tries
