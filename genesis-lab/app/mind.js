@@ -7,10 +7,10 @@ class Mind{
   worth(k){const[n,s]=this.ops[k];let N=0;for(const q of KINDS)N+=this.ops[q][0];return(s+.6)/(n+2)+.35*Math.sqrt(Math.log(2+N)/(1+n));}
   pick(){if(this.mode!=='mind')return this.r.pick(KINDS);const w=KINDS.map(k=>this.worth(k)**2),s=w.reduce((a,b)=>a+b,0);return this.r.pick(KINDS,w.map(x=>x/s));}
   static fits(g){return g.edges.length<=12&&g.tri.length<=6&&g.cells.some(c=>c.H0)&&compile(g).nI<=170;}
-  propose(parent){const base=this.wide&&this.elite.length>2&&this.r.random()<.15?this.elite[this.r.int(this.elite.length)]:parent,p0=JSON.stringify(base);
-    for(let i=0;i<40;i++){const kind=this.pick();let g;if(kind==='cross')g=crossover(base,genome(MAP.seed[this.r.int(MAP.n)]),this.r);else{const[h,,ok]=mutate(base,this.r,kind);if(!ok)continue;g=h;}fixSig(g);if(JSON.stringify(g)===p0||!Mind.fits(g))continue;return{g,kind,from:base===parent?'here':'before'};}return{g:genome(33000000+this.r.int(400000000)),kind:'fresh',from:'here'};}
+  propose(parent){const old=this.wide&&this.elite.length>2&&this.r.random()<.15,base=clone(old?this.elite[this.r.int(this.elite.length)]:parent);delete base._s;const p0=JSON.stringify(base);
+    for(let i=0;i<40;i++){const kind=this.pick();let g;if(kind==='cross')g=crossover(base,genome(MAP.seed[this.r.int(MAP.n)]),this.r);else{const[h,,ok]=mutate(base,this.r,kind);if(!ok)continue;g=h;}fixSig(g);if(JSON.stringify(g)===p0||!Mind.fits(g))continue;return{g,kind,from:old?'before':'here'};}return{g:genome(33000000+this.r.int(400000000)),kind:'fresh',from:'here'};}
   // what one law is worth, from the features of its runs (null = came to rest)
-  judge(F){if(F.some(f=>!f))return null;const Z=F.map(zscore),z=new Float32Array(37);for(const q of Z)for(let i=0;i<37;i++)z[i]+=q[i]/Z.length;let s=0;for(const q of Z)s+=zdist(q,z)**2;s=Math.sqrt(s/Z.length);const l=locate(z,this.mem),pub=locate(z);return{z,scatter:s,nov:l.nov,score:l.nov-s,pct:pub.pct,x:pub.x,y:pub.y,known:pub.nov};}
+  judge(F){if(F.some(f=>!f))return null;const Z=F.map(zscore),z=new Float32Array(37);for(const q of Z)for(let i=0;i<37;i++)z[i]+=q[i]/Z.length;let s=0;for(const q of Z)s+=zdist(q,z)**2;s=Math.sqrt(s/Z.length);const l=locate(z,this.mem),pub=locate(z);return{z,scatter:s,nov:l.nov,score:l.nov-s,pct:pub.pct,x:pub.x,y:pub.y,near:pub.near,known:pub.nov};}
   learn(kind,child,parent){const o=this.ops[kind];if(!o)return;const g=child&&parent?Math.max(0,Math.min(3,child.score-parent.score)):0;o[0]++;o[1]+=g;o[2]+=g*g;}
   // choose where to go. C: candidates {g,kind,j}. now: judgement of the present law
   choose(C,now){const L=C.filter(c=>c.j&&(!now||zdist(c.j.z,now.z)>1));if(!L.length)return null;if(this.mode==='drift')return L[this.r.int(L.length)];let b=L[0];for(const c of L)if(c.j.score>b.j.score)b=c;return b;}
