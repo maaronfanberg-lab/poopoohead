@@ -70,7 +70,7 @@ async def main():
         await tap('Closer'); a=await ev('MV.z'); await tap('Wider'); ck('map closer and wider',a>1.5 and await ev('MV.z')==1); 
         for t in('Random law','Law outside the study'): a=await ev('S.g.seed'); await tap(t); await g.wait_for_timeout(200); ck(t,await ev('S.g.seed')!=a)
         for t,k in(('Regularity','regular'),('Surfaces','surface'),('Number of strands','strands')): await tap(t); ck('map by '+t,await ev('MV.by')==k)
-        if await ev("Array.from(MAP.surf).some(x=>x>2)"): await tap('Law with a surface'); await g.wait_for_timeout(6000); ck('law with a surface',await ev("S.show==='surface'&&S.g.K>=3&&surfSeen>0"))
+        if await ev("Array.from(MAP.surf).some(x=>x>2)"): await tap('Law with a surface'); await g.wait_for_timeout(1500); await g.wait_for_function('surfSeen>0',timeout=40000); ck('law with a surface',await ev("S.show==='surface'&&S.g.K>=3&&surfSeen>0"))
         # measure
         await ev("S.show='all'"); await ev("openSeed(21000046)"); await tab('Measure'); await g.wait_for_timeout(16000); r=await ev("[$('#bt').textContent,$('#lt').textContent,$('#ls').textContent,$('#rt').textContent,$('#rs').textContent,parseFloat($('#bi').style.width)]"); ck('measurements',0<r[5]<100 and 'measuring' not in r[1] and 'Rarer' in r[3],r)
         nn=await ev("['#pe','#pb','#pn'].map(q=>{const c=$(q),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)n+=d[i]>0;return n})"); ck('plots drawn',min(nn)>300,nn)

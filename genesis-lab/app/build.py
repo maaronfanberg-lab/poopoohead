@@ -1,5 +1,5 @@
 import base64,json,re,os; H='/home/claude/app/'; R=lambda f:open(H+f).read(); strip=lambda s:re.sub(r"\nif\(typeof module!=='undefined'\)module\.exports=[^\n]*","",'\n'+s)
-core=strip(R('engine.js'))+strip(R('genome.js')); data=json.load(open(H+'data.json')); data['simd']=base64.b64encode(open(H+'genesis-simd.wasm','rb').read()).decode(); data['plain']=base64.b64encode(open(H+'genesis-plain.wasm','rb').read()).decode()
+core=strip(R('engine.js'))+strip(R('genome.js'))+strip(R('grow.js')); data=json.load(open(H+'data.json')); data['simd']=base64.b64encode(open(H+'genesis-simd.wasm','rb').read()).decode(); data['plain']=base64.b64encode(open(H+'genesis-plain.wasm','rb').read()).decode()
 esc=lambda s:s.replace('</script','<\\/script'); s=R('app.html')
-for k,v in dict(CORE=core+'\nconst CORE='+json.dumps(core)+',WORKER='+json.dumps(R('worker.js'))+';',LAW=strip(R('law.js')),RENDER=strip(R('render.js')),DATA='const DATA='+json.dumps(data,separators=(',',':'))+';',APP=R('app.js')).items(): t='/*@%s@*/'%k; assert s.count(t)==1; s=s.replace(t,esc(v))
+for k,v in dict(CORE=core+'\nconst CORE='+json.dumps(core)+',WORKER='+json.dumps(R('worker.js'))+';',LAW=strip(R('law.js')),RENDER=strip(R('render.js')),DATA='const DATA='+json.dumps(data,separators=(',',':'))+';\n'+strip(R('known.js'))+strip(R('mind.js')),APP=R('app.js')).items(): t='/*@%s@*/'%k; assert s.count(t)==1; s=s.replace(t,esc(v))
 open(H+'genesis-live.html','w').write(s); print(len(s)//1024,'KB')
