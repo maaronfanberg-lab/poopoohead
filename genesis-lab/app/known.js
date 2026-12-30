@@ -1,0 +1,9 @@
+// What the study knows: the 8,705 living laws with their form features, and how new a form is compared with them. No page access, so tests can use it.
+const b64=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;};
+const MAP=(()=>{const u=b64(DATA.bin),n=DATA.n,f=37;let k=0;const seed=new Int32Array(n);let s=DATA.s0;for(let i=0;i<n;i++){s+=u[k++];seed[i]=s;}const x=new Float32Array(n),y=new Float32Array(n);for(let i=0;i<n;i++){x[i]=(u[k]+256*u[k+1])/65535;y[i]=(u[k+2]+256*u[k+3])/65535;k+=4;}const K=u.subarray(k,k+=n),reg=u.subarray(k,k+=n),surf=u.subarray(k,k+=n),Z=new Int8Array(u.buffer,u.byteOffset+k,n*f);return{n,seed,x,y,K,reg,surf,Z};})();
+const zscore=f=>{const z=new Float32Array(37);for(let i=0;i<37;i++)z[i]=Math.max(-4,Math.min(4,(f[i]-DATA.mu[i])/DATA.sc[i]));return z;};
+// novelty = mean distance to the ten nearest known forms (the paper's measure); place = weighted position of the nearest ones
+function locate(z,extra=[]){const best=[];const add=(d,i)=>{if(best.length<11||d<best[best.length-1][0]){let k=best.length;while(k>0&&best[k-1][0]>d)k--;best.splice(k,0,[d,i]);if(best.length>11)best.pop();}};for(let i=0;i<MAP.n;i++){let d=0;const o=i*37;for(let k=0;k<37;k++){const q=MAP.Z[o+k]/31-z[k];d+=q*q;}add(d,i);}for(const e of extra){let d=0;for(let k=0;k<37;k++)d+=(e[k]-z[k])**2;add(d,-1);}
+  const B=best.filter(b=>b[0]>.02).slice(0,10),nov=B.reduce((s,b)=>s+Math.sqrt(b[0]),0)/B.length;let w=0,x=0,y=0;for(const[d,i]of best.slice(0,6)){if(i<0)continue;const q=1/(d*d+1e-4);w+=q;x+=q*MAP.x[i];y+=q*MAP.y[i];}let p=0;while(p<100&&DATA.nq[p]<nov)p++;const nr=best.find(b=>b[1]>=0);return{nov,pct:p,x:w?x/w:.5,y:w?y/w:.5,near:nr?MAP.seed[nr[1]]:0};}
+const zdist=(a,b)=>{let s=0;for(let i=0;i<37;i++)s+=(a[i]-b[i])**2;return Math.sqrt(s);};
+if(typeof module!=='undefined')module.exports={b64,MAP,zscore,locate,zdist};

@@ -87,6 +87,10 @@ def t_sobolrows(a,sh,ns,p):
     X=np.concatenate(rows); J=list(range(len(X)))[sh::ns]; Y=np.array(p.map(w_gain,[(s,a['o'],np.exp((X[j][:k]-.5)*2*np.log(3)),int(1+X[j][k]*1e6)) for j in J],chunksize=1),np.float32)
     I=[has_noise(g),any(c.get('X') is not None for c in g['cells']),any(c['ze']>0 for c in g['cells']),len(g['tri'])>0,sum(e['mode'] for e in g['edges']),sum(1-e['mode'] for e in g['edges']),g['comp']!='none',any(c['Y'] is not None for c in g['cells']),any(c['F'] is not None for c in g['cells'])]
     return dict(seed=J,Y=Y,I=np.array([I]*len(J)))
+def w_mind(a):
+    """one journey of the phone app's autonomous mode, run with node on the app's own files"""
+    import subprocess; d=os.path.join(HERE,'..','app','test','mind_run.js'); r=subprocess.run(['node',d,a[0],str(a[1]),str(a[2]),str(a[3])],capture_output=True,text=True); return r.stdout if r.returncode==0 else 'ERR '+r.stderr[-400:]
+def t_mind(a,sh,ns,p): L=rng_(a,sh,ns); return dict(seed=L,J=np.array(p.map(w_mind,[(a['mode'],s,a['steps'],a['nc']) for s in L],chunksize=1)))
 AB=['TRANS','EXCH','DIFF','TRI','PUMP','COMP','CAS','DEPH','DRIVE','MEM','PLAS','SWIT','NOISE','LAB','NONC','TWIST','BREATH']
 def w_abl(a):
     s,o=a; g=genome2(s,prior(o)); c=compile_g(g); y=start(g,s,c); f=lambda **k:views(simulate(g,T=240,Ttr=80,seed=s,comp=c,**{'y0':y,**k})['X'])[[0,2]]; r=np.random.default_rng(s); return np.array([f(),f(y0=y*(1+1e-4*r.normal(size=len(y))))]+[f(mask=ALL&~MASKS[m]) for m in AB])

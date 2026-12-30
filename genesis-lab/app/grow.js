@@ -1,0 +1,4 @@
+// Grow a law the way the paper measured it: 80 time units to settle, 240 to draw. A generator, so that a phone can do other things in between.
+function*grow(EN,c,start,mask,ms){const r=EN.live(c,BigInt(start),EN.start(c,BigInt(start),c.sig)),K=c.K;r.set(mask??ALL,ms??Array(12).fill(1));const P=[];for(let q=0;q<4&&!r.bad;q++){r.run(800,4000);yield;}for(let q=0;q<12&&!r.bad;q++){P.push(r.run(800,2));yield;}
+  const n0=P.reduce((s,p)=>s+p.length,0),X=new Float32Array(n0);let k=0;for(const p of P){X.set(p,k);k+=p.length;}const n=X.length/3/K,bad=r.bad;r.free();let f=null;if(!bad&&n===4800){const m=new Float64Array(3*K);let v=0;for(let i=n>>1;i<n;i++)for(let j=0;j<3*K;j++)m[j]+=X[i*3*K+j]*2/n;for(let i=n>>1;i<n;i++)for(let j=0;j<3*K;j++)v+=(X[i*3*K+j]-m[j])**2*2/n;if(Math.sqrt(v)>.01)f=EN.features(X,n,K);}return{X,f,bad,n,K};}
+if(typeof module!=='undefined')module.exports={grow};

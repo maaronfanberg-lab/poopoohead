@@ -18,6 +18,8 @@ class Live{
   free(){this.E.x.lv_del(this.p);this.E.x.g_free(this.buf);this.p=0;}
   set(mask,ms){this.E.x.lv_set(this.p,mask,this.E.put(Float64Array,ms));this.E.done();}
   load(c,carry){if(c.K!==this.c.K){this.E.x.g_free(this.buf);this.buf=this.E.x.g_malloc(this.cap*c.K*12+16);}this.E.x.lv_load(this.p,this.E.put(Int32Array,c.G),this.E.put(Float64Array,c.D),carry);this.E.done();this.c=c;this.bad=false;}
+  blend(c,units){const ok=this.E.x.lv_blend(this.p,this.E.put(Int32Array,c.G),this.E.put(Float64Array,c.D),units);this.E.done();if(ok)this.c=c;return!!ok;}
+  get theta(){return this.E.x.lv_theta(this.p);}
   run(n,ev){const r=this.E.x.lv_run(this.p,n,ev,this.buf);if(r<0){this.bad=true;return new Float32Array(0);}return this.E.f32(this.buf,r*this.c.K*3).slice();}
   get time(){return this.E.x.lv_time(this.p)*.025;}
   state(){const d=this.E.room(8);const q=this.E.x.lv_state(this.p,d);const n=this.E.i32(d,1)[0];const o=this.E.f64(q,n).slice();this.E.done();return o;}

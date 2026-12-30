@@ -106,4 +106,4 @@ function crossover(a0,b0,r){const b=clone(b0),g=clone(a0),K=g.K,f=i=>i%K,take=ra
   const h=clone(g),fl=e=>!e?null:[e[0],e[0]==='LAB'?[e[1][0]%h.nB,...e[1].slice(1)]:e[1],e[2].map(fl)],kill=e=>!e||leaves(e).some(l=>l[0]==='LAB')?null:e,q=h.nB===0?kill:fl;for(const c of h.cells)for(const n of SLOTS)c[n]=q(c[n]);for(const e of h.edges)e.g=q(e.g);return fix(h);}
 // signs of the starting eigenvalues, kept valid after a change of size (as in the paper's evolution runs)
 function fixSig(g){if(g.sig&&g.sig.length){const L=g.sig;g.sig=range(g.K).map(i=>Math.max(1,Math.min(g.N-1,L[i%L.length])));}return g;}
-if(typeof module!=='undefined')module.exports={Rnd,genome,compile,mutate,crossover,fixSig,bound,roots,leaves,hasNoise,MUT,MASKS,ALL,SIG,OP,clone,skey};
+if(typeof module!=='undefined')module.exports={range,Rnd,genome,compile,mutate,crossover,fixSig,bound,roots,leaves,hasNoise,MUT,MASKS,ALL,SIG,OP,clone,skey};
