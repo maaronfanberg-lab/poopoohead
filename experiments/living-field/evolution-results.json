@@ -1,0 +1,920 @@
+{
+  "description": "Novelty search with monaural temporal modulation and envelope correlation only, not a psychoacoustically validated novelty score. Gain, spectral tilt, and width negative controls. Two training and two untouched holdout seeds. All sounds procedural nonmusical.",
+  "candidates_evaluated": 30,
+  "generations": 3,
+  "training_seeds": [
+    101,
+    202
+  ],
+  "holdout_seeds": [
+    303,
+    404
+  ],
+  "negative_control_max": 0.21374194552656178,
+  "training_threshold": 1.571512208536515,
+  "gen_best": {
+    "0": 4.400149894779506,
+    "1": 4.574580491384073,
+    "2": 4.712781296383246
+  },
+  "candidates": [
+    {
+      "genome": {
+        "id": "W00",
+        "generation": 0,
+        "parent": null,
+        "layout_seed": 86262,
+        "walls": 0,
+        "gap": 8,
+        "obstacles": 4,
+        "absorption": 0.0714,
+        "loss": 0.00082,
+        "speed": 309,
+        "layout": 2,
+        "coupling": 0.52,
+        "memory": 0.285,
+        "burst": 2.288
+      },
+      "training_score": 2.2413600005302317,
+      "training_baseline": [
+        3.8590202434821848,
+        3.897845350128409
+      ],
+      "training_within": 1.7217315569873952
+    },
+    {
+      "genome": {
+        "id": "W01",
+        "generation": 0,
+        "parent": null,
+        "layout_seed": 65706,
+        "walls": 2,
+        "gap": 3,
+        "obstacles": 2,
+        "absorption": 0.0733,
+        "loss": 0.00079,
+        "speed": 307,
+        "layout": 0,
+        "coupling": 0.914,
+        "memory": 0.743,
+        "burst": 1.119
+      },
+      "training_score": 1.252811165693381,
+      "training_baseline": [
+        1.968808041878011,
+        1.970180573433045
+      ],
+      "training_within": 1.5178588364473968
+    },
+    {
+      "genome": {
+        "id": "W02",
+        "generation": 0,
+        "parent": null,
+        "layout_seed": 70595,
+        "walls": 1,
+        "gap": 4,
+        "obstacles": 3,
+        "absorption": 0.1272,
+        "loss": 0.00514,
+        "speed": 353,
+        "layout": 2,
+        "coupling": 0.688,
+        "memory": 0.298,
+        "burst": 2.195
+      },
+      "training_score": 1.7101046285165442,
+      "training_baseline": [
+        3.1768422911983203,
+        3.043257588840957
+      ],
+      "training_within": 1.7795739150071046
+    },
+    {
+      "genome": {
+        "id": "W03",
+        "generation": 0,
+        "parent": null,
+        "layout_seed": 78738,
+        "walls": 2,
+        "gap": 13,
+        "obstacles": 5,
+        "absorption": 0.0986,
+        "loss": 0.00237,
+        "speed": 335,
+        "layout": 1,
+        "coupling": 0.13,
+        "memory": 0.345,
+        "burst": 2.351
+      },
+      "training_score": 2.941353906499956,
+      "training_baseline": [
+        5.854333062715675,
+        6.331497610699582
+      ],
+      "training_within": 1.9903531668795338
+    },
+    {
+      "genome": {
+        "id": "W04",
+        "generation": 0,
+        "parent": null,
+        "layout_seed": 28320,
+        "walls": 4,
+        "gap": 5,
+        "obstacles": 2,
+        "absorption": 0.1363,
+        "loss": 0.00071,
+        "speed": 358,
+        "layout": 1,
+        "coupling": 0.095,
+        "memory": 0.717,
+        "burst": 1.029
+      },
+      "training_score": 2.7763943507786806,
+      "training_baseline": [
+        5.553907791491076,
+        6.167328002537693
+      ],
+      "training_within": 2.0004030731201428
+    },
+    {
+      "genome": {
+        "id": "W05",
+        "generation": 0,
+        "parent": null,
+        "layout_seed": 56615,
+        "walls": 3,
+        "gap": 13,
+        "obstacles": 5,
+        "absorption": 0.0626,
+        "loss": 0.00333,
+        "speed": 344,
+        "layout": 1,
+        "coupling": 0.694,
+        "memory": 0.426,
+        "burst": 1.505
+      },
+      "training_score": 1.6063133380773917,
+      "training_baseline": [
+        3.1325331438823327,
+        2.7082787872228264
+      ],
+      "training_within": 1.6860214772694258
+    },
+    {
+      "genome": {
+        "id": "W06",
+        "generation": 0,
+        "parent": null,
+        "layout_seed": 24420,
+        "walls": 4,
+        "gap": 7,
+        "obstacles": 1,
+        "absorption": 0.0665,
+        "loss": 0.00403,
+        "speed": 319,
+        "layout": 1,
+        "coupling": 0.33,
+        "memory": 0.263,
+        "burst": 0.511
+      },
+      "training_score": 4.400149894779506,
+      "training_baseline": [
+        6.914889279036656,
+        7.356041804817422
+      ],
+      "training_within": 1.5121354387164996
+    },
+    {
+      "genome": {
+        "id": "W07",
+        "generation": 0,
+        "parent": null,
+        "layout_seed": 42004,
+        "walls": 2,
+        "gap": 8,
+        "obstacles": 0,
+        "absorption": 0.1528,
+        "loss": 0.00317,
+        "speed": 357,
+        "layout": 1,
+        "coupling": 0.695,
+        "memory": 0.848,
+        "burst": 1.421
+      },
+      "training_score": 0.8672534241726373,
+      "training_baseline": [
+        2.2094589745414916,
+        1.863936644567574
+      ],
+      "training_within": 2.14924103222282
+    },
+    {
+      "genome": {
+        "id": "W08",
+        "generation": 0,
+        "parent": null,
+        "layout_seed": 25969,
+        "walls": 1,
+        "gap": 7,
+        "obstacles": 5,
+        "absorption": 0.0194,
+        "loss": 0.00103,
+        "speed": 348,
+        "layout": 2,
+        "coupling": 0.36,
+        "memory": 0.315,
+        "burst": 1.581
+      },
+      "training_score": 2.0884305093490334,
+      "training_baseline": [
+        4.117676706616455,
+        4.6555760999645495
+      ],
+      "training_within": 1.9716608659868409
+    },
+    {
+      "genome": {
+        "id": "W09",
+        "generation": 0,
+        "parent": null,
+        "layout_seed": 38490,
+        "walls": 1,
+        "gap": 5,
+        "obstacles": 0,
+        "absorption": 0.063,
+        "loss": 0.00397,
+        "speed": 307,
+        "layout": 1,
+        "coupling": 0.549,
+        "memory": 0.962,
+        "burst": 1.864
+      },
+      "training_score": 1.0818981137214159,
+      "training_baseline": [
+        2.622612312014511,
+        2.6588078948806273
+      ],
+      "training_within": 2.424084374260978
+    },
+    {
+      "genome": {
+        "id": "W10",
+        "generation": 0,
+        "parent": null,
+        "layout_seed": 73660,
+        "walls": 2,
+        "gap": 6,
+        "obstacles": 5,
+        "absorption": 0.1215,
+        "loss": 0.00555,
+        "speed": 354,
+        "layout": 1,
+        "coupling": 0.981,
+        "memory": 0.531,
+        "burst": 2.279
+      },
+      "training_score": 2.227148333205363,
+      "training_baseline": [
+        4.184957497312621,
+        3.499990795853978
+      ],
+      "training_within": 1.2991785666232272
+    },
+    {
+      "genome": {
+        "id": "W11",
+        "generation": 0,
+        "parent": null,
+        "layout_seed": 15972,
+        "walls": 1,
+        "gap": 9,
+        "obstacles": 2,
+        "absorption": 0.0799,
+        "loss": 0.00473,
+        "speed": 330,
+        "layout": 2,
+        "coupling": 0.97,
+        "memory": 0.349,
+        "burst": 1.728
+      },
+      "training_score": 1.7006811639971777,
+      "training_baseline": [
+        3.5226683757254236,
+        2.6726412120496557
+      ],
+      "training_within": 1.295193438420638
+    },
+    {
+      "genome": {
+        "id": "W12",
+        "generation": 1,
+        "parent": "W06",
+        "layout_seed": 24420,
+        "walls": 4,
+        "gap": 8,
+        "obstacles": 1,
+        "absorption": 0.01494,
+        "loss": 0.00403,
+        "speed": 319,
+        "layout": 1,
+        "coupling": 0.53625,
+        "memory": 0.26989,
+        "burst": 0.511
+      },
+      "training_score": 3.7286786222385078,
+      "training_baseline": [
+        6.509570205190092,
+        6.91092356519982
+      ],
+      "training_within": 1.7458115500665163
+    },
+    {
+      "genome": {
+        "id": "W13",
+        "generation": 1,
+        "parent": "W03",
+        "layout_seed": 57492,
+        "walls": 2,
+        "gap": 13,
+        "obstacles": 5,
+        "absorption": 0.0986,
+        "loss": 0.00277,
+        "speed": 349,
+        "layout": 1,
+        "coupling": 0.02,
+        "memory": 0.56592,
+        "burst": 2.351
+      },
+      "training_score": 3.099238029272779,
+      "training_baseline": [
+        6.210617927873344,
+        6.768831970407169
+      ],
+      "training_within": 2.0039176949989335
+    },
+    {
+      "genome": {
+        "id": "W14",
+        "generation": 1,
+        "parent": "W04",
+        "layout_seed": 28320,
+        "walls": 4,
+        "gap": 5,
+        "obstacles": 2,
+        "absorption": 0.11794,
+        "loss": 0.0003,
+        "speed": 370,
+        "layout": 1,
+        "coupling": 0.02,
+        "memory": 0.54418,
+        "burst": 1.029
+      },
+      "training_score": 3.2955705942808327,
+      "training_baseline": [
+        6.161581586522987,
+        6.782346958459667
+      ],
+      "training_within": 1.8696554694400596
+    },
+    {
+      "genome": {
+        "id": "W15",
+        "generation": 1,
+        "parent": "W00",
+        "layout_seed": 86262,
+        "walls": 0,
+        "gap": 11,
+        "obstacles": 6,
+        "absorption": 0.0714,
+        "loss": 0.0011,
+        "speed": 309,
+        "layout": 2,
+        "coupling": 0.56081,
+        "memory": 0.285,
+        "burst": 2.48964
+      },
+      "training_score": 2.2667596052310675,
+      "training_baseline": [
+        3.8979164490860256,
+        3.7927033619697625
+      ],
+      "training_within": 1.6731828788625094
+    },
+    {
+      "genome": {
+        "id": "W16",
+        "generation": 1,
+        "parent": "W06",
+        "layout_seed": 24420,
+        "walls": 4,
+        "gap": 10,
+        "obstacles": 1,
+        "absorption": 0.0665,
+        "loss": 0.00513,
+        "speed": 300,
+        "layout": 1,
+        "coupling": 0.39418,
+        "memory": 0.263,
+        "burst": 0.46076
+      },
+      "training_score": 4.574580491384073,
+      "training_baseline": [
+        7.189009091143041,
+        7.715391101752033
+      ],
+      "training_within": 1.5554940982084484,
+      "holdout": {
+        "baseline_distance": [
+          7.0854197410115445,
+          5.8668698619341955
+        ],
+        "within": 1.6835290558987779,
+        "score": 3.0361305534101413
+      }
+    },
+    {
+      "genome": {
+        "id": "W17",
+        "generation": 1,
+        "parent": "W03",
+        "layout_seed": 78738,
+        "walls": 2,
+        "gap": 11,
+        "obstacles": 5,
+        "absorption": 0.08747,
+        "loss": 0.00237,
+        "speed": 335,
+        "layout": 1,
+        "coupling": 0.02,
+        "memory": 0.345,
+        "burst": 1.80807
+      },
+      "training_score": 3.569679390211206,
+      "training_baseline": [
+        6.527644677168713,
+        6.896654809536715
+      ],
+      "training_within": 1.828636122075516
+    },
+    {
+      "genome": {
+        "id": "W18",
+        "generation": 1,
+        "parent": "W04",
+        "layout_seed": 28320,
+        "walls": 4,
+        "gap": 5,
+        "obstacles": 1,
+        "absorption": 0.16233,
+        "loss": 0.00198,
+        "speed": 358,
+        "layout": 2,
+        "coupling": 0.095,
+        "memory": 0.717,
+        "burst": 0.35
+      },
+      "training_score": 4.531762726363076,
+      "training_baseline": [
+        7.479169887964439,
+        7.992532467289223
+      ],
+      "training_within": 1.6503886764536715
+    },
+    {
+      "genome": {
+        "id": "W19",
+        "generation": 1,
+        "parent": "W00",
+        "layout_seed": 74718,
+        "walls": 0,
+        "gap": 10,
+        "obstacles": 4,
+        "absorption": 0.0714,
+        "loss": 0.00109,
+        "speed": 324,
+        "layout": 2,
+        "coupling": 0.71871,
+        "memory": 0.37257,
+        "burst": 2.288
+      },
+      "training_score": 1.7596874210064886,
+      "training_baseline": [
+        3.049175184444017,
+        2.9623804986138795
+      ],
+      "training_within": 1.683469724935288
+    },
+    {
+      "genome": {
+        "id": "W20",
+        "generation": 1,
+        "parent": "W06",
+        "layout_seed": 38851,
+        "walls": 4,
+        "gap": 10,
+        "obstacles": 1,
+        "absorption": 0.0665,
+        "loss": 0.00403,
+        "speed": 321,
+        "layout": 1,
+        "coupling": 0.33,
+        "memory": 0.263,
+        "burst": 0.511
+      },
+      "training_score": 4.386343755091299,
+      "training_baseline": [
+        6.893192761963878,
+        7.373410730033168
+      ],
+      "training_within": 1.5088625544106415
+    },
+    {
+      "genome": {
+        "id": "W21",
+        "generation": 1,
+        "parent": "W03",
+        "layout_seed": 78738,
+        "walls": 3,
+        "gap": 13,
+        "obstacles": 6,
+        "absorption": 0.0986,
+        "loss": 0.00237,
+        "speed": 347,
+        "layout": 1,
+        "coupling": 0.06021,
+        "memory": 0.345,
+        "burst": 2.10384
+      },
+      "training_score": 3.4255908511888165,
+      "training_baseline": [
+        6.369812382304468,
+        6.364412079370556
+      ],
+      "training_within": 1.8579019958445568
+    },
+    {
+      "genome": {
+        "id": "W22",
+        "generation": 1,
+        "parent": "W04",
+        "layout_seed": 28320,
+        "walls": 4,
+        "gap": 5,
+        "obstacles": 0,
+        "absorption": 0.1363,
+        "loss": 0.00071,
+        "speed": 333,
+        "layout": 2,
+        "coupling": 0.58388,
+        "memory": 0.717,
+        "burst": 1.029
+      },
+      "training_score": 1.5548403196357523,
+      "training_baseline": [
+        2.994205995148031,
+        3.4714000203882147
+      ],
+      "training_within": 1.9257321522569433
+    },
+    {
+      "genome": {
+        "id": "W23",
+        "generation": 1,
+        "parent": "W00",
+        "layout_seed": 86262,
+        "walls": 1,
+        "gap": 4,
+        "obstacles": 4,
+        "absorption": 0.06664,
+        "loss": 0.00082,
+        "speed": 327,
+        "layout": 2,
+        "coupling": 0.70044,
+        "memory": 0.285,
+        "burst": 2.31409
+      },
+      "training_score": 1.9903544611891304,
+      "training_baseline": [
+        3.209704813894789,
+        3.256084604157724
+      ],
+      "training_within": 1.6126297483600793
+    },
+    {
+      "genome": {
+        "id": "W24",
+        "generation": 2,
+        "parent": "W16",
+        "layout_seed": 24420,
+        "walls": 3,
+        "gap": 10,
+        "obstacles": 0,
+        "absorption": 0.06083,
+        "loss": 0.00513,
+        "speed": 300,
+        "layout": 1,
+        "coupling": 0.4632,
+        "memory": 0.18551,
+        "burst": 1.12464
+      },
+      "training_score": 3.002074173387727,
+      "training_baseline": [
+        4.7177962144109795,
+        4.955996278777139
+      ],
+      "training_within": 1.4644356124437978
+    },
+    {
+      "genome": {
+        "id": "W25",
+        "generation": 2,
+        "parent": "W18",
+        "layout_seed": 28320,
+        "walls": 4,
+        "gap": 5,
+        "obstacles": 6,
+        "absorption": 0.16233,
+        "loss": 0.00418,
+        "speed": 346,
+        "layout": 2,
+        "coupling": 0.095,
+        "memory": 0.8609,
+        "burst": 0.35
+      },
+      "training_score": 4.5515183168599425,
+      "training_baseline": [
+        7.15276660232297,
+        7.922222945509424
+      ],
+      "training_within": 1.52646392513938,
+      "holdout": {
+        "baseline_distance": [
+          6.930856619100296,
+          6.010908019464338
+        ],
+        "within": 1.9343174023921337,
+        "score": 3.107508629158153
+      }
+    },
+    {
+      "genome": {
+        "id": "W26",
+        "generation": 2,
+        "parent": "W17",
+        "layout_seed": 78738,
+        "walls": 2,
+        "gap": 11,
+        "obstacles": 6,
+        "absorption": 0.08747,
+        "loss": 0.00151,
+        "speed": 354,
+        "layout": 1,
+        "coupling": 0.36826,
+        "memory": 0.345,
+        "burst": 1.53941
+      },
+      "training_score": 2.176566647226026,
+      "training_baseline": [
+        4.31086316270962,
+        4.717543101822793
+      ],
+      "training_within": 1.9805794452486425
+    },
+    {
+      "genome": {
+        "id": "W27",
+        "generation": 2,
+        "parent": "W16",
+        "layout_seed": 24420,
+        "walls": 4,
+        "gap": 13,
+        "obstacles": 2,
+        "absorption": 0.05497,
+        "loss": 0.0042,
+        "speed": 320,
+        "layout": 2,
+        "coupling": 0.19516,
+        "memory": 0.35532,
+        "burst": 0.46076
+      },
+      "training_score": 4.601872601936708,
+      "training_baseline": [
+        7.231898976073235,
+        7.746701972621276
+      ],
+      "training_within": 1.351944891026438
+    },
+    {
+      "genome": {
+        "id": "W28",
+        "generation": 2,
+        "parent": "W18",
+        "layout_seed": 28320,
+        "walls": 4,
+        "gap": 3,
+        "obstacles": 0,
+        "absorption": 0.16064,
+        "loss": 0.00192,
+        "speed": 358,
+        "layout": 2,
+        "coupling": 0.095,
+        "memory": 0.78483,
+        "burst": 0.35
+      },
+      "training_score": 4.712781296383246,
+      "training_baseline": [
+        7.443946228545848,
+        7.8510831928911164
+      ],
+      "training_within": 1.5795229526688614,
+      "holdout": {
+        "baseline_distance": [
+          7.042639881437269,
+          6.086001917371217
+        ],
+        "within": 1.7457429615151683,
+        "score": 3.1495323408028764
+      }
+    },
+    {
+      "genome": {
+        "id": "W29",
+        "generation": 2,
+        "parent": "W17",
+        "layout_seed": 78738,
+        "walls": 2,
+        "gap": 12,
+        "obstacles": 6,
+        "absorption": 0.0499,
+        "loss": 0.00237,
+        "speed": 335,
+        "layout": 1,
+        "coupling": 0.02,
+        "memory": 0.49672,
+        "burst": 1.69873
+      },
+      "training_score": 3.1264330646836846,
+      "training_baseline": [
+        6.300129566097704,
+        6.479023576108174
+      ],
+      "training_within": 2.015117367220883
+    }
+  ],
+  "finalists": [
+    {
+      "genome": {
+        "id": "W28",
+        "generation": 2,
+        "parent": "W18",
+        "layout_seed": 28320,
+        "walls": 4,
+        "gap": 3,
+        "obstacles": 0,
+        "absorption": 0.16064,
+        "loss": 0.00192,
+        "speed": 358,
+        "layout": 2,
+        "coupling": 0.095,
+        "memory": 0.78483,
+        "burst": 0.35
+      },
+      "training_score": 4.712781296383246,
+      "holdout": {
+        "baseline_distance": [
+          7.042639881437269,
+          6.086001917371217
+        ],
+        "within": 1.7457429615151683,
+        "score": 3.1495323408028764
+      }
+    },
+    {
+      "genome": {
+        "id": "W16",
+        "generation": 1,
+        "parent": "W06",
+        "layout_seed": 24420,
+        "walls": 4,
+        "gap": 10,
+        "obstacles": 1,
+        "absorption": 0.0665,
+        "loss": 0.00513,
+        "speed": 300,
+        "layout": 1,
+        "coupling": 0.39418,
+        "memory": 0.263,
+        "burst": 0.46076
+      },
+      "training_score": 4.574580491384073,
+      "holdout": {
+        "baseline_distance": [
+          7.0854197410115445,
+          5.8668698619341955
+        ],
+        "within": 1.6835290558987779,
+        "score": 3.0361305534101413
+      }
+    },
+    {
+      "genome": {
+        "id": "W25",
+        "generation": 2,
+        "parent": "W18",
+        "layout_seed": 28320,
+        "walls": 4,
+        "gap": 5,
+        "obstacles": 6,
+        "absorption": 0.16233,
+        "loss": 0.00418,
+        "speed": 346,
+        "layout": 2,
+        "coupling": 0.095,
+        "memory": 0.8609,
+        "burst": 0.35
+      },
+      "training_score": 4.5515183168599425,
+      "holdout": {
+        "baseline_distance": [
+          6.930856619100296,
+          6.010908019464338
+        ],
+        "within": 1.9343174023921337,
+        "score": 3.107508629158153
+      }
+    }
+  ],
+  "audio_gain": 1,
+  "ablation": {
+    "W28": {
+      "full_vs_texture_only": [
+        1.5517897856068807,
+        1.8381545379751458
+      ],
+      "full_vs_geometry_only": [
+        6.91428439281603,
+        6.234678774334983
+      ],
+      "geometry_only_vs_baseline": [
+        1.2296713589350123,
+        1.747653789514696
+      ],
+      "texture_only_vs_baseline": [
+        7.033178952944476,
+        6.166409535403324
+      ]
+    },
+    "W16": {
+      "full_vs_texture_only": [
+        1.4200977777694135,
+        1.6967494220133768
+      ],
+      "full_vs_geometry_only": [
+        6.508208987770985,
+        5.602870789600409
+      ],
+      "geometry_only_vs_baseline": [
+        1.769092880732796,
+        1.6301157236196102
+      ],
+      "texture_only_vs_baseline": [
+        6.876040192060255,
+        5.959613378104119
+      ]
+    },
+    "W25": {
+      "full_vs_texture_only": [
+        1.5522678569490866,
+        2.0583019041311954
+      ],
+      "full_vs_geometry_only": [
+        7.004448202153521,
+        6.330839121457803
+      ],
+      "geometry_only_vs_baseline": [
+        1.2336562422712347,
+        1.9523128288127491
+      ],
+      "texture_only_vs_baseline": [
+        7.005476444212455,
+        6.1312621377212695
+      ]
+    }
+  },
+  "heldout_pairwise_distance": {
+    "W28 vs W16": [
+      2.0780853139025997,
+      2.2829948542556115
+    ],
+    "W28 vs W25": [
+      1.7924823651661137,
+      1.6837993102363873
+    ],
+    "W16 vs W25": [
+      2.5252038671743757,
+      2.3969263561877026
+    ]
+  }
+}
