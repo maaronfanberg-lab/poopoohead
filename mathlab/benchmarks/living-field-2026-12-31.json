@@ -1,0 +1,161 @@
+{
+  "model": "24 approximate ERB bands, compressed envelope modulation and correlation; not a human-validated detector",
+  "seeds": [
+    58942,
+    58943,
+    58944,
+    58945
+  ],
+  "feature_distances": {
+    "spectral_db": {
+      "within_geometry_median": 0.6443068342995526,
+      "different_geometry_median": 3.457551442254407,
+      "different_geometry_min": 3.3921060982454003,
+      "within_geometry_max": 0.9027648337959113
+    },
+    "modulation_db": {
+      "within_geometry_median": 1.114032247118791,
+      "different_geometry_median": 1.7804847684702718,
+      "different_geometry_min": 1.7587977784356228,
+      "within_geometry_max": 1.576175108117436
+    },
+    "correlation": {
+      "within_geometry_median": 0.065569634242921,
+      "different_geometry_median": 0.07520481318796432,
+      "different_geometry_min": 0.058590744934673866,
+      "within_geometry_max": 0.09749348189623963
+    }
+  },
+  "held_out_classification": {
+    "correct": 8,
+    "total": 8,
+    "trials": [
+      {
+        "seed": 58942,
+        "actual": 0,
+        "predicted": 0,
+        "model_distance": [
+          1.1878988003294717,
+          26.171163122969986
+        ]
+      },
+      {
+        "seed": 58942,
+        "actual": 1,
+        "predicted": 1,
+        "model_distance": [
+          21.21331708540286,
+          1.138569748951654
+        ]
+      },
+      {
+        "seed": 58943,
+        "actual": 0,
+        "predicted": 0,
+        "model_distance": [
+          2.731005618234763,
+          32.3809227958695
+        ]
+      },
+      {
+        "seed": 58943,
+        "actual": 1,
+        "predicted": 1,
+        "model_distance": [
+          41.09937142770452,
+          2.6885599743067026
+        ]
+      },
+      {
+        "seed": 58944,
+        "actual": 0,
+        "predicted": 0,
+        "model_distance": [
+          4.004344536837038,
+          40.90584330565839
+        ]
+      },
+      {
+        "seed": 58944,
+        "actual": 1,
+        "predicted": 1,
+        "model_distance": [
+          41.009653707055,
+          4.694912735918589
+        ]
+      },
+      {
+        "seed": 58945,
+        "actual": 0,
+        "predicted": 0,
+        "model_distance": [
+          1.4939582144134151,
+          32.6593497503293
+        ]
+      },
+      {
+        "seed": 58945,
+        "actual": 1,
+        "predicted": 1,
+        "model_distance": [
+          31.686741397960542,
+          1.3146925980012312
+        ]
+      }
+    ]
+  },
+  "gain_only_null": {
+    "spectral_db": 7.251946429389431e-16,
+    "modulation_db": 4.215924841687874e-15,
+    "correlation": 1.0281222541764157e-16
+  },
+  "wavefront_samples": {
+    "expected": [
+      40.84431486880466,
+      57.67463556851311
+    ],
+    "observed_5pct_threshold": [
+      36,
+      52
+    ]
+  },
+  "delivered_file": {
+    "levels_dbfs": {
+      "direct": -24.30920100293525,
+      "open": -24.3355073587194,
+      "cavity": -24.31502900062962
+    },
+    "signal_summary": {
+      "direct": {
+        "channel_correlation_within_1ms": 1.0,
+        "left_right_level_difference_db": 0.0
+      },
+      "open": {
+        "channel_correlation_within_1ms": 0.6017308599455058,
+        "left_right_level_difference_db": 3.2377037026610536
+      },
+      "cavity": {
+        "channel_correlation_within_1ms": 0.2583817435518003,
+        "left_right_level_difference_db": 1.703247367269253
+      }
+    },
+    "comparisons": {
+      "direct vs open": {
+        "spectral_db": 6.163400884093853,
+        "modulation_db": 0.9172588594739582,
+        "correlation": 0.06732788637992215
+      },
+      "direct vs cavity": {
+        "spectral_db": 4.752469754001672,
+        "modulation_db": 2.1743374667991215,
+        "correlation": 0.05501607122772953
+      },
+      "open vs cavity": {
+        "spectral_db": 3.404432638133295,
+        "modulation_db": 1.794717369406832,
+        "correlation": 0.0681038485248832
+      }
+    }
+  },
+  "limitations": "This checks repeatability and acoustic signal differences, not actual human preference, audible threshold, or perceived position on the Sony."
+}
