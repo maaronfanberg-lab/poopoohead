@@ -39,11 +39,11 @@ def features(audio,sr):
     c=correlate(l,r,method='fft');mid=n-1
     cc=c[mid-maxlag:mid+maxlag+1]/max(np.linalg.norm(l)*np.linalg.norm(r),1e-12)
     return {'spectral_db':np.asarray(spec),'modulation_db':np.asarray(mod),'correlation':cf,
-            'spatial':np.array([np.max(np.abs(cc)),db(rms(l)/rms(r))])}
+            'spatial':np.array([np.max(np.abs(cc)),db(rms(l)/max(rms(r),1e-12)),db(rms((l+r)*.5)/max(rms(x),1e-12))])}
 
 def distances(a,b):
     return {k:float(rms(a[k]-b[k])) for k in ['spectral_db','modulation_db','correlation']}
-def summary(f):return {'channel_correlation_within_1ms':float(f['spatial'][0]),'left_right_level_difference_db':float(f['spatial'][1])}
+def summary(f):return {'channel_correlation_within_1ms':float(f['spatial'][0]),'left_right_level_difference_db':float(f['spatial'][1]),'mono_rms_loss_db':float(f['spatial'][2]),'strong_mono_cancellation_flag':bool(f['spatial'][2]<-6)}
 def read_audio(path):
     sr,x=wavfile.read(path)
     if np.issubdtype(x.dtype,np.integer):x=x.astype(float)/max(abs(np.iinfo(x.dtype).min),np.iinfo(x.dtype).max)
