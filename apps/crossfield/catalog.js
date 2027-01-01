@@ -1,5 +1,5 @@
 'use strict';
-let catalog='audius',catalogTrack=null,requestId=0,playbackId=0,loading=null,decoded=null,remotePlaying=null;
+let activeResult=null;let catalog='audius',catalogTrack=null,requestId=0,playbackId=0,loading=null,decoded=null,remotePlaying=null;
 const catStatus=$('catalogStatus'),results=$('trackResults'),names={all:'all three catalogs',audius:'Audius',archive:'Internet Archive',commons:'Wikimedia Commons'};
 const plainText=x=>String(x||'').replace(/<[^>]*>/g,'').trim();
 function pdLicense(v){return (Array.isArray(v)?v:[v]).some(x=>{let t=String(x||'').trim().toLowerCase();return /^(public domain|public domain mark(?: 1\.0)?|cc0(?: 1\.0)?|cc0-1\.0|pd|pd-mark|cc_0|cc0_1_0)$/.test(t)||/^https?:\/\/(?:www\.)?creativecommons\.org\/publicdomain\/(?:zero|mark)\/1\.0\/?(?:\?.*)?$/.test(t)})}
@@ -10,7 +10,7 @@ function row(track){
   let info=document.createElement('div');info.style.cssText='flex:1;min-width:0';
   let title=document.createElement('b');title.textContent=track.title||'Untitled recording';title.style.overflowWrap='anywhere';
   let details=document.createElement('div');details.className='small';details.textContent=[track.artist,track.provider,track.eligible?'Public domain / CC0':'Catalog result · playback not verified'].filter(Boolean).join(' · ');info.append(title,details);b.append(info);
-  if(track.eligible&&track.url){let btn=document.createElement('button');btn.textContent='Play';btn.style.flexShrink='0';btn.onclick=()=>selectCatalog(track);b.append(btn)}
+  if(track.eligible&&track.url){let btn=document.createElement('button');btn.textContent='Play';btn.style.flexShrink='0';btn.onclick=()=>selectCatalog(track,b,btn);info.style.cursor='pointer';info.onclick=()=>selectCatalog(track,b,btn);b.append(btn)}
   else if(track.page){let link=document.createElement('a');link.textContent=track.provider==='Audius'?'Open in Audius':'Track info';link.href=track.page;link.target='_blank';link.rel='noopener noreferrer';link.style.cssText='flex-shrink:0;border:1px solid #555e58;border-radius:8px;padding:9px 10px;text-decoration:none;font-size:12px';b.append(link)}
   b.dataset.playable=track.eligible&&track.url?'yes':'no';b.hidden=$('playableOnly').checked&&b.dataset.playable!=='yes';b.dataset.title=track.title||'Untitled recording';const before=Array.from(results.children).find(r=>titleOrder.compare(b.dataset.title,r.dataset.title)<0);results.insertBefore(b,before||null);
 }
@@ -68,7 +68,7 @@ async function searchAll(q){
     finally{if(rid===requestId){
       pending--;
       const audiusNote=audiusCount!==null?' Audius: '+audiusCount+' matches, '+audiusEligible+' verified public-domain/CC0.':'';
-      catStatus.textContent=pending?shown+' results · searching '+pending+' more catalog'+(pending===1?'':'s')+'…':(shown?shown+' results · '+found+' playable · A–Z.':failed===selected.length?'Catalog search unavailable.':'No matches found.')+audiusNote+(errors.length?' '+errors.join(' · ')+'.':'')+(found?'':' Try another search or open your own audio.');
+      catStatus.textContent=pending?shown+' results · searching '+pending+' more catalog'+(pending===1?'':'s')+'…':(shown?shown+' results · '+found+' playable · A–Z.':failed===selected.length?'Catalog search unavailable.':'No matches found.')+audiusNote+(errors.length?' '+errors.join(' · ')+'.':'')+(found?'':' No direct-play recordings in these results. Try another search, Archive, Wikimedia, or your own audio.');
     }}
   }));
 }
@@ -79,10 +79,10 @@ function mp3Alternates(t){
   return (t.videoinfo?.[0]?.derivatives||[]).filter(d=>d.src&&/audio\/(mpeg|mp4)|\.mp3(?:$|\?)/i.test((d.type||'')+' '+d.src)).map(d=>new URL(d.src,'https://commons.wikimedia.org').href);
 }
 function fmt(s){return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
-function playbackStatus(message){$('status').textContent=message;$('trackPlaybackStatus').textContent=message}
+function playbackStatus(message){$('status').textContent=message;$('trackPlaybackStatus').textContent=message;$('catalogPlaybackStatus').textContent=message;if(activeResult){const play=activeResult.button;if(/^Preparing|^Loading/.test(message)){play.textContent='Loading…';play.disabled=true}else if(/^Playing /.test(message)){play.textContent='Playing';play.disabled=true}else{play.textContent='Play';play.disabled=false}}}
 function cancelCatalogPlayback(){++playbackId;if(loading){loading.abort();loading=null}if(remotePlaying){clearInterval(remotePlaying.timer);remotePlaying=null}}
-function clearCatalog(){cancelCatalogPlayback();catalogTrack=null;decoded=null;$('nowPlaying').hidden=true}
-function selectCatalog(t){if(!t.eligible||!t.url)return;catalogTrack=t;playCatalog(t)}
+function clearCatalog(){cancelCatalogPlayback();catalogTrack=null;decoded=null;$('nowPlaying').hidden=true;if(activeResult){activeResult.button.disabled=false;activeResult.button.textContent='Play';activeResult=null}$('catalogPlaybackStatus').textContent=''}
+function selectCatalog(t,row,button){if(!t.eligible||!t.url)return;if(activeResult){activeResult.button.disabled=false;activeResult.button.textContent='Play'}activeResult={row,button};catalogTrack=t;playCatalog(t)}
 async function loadAudio(t,controller){
   let lastError;const urls=[...new Set([...(t.alternates||[]),t.url])];
   for(const url of urls){try{
@@ -122,7 +122,7 @@ async function playCatalog(t){
     if(id!==playbackId)return;if(controller.signal.aborted)throw Error('Loading timed out');
     decoded={track:t,buffer:b};
     startDecoded(t,b);
-  }catch(e){if(id!==playbackId)return;halt();playbackStatus(controller.signal.aborted?'Recording load timed out. Try another track.':'Could not load this recording: '+(e.message||'unsupported audio format')+'. Try another playable track or your own file.')}
+  }catch(e){if(id!==playbackId)return;const timedOut=controller.signal.aborted;const reason=e.message||'unsupported audio format';halt();playbackStatus(timedOut?'Recording load timed out. Try another track.':'Could not load this recording: '+reason+'. Try another playable track or your own file.')}
   finally{clearTimeout(timeout);if(loading===controller)loading=null}
 }
 $('playTrack').onclick=()=>{if(catalogTrack)playCatalog(catalogTrack)};
