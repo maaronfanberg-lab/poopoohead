@@ -1,5 +1,5 @@
 'use strict';
-let catalog='all',catalogTrack=null,requestId=0,playbackId=0,loading=null,decoded=null,remotePlaying=null;
+let catalog='audius',catalogTrack=null,requestId=0,playbackId=0,loading=null,decoded=null,remotePlaying=null;
 const catStatus=$('catalogStatus'),results=$('trackResults'),names={all:'all three catalogs',audius:'Audius',archive:'Internet Archive',commons:'Wikimedia Commons'};
 const plainText=x=>String(x||'').replace(/<[^>]*>/g,'').trim();
 function pdLicense(v){return (Array.isArray(v)?v:[v]).some(x=>{let t=String(x||'').trim().toLowerCase();return /^(public domain|public domain mark(?: 1\.0)?|cc0(?: 1\.0)?|cc0-1\.0|pd|pd-mark|cc_0|cc0_1_0)$/.test(t)||/^https?:\/\/(?:www\.)?creativecommons\.org\/publicdomain\/(?:zero|mark)\/1\.0\/?(?:\?.*)?$/.test(t)})}
@@ -11,16 +11,16 @@ function row(track){
   let title=document.createElement('b');title.textContent=track.title||'Untitled recording';title.style.overflowWrap='anywhere';
   let details=document.createElement('div');details.className='small';details.textContent=[track.artist,track.provider,track.eligible?'Public domain / CC0':'Catalog result · playback not verified'].filter(Boolean).join(' · ');info.append(title,details);b.append(info);
   if(track.eligible&&track.url){let btn=document.createElement('button');btn.textContent='Play';btn.style.flexShrink='0';btn.onclick=()=>selectCatalog(track);b.append(btn)}
-  else if(track.page){let link=document.createElement('a');link.textContent='Track info';link.href=track.page;link.target='_blank';link.rel='noopener noreferrer';link.style.flexShrink='0';b.append(link)}
-  b.dataset.title=track.title||'Untitled recording';const before=Array.from(results.children).find(r=>titleOrder.compare(b.dataset.title,r.dataset.title)<0);results.insertBefore(b,before||null);
+  else if(track.page){let link=document.createElement('a');link.textContent=track.provider==='Audius'?'Open in Audius':'Track info';link.href=track.page;link.target='_blank';link.rel='noopener noreferrer';link.style.cssText='flex-shrink:0;border:1px solid #555e58;border-radius:8px;padding:9px 10px;text-decoration:none;font-size:12px';b.append(link)}
+  b.dataset.playable=track.eligible&&track.url?'yes':'no';b.hidden=$('playableOnly').checked&&b.dataset.playable!=='yes';b.dataset.title=track.title||'Untitled recording';const before=Array.from(results.children).find(r=>titleOrder.compare(b.dataset.title,r.dataset.title)<0);results.insertBefore(b,before||null);
 }
 // Public read-only API: no API key, app account, or authentication headers.
 const audiusHosts=['https://api.audius.co/v1','https://discoveryprovider.audius.co/v1'];
 async function searchAudius(q){
   let lastError;
   for(const host of audiusHosts){
-    const u=new URL(host+'/tracks/search');
-    u.searchParams.set('query',q);u.searchParams.set('app_name','Crossfield');u.searchParams.set('limit','50');
+    const u=new URL(host+(q?'/tracks/search':'/tracks/trending'));
+    if(q)u.searchParams.set('query',q);u.searchParams.set('app_name','Crossfield');u.searchParams.set('limit','50');
     try{
       const data=await json(u,{credentials:'omit'});
       if(!Array.isArray(data.data))throw Error('Unexpected Audius response');
@@ -56,7 +56,7 @@ async function searchCommons(q,starter=false){
 const providers={commons:searchCommons,archive:archiveTracks,audius:searchAudius};
 function eligibleTracks(tracks){return tracks.filter(t=>t.eligible&&t.url)}
 async function searchAll(q){
-  const rid=++requestId;results.replaceChildren();catStatus.textContent='Searching '+names[catalog]+' without a personal API key…';
+  const rid=++requestId;results.replaceChildren();catStatus.textContent=(q?'Searching ':'Browsing ')+names[catalog]+' without a personal API key…';
   const selected=catalog==='all'?['commons','archive','audius']:[catalog];let pending=selected.length,found=0,shown=0,failed=0,audiusCount=null,audiusEligible=0;const seen=new Set(),errors=[];
   await Promise.all(selected.map(async provider=>{
     try{
@@ -73,7 +73,7 @@ async function searchAll(q){
   }));
 }
 async function showStarter(){const rid=++requestId;results.replaceChildren();catStatus.textContent='Loading starter recordings…';try{let tracks=eligibleTracks(await searchCommons('',true));if(rid!==requestId)return;tracks.forEach(t=>row({...t,provider:'Wikimedia Commons'}));catStatus.textContent=tracks.length?tracks.length+' starter recordings · A–Z · tap Play':'No starter recordings available. Try a broader search.'}catch(e){if(rid===requestId)catStatus.textContent='Starter catalog unavailable. Search another catalog or open your own audio file.'}}
-document.querySelectorAll('[data-catalog]').forEach(b=>b.onclick=()=>{catalog=b.dataset.catalog;requestId++;document.querySelectorAll('[data-catalog]').forEach(x=>x.classList.toggle('active',x===b));results.replaceChildren();if($('musicQuery').value.trim())$('musicSearch').requestSubmit();else catStatus.textContent='Search '+names[catalog]+' for playable recordings.'});
+document.querySelectorAll('[data-catalog]').forEach(b=>b.onclick=()=>{catalog=b.dataset.catalog;$('findPlayable').textContent=catalog==='audius'?'Browse trending on Audius':'Browse starter recordings';requestId++;document.querySelectorAll('[data-catalog]').forEach(x=>x.classList.toggle('active',x===b));results.replaceChildren();if($('musicQuery').value.trim())$('musicSearch').requestSubmit();else if(catalog==='audius')searchAll('');else catStatus.textContent='Search '+names[catalog]+' for playable recordings.'});
 $('musicSearch').onsubmit=e=>{e.preventDefault();let q=$('musicQuery').value.trim();if(q)searchAll(q)};
 function mp3Alternates(t){
   return (t.videoinfo?.[0]?.derivatives||[]).filter(d=>d.src&&/audio\/(mpeg|mp4)|\.mp3(?:$|\?)/i.test((d.type||'')+' '+d.src)).map(d=>new URL(d.src,'https://commons.wikimedia.org').href);
@@ -128,5 +128,6 @@ async function playCatalog(t){
 $('playTrack').onclick=()=>{if(catalogTrack)playCatalog(catalogTrack)};
 $('stopTrack').onclick=()=>{halt();playbackStatus('Stopped')};
 $('seek').onchange=()=>{if(!remotePlaying||!catalogTrack)return;const b=remotePlaying.buffer,t=catalogTrack,offset=Number($('seek').value)/1000*b.duration;halt();startDecoded(t,b,offset)};
-$('findPlayable').onclick=showStarter;
-showStarter();
+$('findPlayable').onclick=()=>{if(catalog==='audius'){ $('musicQuery').value='';searchAll('');}else showStarter()};
+$('playableOnly').onchange=()=>{for(const el of results.children)el.hidden=$('playableOnly').checked&&el.dataset.playable!=='yes';};
+searchAll('');
