@@ -36,18 +36,18 @@ canvas{width:100%;height:190px;display:block}
  <div class="num"><div><b id="nA">–</b><small>plain stereo</small></div><div><b id="nM">–</b><small id="nML">this mode</small></div><div><b id="nR">–</b><small>head 2 cm off</small></div></div>
 </div>
 
+<div class="card">
+ <div class="row"><span class="lb"><b>Head tracking</b> (camera)</span><span class="st"><button id="trkGo" style="width:auto;padding:7px 12px">Start</button><button id="trkCtr" style="width:auto;padding:7px 12px">Center</button></span></div>
+ <div class="row"><span class="lb">Direction</span><span class="st"><button id="trkDir" style="width:auto;padding:7px 12px">Normal</button></span></div>
+ <div class="row"><span class="lb" id="trkMsg">Off</span></div>
+ <video id="trkVid" playsinline muted style="display:none"></video>
+</div>
+
 <div class="card"><div class="row"><span class="lb">Polarity</span><span class="st"><button id="flL" style="width:auto;padding:7px 12px;white-space:nowrap">Flip L</button><button id="flR" style="width:auto;padding:7px 12px;white-space:nowrap">Flip R</button></span></div>
  <div class="row" style="flex-wrap:wrap;gap:6px"><span class="lb" style="width:100%">Delay L <b id="dLv" style="color:var(--tx);font-weight:600">0 ms</b></span><span class="st" style="width:100%;justify-content:space-between"><button id="dLm100" style="flex:1;width:auto">−100</button><button id="dLm10" style="flex:1;width:auto">−10</button><button id="dLm1" style="flex:1;width:auto">−1</button><button id="dLp1" style="flex:1;width:auto">+1</button><button id="dLp10" style="flex:1;width:auto">+10</button><button id="dLp100" style="flex:1;width:auto">+100</button></span></div>
  <div class="row" style="flex-wrap:wrap;gap:6px"><span class="lb" style="width:100%">Delay R <b id="dRv" style="color:var(--tx);font-weight:600">0 ms</b></span><span class="st" style="width:100%;justify-content:space-between"><button id="dRm100" style="flex:1;width:auto">−100</button><button id="dRm10" style="flex:1;width:auto">−10</button><button id="dRm1" style="flex:1;width:auto">−1</button><button id="dRp1" style="flex:1;width:auto">+1</button><button id="dRp10" style="flex:1;width:auto">+10</button><button id="dRp100" style="flex:1;width:auto">+100</button></span></div>
  <div class="row"><span class="lb">Delay only above</span><span class="st"><button id="xoM">−</button><span id="xoV">3 kHz</span><button id="xoP">+</button></span></div>
  <div class="row"><span class="lb">Delays in ms, 0 – 1000</span><button id="dZero">Zero</button></div></div>
-
-<div class="card">
- <div class="row"><span class="lb">Head tracking</span><span class="st"><button id="trkGo" style="width:auto;padding:7px 12px">Start</button><button id="trkCtr" style="width:auto;padding:7px 12px">Center</button></span></div>
- <div class="row"><span class="lb">Direction</span><span class="st"><button id="trkDir" style="width:auto;padding:7px 12px">Normal</button></span></div>
- <div class="row"><span class="lb" id="trkMsg">Off</span></div>
- <video id="trkVid" playsinline muted style="display:none"></video>
-</div>
 
 <div class="card" id="ctl"></div>
 
