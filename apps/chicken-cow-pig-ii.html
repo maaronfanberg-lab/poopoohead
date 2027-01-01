@@ -1,12 +1,13 @@
 <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Chicken Cow Pig · II</title>
 <style>
 *{box-sizing:border-box}body{background:#000;color:#eee;font:14px system-ui;margin:0;overflow:hidden}canvas{position:fixed;width:100%;height:100%;touch-action:none}header,nav{position:fixed;left:5%;right:5%;display:flex;align-items:center;justify-content:space-between}header{top:6%}nav{bottom:6%;justify-content:center;gap:6px}h1{font:normal 22px Georgia;margin:5px 0}small{letter-spacing:2px;color:#aaa;font-size:10px}button,select,input{background:#141414;color:white;border:1px solid #404040;border-radius:24px;padding:11px;font:inherit;accent-color:white}button:active,button.on,#tune{background:white;color:black}aside{position:fixed;bottom:0;right:0;width:min(420px,100%);height:44%;background:#101010f7;border:1px solid #333;border-radius:20px 20px 0 0;overflow:auto;padding:0 14px 36px}summary{padding:14px 0;border-bottom:1px solid #333;cursor:pointer}.row{display:grid;grid-template-columns:1fr 1.2fr 73px 38px 38px;align-items:center;font-size:12px;gap:3px;margin:8px 0}input{min-width:0;width:100%;padding:8px 3px;text-align:center}section button{padding:9px 7px}section{position:sticky;top:0;background:#101010;padding:10px 0;z-index:1;display:flex;gap:4px}p{line-height:1.6;color:#ccc}body.edit header button,body.edit nav,body.clean header,body.clean nav{display:none}body.edit header{top:2%}#restore{position:fixed;bottom:5%;right:5%;opacity:.45}
+nav button{padding:11px 8px}#motion{display:flex;gap:10px;align-items:center;margin:12px 0}#motion input{flex:1}@media(max-width:360px){nav button{padding:10px 6px;font-size:13px}}
 </style>
 <canvas id=c></canvas><header><div><small id=tag></small><h1>Chicken Cow Pig · II</h1></div><button onclick="document.body.classList.add('clean');restore.hidden=false;draw()">Hide</button></header>
-<nav><button id=tune onclick="panel(true)">Adjust</button><button onclick="mutate()">Vary</button><button onclick="undo()">Undo</button><button onclick="png()">PNG</button></nav>
+<nav><button id=play onclick="toggleMotion()">Pause</button><button id=tune onclick="panel(true)">Adjust</button><button onclick="mutate()">Vary</button><button onclick="undo()">Undo</button><button onclick="png()">PNG</button></nav>
 <button hidden id=restore onclick="document.body.classList.remove('clean');this.hidden=true;draw()">Show</button>
 <aside hidden id=box><section><button onclick="panel(false)">Done</button><button onclick="undo()">Undo</button><button onclick="save()">Save</button><button onclick="recall()">Recall</button><button onclick="resetAll()">Reset</button></section>
-<select id=preset><option>Trefoil</option><option>Porcelain</option><option>Orbit lace</option><option>Shell</option><option>Closed knot</option></select> <button onclick="mutate()">Vary unlocked</button>
+<label id=motion>Speed <input id=tempo type=range min=".1" max="3" step=".1" value="1" oninput="rate.textContent=this.value+'×'"><span id=rate>1×</span></label><small>ADJUST PAUSES MOTION · TAP RUN TO RESUME</small><br><br><select id=preset><option>Trefoil</option><option>Porcelain</option><option>Orbit lace</option><option>Shell</option><option>Closed knot</option></select> <button onclick="mutate()">Vary unlocked</button>
 <div id=groups></div>
 <details><summary>Equation &amp; controls</summary>
 <p>Drag the sculpture to rotate. Tap ○ to lock a value against variation or ↝ to vary just one. Enter decimals for fine changes. Save stores one study in this browser. Reset restores the trefoil and clears locks.</p>
@@ -49,14 +50,14 @@ for(let i of [10,11])groups.insertBefore(groups.children[i],groups.children[1]);
 function state(){return JSON.stringify([x,locks,angle,tilt])}
 function snapshot(){historyList.push(state());if(historyList.length>64)historyList.shift()}
 function loadState(s){[x,locks,angle,tilt]=JSON.parse(s);sync()}
-function undo(){if(historyList.length)loadState(historyList.pop())}
+function undo(){stopMotion();if(historyList.length)loadState(historyList.pop())}
 function save(){localStorage.ccpII=state();tag.textContent='STUDY SAVED'}
 function recall(){if(localStorage.ccpII){snapshot();loadState(localStorage.ccpII)}else tag.textContent='NO SAVED STUDY'}
 function resetAll(){preset.selectedIndex=0;preset.onchange()}
 preset.onchange=()=>{snapshot();x=defs.map(e=>e.v);locks=[];angle=.24;tilt=.48;let i=preset.selectedIndex;if(i===4){x.fill(0,238,244);x[234]=0;x[2]=0;x[42]=0;x[139]=0;for(let j=12;j<42;j+=3)x[j]=0;x[74]=.16;x[106]=.48;x[9]=.12}else if(i){let a=[[3,7,.08,4,1,1.24,.81,.54,180,.17],[5,8,.15,6,1.4,1.5,.57,.4,116,.23],[1,13,.38,1.2,1,1.1,.83,.72,200,.14]][i-1];x.splice(0,a.length,...a);x.splice(238,6,...[[.4,.4,-.1,1.3,-.35,.2],[0,.05,0,-.3,.14,.08],[-.46,.37,.34,.16,.5,.6]][i-1]);tilt=[.12,1.16,.64][i-1];x[110]=.33*i;if(i===3)x[10]=.72}sync()}
-function mutate(id){snapshot();defs.forEach(({l,h,int},i)=>{if(locks[i]||(id!=null?id!=i:i>=8&&i<12||Math.random()>.085))return;let z=Math.max(l,Math.min(h,x[i]+(Math.random()-.5)*(h-l)*(id!=null?.7:i<8?.4:.095)));x[i]=int?Math.round(z):+z.toFixed(4)});sync()}
+function mutate(id){stopMotion();snapshot();defs.forEach(({l,h,int},i)=>{if(locks[i]||(id!=null?id!=i:i>=8&&i<12||Math.random()>.085))return;let z=Math.max(l,Math.min(h,x[i]+(Math.random()-.5)*(h-l)*(id!=null?.7:i<8?.4:.095)));x[i]=int?Math.round(z):+z.toFixed(4)});sync()}
 function sync(){inputs.forEach(([a,b],i)=>{a.value=b.value=x[i];pins[i].textContent=locks[i]?'●':'○'});draw()}
-function panel(v){box.hidden=!v;document.body.classList.toggle('edit',v);draw()}
+function panel(v){if(v)stopMotion();box.hidden=!v;document.body.classList.toggle('edit',v);draw()}
 function modes(){
 let h=x[236],w=x[3],list=[];
 for(let j=0;j<12;j++){
@@ -77,7 +78,7 @@ let f=x[244]; Z+=x[238]*sin(f*X);X+=x[239]*sin(f*Y);Y+=x[240]*sin(f*Z);
 let a=x[241]*Z,b=Math.exp(x[242]*tanh(Z)),U=b*(X*cos(a)-Y*sin(a)),V=(X*sin(a)+Y*cos(a))/b;
 a=x[243]*U;return [U,V*cos(a)-Z*sin(a),Z*cos(a)+V*sin(a)]}
 let frame;
-function draw(){cancelAnimationFrame(frame);frame=requestAnimationFrame(render)}
+function draw(){if(running)return;cancelAnimationFrame(frame);frame=requestAnimationFrame(render)}
 function render(){
 let [p,q,D,w,cycles,R,B,S,N,L,Z,W]=x,scale=Math.min(2,devicePixelRatio),width=c.width=Math.round(innerWidth*scale),height=c.height=Math.round(innerHeight*scale),h=height*(box.hidden?1:.56);
 let list=modes();tag.textContent='TORUS   /   '+p+' × '+q+'   ·   '+N+' RAYS';
@@ -97,5 +98,31 @@ ctx.globalAlpha=(1-x[234])+x[234]*(1-Math.exp(-x[237]*intensity(list,U,th,ph,t+x
 }ctx.stroke()}}
 let drag;c.onpointerdown=e=>{snapshot();drag=[e.clientX,e.clientY,angle,tilt];c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(drag){angle=drag[2]+.009*(e.clientX-drag[0]);tilt=drag[3]+.009*(e.clientY-drag[1]);draw()}};c.onpointerup=c.onpointercancel=()=>drag=null;
 function png(){render();let a=document.createElement('a');a.href=c.toDataURL();a.download='Chicken-Cow-Pig.png';a.click()}
-onresize=draw;sync()
+let running=false,tickId,lastTime=null,elapsed=0,origin,target;
+function nextForm(){
+origin=x.slice();target=x.slice();elapsed=0;
+for(let [i,center,span] of [[2,.07,.07],[3,3.25,1.8],[235,0,1.8],[238,0,.56],[239,0,.45],[240,0,.4],[241,0,1.35],[242,0,.36],[243,0,.84],[244,2.6,1.5],[42,0,1],[75,0,.25],[106,0,.6],[139,0,1.3],[174,0,.75],[207,0,.75]]){
+if(!locks[i])target[i]=center+span*(2*Math.random()-1)}
+for(let j=246;j<293;j+=4)if(!locks[j])target[j]=Math.random()*6-3
+}
+function advance(dt){
+elapsed=Math.min(1,elapsed+dt/8);
+let w=elapsed*elapsed*(3-2*elapsed);
+for(let i=0;i<x.length;i++)if(!locks[i])x[i]=origin[i]+(target[i]-origin[i])*w;
+if(elapsed>=1)nextForm()
+}
+function tick(now){
+if(!running)return;
+if(lastTime!==null)advance(Math.min(.15,(now-lastTime)/1000)*Number(tempo.value));
+lastTime=now;render();tickId=requestAnimationFrame(tick)
+}
+function stopMotion(){
+if(!running)return;
+running=false;cancelAnimationFrame(tickId);play.textContent='Run';sync()
+}
+function toggleMotion(){
+if(running)return stopMotion();
+snapshot();nextForm();running=true;lastTime=null;play.textContent='Pause';cancelAnimationFrame(frame);tickId=requestAnimationFrame(tick)
+}
+onresize=draw;sync();toggleMotion()
 </script>
