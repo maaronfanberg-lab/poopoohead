@@ -5,26 +5,35 @@ const plainText=x=>String(x||'').replace(/<[^>]*>/g,'').trim();
 function pdLicense(v){return (Array.isArray(v)?v:[v]).some(x=>{let t=String(x||'').trim().toLowerCase();return /^(public domain|public domain mark(?: 1\.0)?|cc0(?: 1\.0)?|cc0-1\.0|pd|pd-mark|cc_0|cc0_1_0)$/.test(t)||/^https?:\/\/(?:www\.)?creativecommons\.org\/publicdomain\/(?:zero|mark)\/1\.0\/?(?:\?.*)?$/.test(t)})}
 async function json(url,options={}){const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),14000);try{let r=await fetch(url,{...options,signal:ctrl.signal});if(!r.ok){let e=Error('Service returned HTTP '+r.status);e.status=r.status;throw e;}let data=await r.json();if(data.error)throw Error(data.error.info||'Catalog error');return data}finally{clearTimeout(timer)}}
 const titleOrder=new Intl.Collator("en",{sensitivity:"base",numeric:true});
-function row(track){if(!track.eligible||!track.url)return;let b=document.createElement('div');b.style.cssText='padding:12px 0;border-top:1px solid #343a36;display:flex;gap:10px;align-items:center';let info=document.createElement('div');info.style.cssText='flex:1;min-width:0';let title=document.createElement('b');title.textContent=track.title||'Untitled recording';title.style.overflowWrap='anywhere';let details=document.createElement('div');details.className='small';details.textContent=[track.artist,track.provider,'Public domain / CC0'].filter(Boolean).join(' · ');info.append(title,details);let btn=document.createElement('button');btn.textContent='Play';btn.style.flexShrink='0';btn.onclick=()=>selectCatalog(track);b.append(info,btn);b.dataset.title=track.title||'Untitled recording';const before=Array.from(results.children).find(r=>titleOrder.compare(b.dataset.title,r.dataset.title)<0);results.insertBefore(b,before||null)}
+function row(track){
+  let b=document.createElement('div');b.style.cssText='padding:12px 0;border-top:1px solid #343a36;display:flex;gap:10px;align-items:center';
+  let info=document.createElement('div');info.style.cssText='flex:1;min-width:0';
+  let title=document.createElement('b');title.textContent=track.title||'Untitled recording';title.style.overflowWrap='anywhere';
+  let details=document.createElement('div');details.className='small';details.textContent=[track.artist,track.provider,track.eligible?'Public domain / CC0':'Catalog result · playback not verified'].filter(Boolean).join(' · ');info.append(title,details);b.append(info);
+  if(track.eligible&&track.url){let btn=document.createElement('button');btn.textContent='Play';btn.style.flexShrink='0';btn.onclick=()=>selectCatalog(track);b.append(btn)}
+  else if(track.page){let link=document.createElement('a');link.textContent='Track info';link.href=track.page;link.target='_blank';link.rel='noopener noreferrer';link.style.flexShrink='0';b.append(link)}
+  b.dataset.title=track.title||'Untitled recording';const before=Array.from(results.children).find(r=>titleOrder.compare(b.dataset.title,r.dataset.title)<0);results.insertBefore(b,before||null);
+}
 // Public read-only API: no API key, app account, or authentication headers.
 const audiusHosts=['https://api.audius.co/v1','https://discoveryprovider.audius.co/v1'];
 async function searchAudius(q){
   let lastError;
   for(const host of audiusHosts){
     const u=new URL(host+'/tracks/search');
-    u.searchParams.set('query',q);u.searchParams.set('app_name','Crossfield');u.searchParams.set('limit','100');
+    u.searchParams.set('query',q);u.searchParams.set('app_name','Crossfield');u.searchParams.set('limit','50');
     try{
       const data=await json(u,{credentials:'omit'});
       if(!Array.isArray(data.data))throw Error('Unexpected Audius response');
       return data.data.map(t=>{
-        const eligible=Boolean(t.id&&pdLicense(t.license)&&!t.is_stream_gated&&t.is_streamable!==false);
+        const eligible=Boolean(t.id&&pdLicense(t.license)&&!t.is_stream_gated&&t.is_streamable!==false&&t.access?.stream!==false&&!t.stream_conditions);
         const path=t.permalink||('/'+encodeURIComponent(t.user?.handle||'')+'/'+encodeURIComponent(t.id));
-        return {title:t.title,artist:t.user?.name||t.user?.handle,eligible,page:'https://audius.co'+(path.startsWith('/')?path:'/'+path),url:eligible?host+'/tracks/'+encodeURIComponent(t.id)+'/stream?app_name=Crossfield':null,provider:'Audius'};
+        const page=path.startsWith('https://audius.co/')?path:'https://audius.co'+(path.startsWith('/')?path:'/'+path);
+        return {title:t.title,artist:t.user?.name||t.user?.handle,eligible,page,url:eligible?host+'/tracks/'+encodeURIComponent(t.id)+'/stream?app_name=Crossfield':null,provider:'Audius'};
       });
     }catch(e){
       lastError=e;
       // Fail over only for network/server outages, not access or rate limits.
-      if(e.status&&e.status<500)throw e;
+      if(e.status&&e.status<500&&e.status!==404)throw e;
     }
   }
   throw lastError||Error('Audius unavailable');
@@ -48,18 +57,18 @@ const providers={commons:searchCommons,archive:archiveTracks,audius:searchAudius
 function eligibleTracks(tracks){return tracks.filter(t=>t.eligible&&t.url)}
 async function searchAll(q){
   const rid=++requestId;results.replaceChildren();catStatus.textContent='Searching '+names[catalog]+' without a personal API key…';
-  const selected=catalog==='all'?['commons','archive','audius']:[catalog];let pending=selected.length,found=0,failed=0,audiusCount=null,audiusEligible=0;const seen=new Set(),errors=[];
+  const selected=catalog==='all'?['commons','archive','audius']:[catalog];let pending=selected.length,found=0,shown=0,failed=0,audiusCount=null,audiusEligible=0;const seen=new Set(),errors=[];
   await Promise.all(selected.map(async provider=>{
     try{
       let raw=await providers[provider](q);if(rid!==requestId)return;
       let tracks=eligibleTracks(raw);
       if(provider==='audius'){audiusCount=raw.length;audiusEligible=tracks.length;}
-      for(const t of tracks){if(seen.has(t.url))continue;seen.add(t.url);row({...t,provider:names[provider]});found++}
+      for(const t of (provider==='audius'?raw:tracks)){let key=t.url||t.page;if(!key||seen.has(key))continue;seen.add(key);row({...t,provider:names[provider]});shown++;if(t.eligible&&t.url)found++}
     }catch(e){if(rid===requestId){failed++;errors.push(names[provider]+': '+(e.status===429?'public API busy; retry later':e.status===401||e.status===403?'public access unavailable':e.message||'unavailable'))}}
     finally{if(rid===requestId){
       pending--;
       const audiusNote=audiusCount!==null?' Audius: '+audiusCount+' matches, '+audiusEligible+' verified public-domain/CC0.':'';
-      catStatus.textContent=pending?found+' available · searching '+pending+' more catalog'+(pending===1?'':'s')+'…':(found?found+' eligible recordings · A–Z.':failed===selected.length?'Catalog search unavailable.':'No eligible matches.')+audiusNote+(errors.length?' '+errors.join(' · ')+'.':'')+(found?'':' Try another search, the built-in music demo, or your own audio.');
+      catStatus.textContent=pending?shown+' results · searching '+pending+' more catalog'+(pending===1?'':'s')+'…':(shown?shown+' results · '+found+' playable · A–Z.':failed===selected.length?'Catalog search unavailable.':'No matches found.')+audiusNote+(errors.length?' '+errors.join(' · ')+'.':'')+(found?'':' Try another search, the built-in music demo, or your own audio.');
     }}
   }));
 }
