@@ -36,6 +36,13 @@ canvas{width:100%;height:190px;display:block}
  <div class="num"><div><b id="nA">–</b><small>plain stereo</small></div><div><b id="nM">–</b><small id="nML">this mode</small></div><div><b id="nR">–</b><small>head 2 cm off</small></div></div>
 </div>
 
+<div class="card">
+ <div class="row"><span class="lb"><b>Head tracking</b> (camera)</span><span class="st"><button id="trkGo" style="width:auto;padding:7px 12px">Start</button><button id="trkCtr" style="width:auto;padding:7px 12px">Center</button></span></div>
+ <div class="row"><span class="lb">Direction</span><span class="st"><button id="trkDir" style="width:auto;padding:7px 12px">Normal</button></span></div>
+ <div class="row"><span class="lb" id="trkMsg">Off</span></div>
+ <video id="trkVid" playsinline muted style="display:none"></video>
+</div>
+
 <div class="card"><div class="row"><span class="lb">Polarity</span><span class="st"><button id="flL" style="width:auto;padding:7px 12px;white-space:nowrap">Flip L</button><button id="flR" style="width:auto;padding:7px 12px;white-space:nowrap">Flip R</button></span></div>
  <div class="row" style="flex-wrap:wrap;gap:6px"><span class="lb" style="width:100%">Delay L <b id="dLv" style="color:var(--tx);font-weight:600">0 ms</b></span><span class="st" style="width:100%;justify-content:space-between"><button id="dLm100" style="flex:1;width:auto">−100</button><button id="dLm10" style="flex:1;width:auto">−10</button><button id="dLm1" style="flex:1;width:auto">−1</button><button id="dLp1" style="flex:1;width:auto">+1</button><button id="dLp10" style="flex:1;width:auto">+10</button><button id="dLp100" style="flex:1;width:auto">+100</button></span></div>
  <div class="row" style="flex-wrap:wrap;gap:6px"><span class="lb" style="width:100%">Delay R <b id="dRv" style="color:var(--tx);font-weight:600">0 ms</b></span><span class="st" style="width:100%;justify-content:space-between"><button id="dRm100" style="flex:1;width:auto">−100</button><button id="dRm10" style="flex:1;width:auto">−10</button><button id="dRm1" style="flex:1;width:auto">−1</button><button id="dRp1" style="flex:1;width:auto">+1</button><button id="dRp10" style="flex:1;width:auto">+10</button><button id="dRp100" style="flex:1;width:auto">+100</button></span></div>
@@ -413,9 +420,13 @@ function ensureAudio(){if(ctx){ctx.resume();return}
  for(let i=0;i<2;i++){const c=ctx.createConvolver();c.normalize=false;c.channelCount=2;c.channelCountMode='explicit';c.channelInterpretation='discrete';
   const g=ctx.createGain();g.gain.value=0;pre.connect(c);c.connect(g);g.connect(eqIn);conv.push(c);cg.push(g)}
  ready=true;apply(true)}
-let cache={};
-function filtersFor(m){const key=m+JSON.stringify(P)+(ctx?ctx.sampleRate:48000);if(cache.key===key)return cache;
- const sr=ctx?ctx.sampleRate:48000,d=XTC.design(P,sr,m);cache={key,d,sr,gain:m==='A'?1:XTC.matchGain(d.taps,P,sr)};return cache}
+// effective parameters: while head tracking runs, the tracked offset/distance replace the steppers' values (which are kept)
+let TRK={on:false,off:0,dist:0.35};
+const EP=()=>TRK.on?{...P,off:TRK.off,dist:TRK.dist}:P;
+const fcache=new Map();const fkey=(m,p,sr)=>m+JSON.stringify(p)+sr;
+function fput(k,v){fcache.set(k,v);if(fcache.size>48)fcache.delete(fcache.keys().next().value)}
+function filtersFor(m){const p=EP(),sr=ctx?ctx.sampleRate:48000,key=fkey(m,p,sr);if(fcache.has(key))return fcache.get(key);
+ const d=XTC.design(p,sr,m),v={key,d,sr,gain:m==='A'?1:XTC.matchGain(d.taps,p,sr)};fput(key,v);return v}
 function apply(now){if(typeof routeSub==='function')routeSub();
  if(!ready)return;const t=ctx.currentTime,T=now?0.005:0.06;
  if(mode==='A'&&!(P.flipL||P.flipR)){dry.gain.setTargetAtTime(1,t,T);cg.forEach(g=>g.gain.setTargetAtTime(0,t,T));return}
@@ -497,8 +508,9 @@ eqc.addEventListener('click',e=>{if(!eqc._x)return;const r=eqc.getBoundingClient
 
 /* ---------- prediction plot: separation at the ears, full head model taken as reality ---------- */
 const cv=$('cv'),g=cv.getContext('2d');let curves=null;
-function predict(){
- const sr=ctx?ctx.sampleRate:48000;const fA=XTC.design(P,sr,'A'),fM=filtersFor(mode).d;
+let lastPredict=0;
+function predict(){if(TRK.on&&performance.now()-lastPredict<1500)return;lastPredict=performance.now();
+ const P=EP();const sr=ctx?ctx.sampleRate:48000;const fA=XTC.design(P,sr,'A'),fM=filtersFor(mode).d;
  const F=[];for(let f=150;f<16000;f*=1.04)F.push(f);
  const q={...P,off:P.off+0.02};
  const sA=F.map(f=>XTC.separationAt(fA.taps,P,f,sr)),sM=F.map(f=>XTC.separationAt(fM.taps,P,f,sr)),sR=F.map(f=>XTC.separationAt(fM.taps,q,f,sr));
@@ -513,6 +525,54 @@ function draw(){const W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(2,devicePi
  g.fillStyle='rgba(155,140,255,.07)';g.fillRect(x(2000),8,x(6000)-x(2000),H-26);
  const ln=(s,c,dash)=>{g.strokeStyle=c;g.lineWidth=2;g.setLineDash(dash||[]);g.beginPath();F.forEach((f,i)=>i?g.lineTo(x(f),y(s[i])):g.moveTo(x(f),y(s[i])));g.stroke();g.setLineDash([])};
  ln(sA,'#5d6385');ln(sR,'#ffb08a',[5,5]);ln(sM,'#9b8cff')}
+
+/* ---------- head tracking: front camera → eye positions → head offset & distance → filters redesigned in a worker ----------
+   Only the position goes into the filters; no image is kept, recorded or sent. Affects modes C, D, E (the geometry ones). */
+const IPD=0.063; // average distance between the eyes (m), used only to turn pixels into centimetres sideways
+let worker=null,wid=0;const wpend=new Map();
+function getWorker(){if(worker)return worker;const src=document.querySelector('script:not([type])').textContent+
+ `;onmessage=e=>{const {id,p,sr,m}=e.data;const d=XTC.design(p,sr,m),g=m==='A'?1:XTC.matchGain(d.taps,p,sr);postMessage({id,taps:d.taps,info:d.info,gain:g},d.taps.map(t=>t.buffer))}`;
+ worker=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));worker.onmessage=e=>{const cb=wpend.get(e.data.id);wpend.delete(e.data.id);if(cb)cb(e.data)};return worker}
+function designAsync(m,p,sr){return new Promise(res=>{const id=++wid;wpend.set(id,res);getWorker().postMessage({id,p,sr,m})})}
+// pure geometry: eyes (pixels) + calibration → head offset (m, + = listener's left) and distance (m)
+function headFromEyes(e0,e1,cal,dir){const mx=(e0[0]+e1[0])/2,ipdPx=Math.hypot(e1[0]-e0[0],e1[1]-e0[1]);
+ return {off:dir*(mx-cal.u0)*IPD/ipdPx,dist:cal.dist*cal.ipd0/ipdPx}}
+const qz=(v,s)=>Math.round(v/s)*s;
+let det=null,trkTimer=null,cal=null,sm=null,cell=null,busy=false,want=null,trkFrames=0,trkT0=0;
+async function loadDetector(){const V='0.10.14',M=await import(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${V}/vision_bundle.mjs`);
+ const fs=await M.FilesetResolver.forVisionTasks(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${V}/wasm`);
+ const mk=dg=>M.FaceDetector.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite',delegate:dg},runningMode:'VIDEO'});
+ try{return await mk('GPU')}catch(e){return await mk('CPU')}}
+function eyesOf(res,vw,vh){const ds=(res&&res.detections)||[];if(!ds.length)return null;const d=ds[0],k=d.keypoints||d.normalizedKeypoints;if(!k||k.length<2)return null;
+ return [[k[0].x*vw,k[0].y*vh],[k[1].x*vw,k[1].y*vh]]}
+function trackStep(eyes){ // one detection → smoothed, quantised position → filters
+ if(!eyes){$('trkMsg').textContent='Looking for your face…';return}
+ if(!cal){$('trkMsg').textContent='Face found. Look straight at the phone at your usual distance and tap Center.';return}
+ const h=headFromEyes(eyes[0],eyes[1],cal,P.trkDir||1);sm=sm?{off:sm.off+0.35*(h.off-sm.off),dist:sm.dist+0.35*(h.dist-sm.dist)}:h;
+ const off=clamp(qz(sm.off,0.005),-0.08,0.08),dist=clamp(qz(sm.dist,0.025),0.15,0.6);
+ trkFrames++;const fps=trkFrames/((performance.now()-trkT0)/1000);
+ $('trkMsg').textContent=`Head ${off>0?'+':''}${(off*100).toFixed(1)} cm · ${(dist*100).toFixed(1)} cm away · ${fps.toFixed(0)}/s`+('CDE'.includes(mode)?'':' · affects modes C, D, E');
+ // hysteresis: move to a new cell only when the smoothed value is clearly past half a step
+ if(cell&&Math.abs(sm.off-cell.off)<0.0035&&Math.abs(sm.dist-cell.dist)<0.0175)return;
+ if(cell&&cell.off===off&&cell.dist===dist)return;
+ cell={off,dist};want={...cell};pump()}
+async function pump(){if(busy||!want)return;busy=true;const w=want;want=null;
+ if('CDE'.includes(mode)&&ctx){const p={...P,off:w.off,dist:w.dist},sr=ctx.sampleRate,key=fkey(mode,p,sr);
+  if(!fcache.has(key)){const r0=await designAsync(mode,p,sr);fput(key,{key,d:{taps:r0.taps,info:r0.info},sr,gain:r0.gain})}}
+ TRK.off=w.off;TRK.dist=w.dist;if(TRK.on){apply();predict()}busy=false;if(want)pump()}
+async function trackStart(){if(TRK.on||trkTimer)return;$('trkMsg').textContent='Starting camera…';
+ try{const v=$('trkVid');v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});await v.play();
+  $('trkMsg').textContent='Loading face finder…';det=det||await loadDetector();}catch(e){$('trkMsg').textContent='Camera or face finder unavailable here ('+(e&&e.name||e)+'). It works on your GitHub site.';trackStop(true);return}
+ ensureAudio();TRK.on=true;TRK.off=P.off;TRK.dist=P.dist;cell=null;sm=null;trkFrames=0;trkT0=performance.now();$('trkGo').textContent='Stop';$('trkGo').className='on';
+ const v=$('trkVid');let lastT=-1;const loop=()=>{if(!TRK.on)return;if(v.currentTime!==lastT&&v.videoWidth){lastT=v.currentTime;try{trackStep(eyesOf(det.detectForVideo(v,performance.now()),v.videoWidth,v.videoHeight))}catch(e){}}trkTimer=setTimeout(loop,100)};loop()}
+function trackStop(quiet){TRK.on=false;clearTimeout(trkTimer);trkTimer=null;const v=$('trkVid');if(v.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null}
+ $('trkGo').textContent='Start';$('trkGo').className='';if(!quiet)$('trkMsg').textContent='Off';cell=null;if(ctx){apply();predict()}}
+$('trkGo').onclick=()=>TRK.on?trackStop():trackStart();
+$('trkCtr').onclick=()=>{const v=$('trkVid');if(!TRK.on||!det){$('trkMsg').textContent='Tap Start first';return}
+ const eyes=eyesOf(det.detectForVideo(v,performance.now()),v.videoWidth,v.videoHeight);if(!eyes){$('trkMsg').textContent='No face seen — try again';return}
+ cal={u0:(eyes[0][0]+eyes[1][0])/2,ipd0:Math.hypot(eyes[1][0]-eyes[0][0],eyes[1][1]-eyes[0][1]),dist:P.dist};sm=null;cell=null;$('trkMsg').textContent='Centered'};
+const showDir=()=>{$('trkDir').textContent=(P.trkDir||1)>0?'Normal':'Reversed'};showDir();
+$('trkDir').onclick=()=>{P.trkDir=(P.trkDir||1)>0?-1:1;save();showDir();sm=null;cell=null};
 
 let tmr=null;function changed(){save();clearTimeout(tmr);tmr=setTimeout(()=>{const t0=performance.now();predict();apply();window.__lastMs=performance.now()-t0},150)}
 function setMode(m){const wasB=mode==='B';mode=m;if(wasB!==(m==='B'))buildCtl();[...$('modes').children].forEach(b=>b.className=b.dataset.m===m&&!blind?'on':'');save();predict();apply()}
@@ -627,7 +687,7 @@ $('dZero').onclick=()=>{P.dL=0;P.dR=0;save();routePol()};
 const XOS=[1000,1500,2000,3000,4000,6000,8000];const xoStep=s=>{let i=XOS.indexOf(P.dxo||3000);if(i<0)i=3;P.dxo=XOS[clamp(i+s,0,XOS.length-1)];save();routePol()};
 $('xoM').onclick=()=>xoStep(-1);$('xoP').onclick=()=>xoStep(1);
 $('flL').onclick=()=>{P.flipL=!P.flipL;routePol();changed()};$('flR').onclick=()=>{P.flipR=!P.flipR;routePol();changed()};routePol();
-window.__b=()=>({pre,inp,routePol,P,mode,ctx,conv,cg,dry,filtersFor,EQ,eqBq,eqHead,eqIn,eqOut,routeEQ,eqPeak,eqResp});
+window.__b=()=>({TRK,EP,fcache,designAsync,headFromEyes,trackStep,setCal:c=>{cal=c},getCell:()=>cell,fakeTrack:()=>{TRK.on=true;trkT0=performance.now();trkFrames=0},pre,inp,routePol,P,mode,ctx,conv,cg,dry,filtersFor,EQ,eqBq,eqHead,eqIn,eqOut,routeEQ,eqPeak,eqResp});
 </script><script type="text/worklet" id="subsrc">
 function lp2(f,sr){const w=2*Math.PI*f/sr,c=Math.cos(w),al=Math.sin(w)/(2*Math.SQRT1_2),a0=1+al;return{b0:(1-c)/2/a0,b1:(1-c)/a0,b2:(1-c)/2/a0,a1:-2*c/a0,a2:(1-al)/a0,x1:0,x2:0,y1:0,y2:0}}
 function hp2(f,sr){const w=2*Math.PI*f/sr,c=Math.cos(w),al=Math.sin(w)/(2*Math.SQRT1_2),a0=1+al;return{b0:(1+c)/2/a0,b1:-(1+c)/a0,b2:(1+c)/2/a0,a1:-2*c/a0,a2:(1-al)/a0,x1:0,x2:0,y1:0,y2:0}}
