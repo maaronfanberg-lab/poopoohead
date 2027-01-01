@@ -1,0 +1,60 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Chicken Cow Pig</title>
+<style>
+*{box-sizing:border-box}body{background:#000;color:#eee;font:14px system-ui;margin:0;overflow:hidden}canvas{position:fixed;width:100%;height:100%;touch-action:none}header,nav{position:fixed;left:5%;right:5%;display:flex;align-items:center;justify-content:space-between}header{top:6%}nav{bottom:6%;justify-content:center;gap:6px}h1{font:normal 26px Georgia;margin:5px 0}small{letter-spacing:2px;color:#aaa;font-size:10px}button,select,input{background:#141414;color:white;border:1px solid #404040;border-radius:24px;padding:11px;font:inherit;accent-color:white}button:active,button.on,#tune{background:white;color:black}aside{position:fixed;bottom:0;right:0;width:min(420px,100%);height:44%;background:#101010f7;border:1px solid #333;border-radius:20px 20px 0 0;overflow:auto;padding:0 14px 36px}summary{padding:14px 0;border-bottom:1px solid #333;cursor:pointer}.row{display:grid;grid-template-columns:1fr 1.2fr 73px 38px 38px;align-items:center;font-size:12px;gap:3px;margin:8px 0}input{width:100%;padding:8px 3px;text-align:center}section button{padding:9px 7px}section{position:sticky;top:0;background:#101010;padding:10px 0;z-index:1;display:flex;gap:4px}p{line-height:1.6;color:#ccc}body.edit header button,body.edit nav,body.clean header,body.clean nav{display:none}body.edit header{top:2%}#restore{position:fixed;bottom:5%;right:5%;opacity:.45}
+</style>
+<canvas id=c></canvas><header><div><small id=tag></small><h1>Chicken Cow Pig</h1></div><button onclick="document.body.classList.add('clean');restore.hidden=false;draw()">Hide</button></header>
+<nav><button id=tune onclick="panel(true)">Adjust</button><button onclick="mutate()">Vary</button><button onclick="undo()">Undo</button><button onclick="png()">PNG</button></nav>
+<button hidden id=restore onclick="document.body.classList.remove('clean');this.hidden=true;draw()">Show</button>
+<aside hidden id=box><section><button onclick="panel(false)">Done</button><button onclick="undo()">Undo</button><button onclick="save()">Save</button><button onclick="recall()">Recall</button><button onclick="resetAll()">Reset</button></section>
+<select id=preset><option>Trefoil</option><option>Porcelain</option><option>Orbit lace</option><option>Shell</option><option>Closed knot</option></select> <button onclick="mutate()">Vary unlocked</button>
+<div id=groups></div>
+<details><summary>Equation &amp; controls</summary>
+<p>Drag the sculpture to rotate. Tap ○ to lock a value against variation or ↝ to vary just one. Enter decimals for fine changes. Save stores one study in this browser. Reset restores the trefoil and clears locks.</p>
+<p>On (0,π/2) × T² use g = dr² + cos²r dθ²/p² + sin²r dφ²/q². With orientation −dr∧dθ∧dφ the unit field V = p∂θ + q∂φ has curl V = 2V, by differentiating its metric dual cos²r dθ/p + sin²r dφ/q. Each fixed-r orbit winds (p,q) divided by their greatest common divisor. Sampled orbits can overlap.</p>
+<p>Set u = log tan r. With conjugate momenta (v,a,b) for (u,θ,φ), J = pa + qb, the ray Hamiltonian is</p>
+<p>H = J + ½(v² + Ω²u²) + D(a²+b²)/2 + Σ Aⱼ cos(kⱼJ + δⱼ).</p>
+<p>Hamilton’s equations give u(t)=u₀ cos Ωt + v₀ sin(Ωt)/Ω. Angular speeds are (p,q)[1 − Σ Aⱼ kⱼ sin(kⱼJ + δⱼ)] + D(a,b). These are exact symbol rays sampled in time, without a wave amplitude calculation. The harmonics change speed along V. Drift and radial motion can open the curves. Set drift and both radial seed series to zero for field lines.</p>
+<p>Each of six initial coordinates is a Fourier series in the strand label s = 2πi/count. Odd and even entries are sine and cosine coefficients for successive frequencies. Display radius is R + (tube + spread tanh u) cos φ, height is (tube + spread tanh u) sin φ. Only the embedded range R &gt; tube + spread and tube &gt; spread guarantees nested tori. The picture is a Euclidean display of a curved-space field.</p></details></aside>
+<script>
+const $=id=>document.getElementById(id),ctx=c.getContext('2d'),{sin,cos,PI,tanh}=Math,T=2*PI;
+let x=[],defs=[],locks=[],historyList=[],d,inputs=[],pins=[],angle=.24,tilt=.48;
+function group(n){d=document.createElement('details');d.innerHTML='<summary>'+n+'</summary>';groups.append(d)}
+function add(n,l,h,v,int=false){
+let i=x.length;x.push(v);defs.push({l,h,v,int});let row=document.createElement('div');row.className='row';row.innerHTML=n+'<input type=range min="'+l+'" max="'+h+'" step="'+(int?1:.001)+'"><input type=number step=any><button title="Lock">○</button><button title="Vary">↝</button>';d.append(row);
+let [r,b,k,m]=row.children;inputs.push([r,b]);pins.push(k);
+r.onpointerdown=snapshot;r.oninput=()=>{x[i]=+r.value;b.value=x[i];draw()};b.onchange=()=>{snapshot();x[i]=Math.max(l,Math.min(h,int?Math.round(+b.value):+b.value));sync()};
+k.onclick=()=>{locks[i]=!locks[i];sync()};m.onclick=()=>mutate(i)}
+group('01   /   Knot & rays');d.open=true;
+add('Winding p',1,15,2,true);add('Winding q',1,17,3,true);add('Drift D',0,1,.032);add('Pulse Ω',.1,10,2.98);add('Cycles',.25,5,1);add('Ring R',.5,3,1.32);add('Tube',.1,1.5,.68);add('Spread',0,1,.47);add('Strands',1,320,136,true);add('Light',.01,1,.32);add('Zoom',.4,3,1);add('Width',.15,2,.56);
+for(let j=0;j<10;j++){if(j%5==0)group('Wave modes '+(j+1)+' – '+(j+5));add('Gain '+(j+1),-.12,.12,j?.001:.015);add('Rate '+(j+1),.1,10,1+j*.6);add('Phase '+(j+1),-3.142,3.142,0)}
+for(let [j,n] of ['Radius u','Longitude θ','Meridian φ','Impulse v','Momentum a','Momentum b'].entries()){
+group(n+'   /   32 coefficients');for(let k=0;k<32;k++)add((k%2?'cos ':'sin ')+(1+(k>>1)),-2,2,k==[0,1,0,1,2,3][j]?[.64,.058,.24,.84,.45,.53][j]:0)}
+function state(){return JSON.stringify([x,locks,angle,tilt])}
+function snapshot(){historyList.push(state());if(historyList.length>64)historyList.shift()}
+function loadState(s){[x,locks,angle,tilt]=JSON.parse(s);sync()}
+function undo(){if(historyList.length)loadState(historyList.pop())}
+function save(){localStorage.ccp1=state();tag.textContent='STUDY SAVED'}
+function recall(){if(localStorage.ccp1){snapshot();loadState(localStorage.ccp1)}else tag.textContent='NO SAVED STUDY'}
+function resetAll(){preset.selectedIndex=0;preset.onchange()}
+preset.onchange=()=>{snapshot();x=defs.map(e=>e.v);locks=[];angle=.24;tilt=.48;let i=preset.selectedIndex;if(i===4){x[2]=0;x[42]=0;x[139]=0;for(let j=12;j<42;j+=3)x[j]=0;x[74]=.16;x[106]=.48;x[9]=.12}else if(i){let a=[[3,7,.08,4,1,1.24,.81,.54,180,.17],[5,8,.15,6,1.4,1.5,.57,.4,116,.23],[1,13,.38,1.2,1,1.1,.83,.72,200,.14]][i-1];x.splice(0,a.length,...a);tilt=[.12,1.16,.64][i-1];x[110]=.33*i}sync()}
+function mutate(id){snapshot();defs.forEach(({l,h,int},i)=>{if(locks[i]||(id!=null?id!=i:i>=8&&i<12||Math.random()>.085))return;let z=Math.max(l,Math.min(h,x[i]+(Math.random()-.5)*(h-l)*(id!=null?.7:i<8?.4:.095)));x[i]=int?Math.round(z):+z.toFixed(4)});sync()}
+function sync(){inputs.forEach(([a,b],i)=>{a.value=b.value=x[i];pins[i].textContent=locks[i]?'●':'○'});draw()}
+function panel(v){box.hidden=!v;document.body.classList.toggle('edit',v);draw()}
+let frame;
+function draw(){cancelAnimationFrame(frame);frame=requestAnimationFrame(render)}
+function render(){
+let [p,q,D,w,cycles,R,B,S,N,L,Z,W]=x,scale=Math.min(2,devicePixelRatio),width=c.width=Math.round(innerWidth*scale),height=c.height=Math.round(innerHeight*scale),h=height*(box.hidden?1:.56);
+tag.textContent='TORUS   /   '+p+' × '+q+'   ·   '+N+' RAYS';
+ctx.fillStyle='black';ctx.fillRect(0,0,width,height);ctx.translate(width/2,h*.52);let z=.445*Math.min(width,h*.78)*Z/(R+B+.52*S);ctx.strokeStyle='rgba(255,255,255,'+L+')';ctx.lineWidth=W*scale;ctx.globalCompositeOperation='lighter';
+let ca=cos(angle),sa=sin(angle),ct=cos(tilt),st=sin(tilt),steps=Math.ceil(Math.max(480,cycles*Math.max(p,q)*60));
+for(let i=0;i<N;i++){
+let s=T*i/N,y=[0,0,0,0,0,0];for(let j=0;j<6;j++)for(let k=0;k<32;k+=2){let ix=42+32*j+k,f=s*(1+k/2);y[j]+=x[ix]*sin(f)+x[ix+1]*cos(f)}
+let [u,t0,f0,v,a,b]=y,J=p*a+q*b,F=1;
+for(let k=12;k<42;k+=3)F-=x[k]*x[k+1]*sin(x[k+1]*J+x[k+2]);
+ctx.beginPath();for(let k=0;k<=steps;k++){
+let t=T*cycles*k/steps,r=B+S*tanh(u*cos(w*t)+v*sin(w*t)/w),th=t0+(p*F+D*a)*t,ph=f0+(q*F+D*b)*t,rr=R+r*cos(ph),X=rr*cos(th),Y=rr*sin(th);
+ctx.lineTo(z*(ca*X-sa*Y),z*(st*(sa*X+ca*Y)-ct*r*sin(ph)))}ctx.stroke()}}
+let drag;c.onpointerdown=e=>{snapshot();drag=[e.clientX,e.clientY,angle,tilt];c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(drag){angle=drag[2]+.009*(e.clientX-drag[0]);tilt=drag[3]+.009*(e.clientY-drag[1]);draw()}};c.onpointerup=c.onpointercancel=()=>drag=null;
+function png(){render();let a=document.createElement('a');a.href=c.toDataURL();a.download='Chicken-Cow-Pig.png';a.click()}
+onresize=draw;sync()
+</script>
