@@ -1,0 +1,129 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Chicken Cow Pig III</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:black;color:#eee;font:14px system-ui;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+header,footer{position:fixed;left:4%;right:4%;display:flex;gap:6px;align-items:center;justify-content:space-between}header{top:5%}footer{bottom:5%;justify-content:center}h1{font:23px Georgia;margin:4px 0}small{color:#bbb;letter-spacing:2px;font-size:10px}button,select,input{font:inherit;accent-color:white;color:white;border-radius:20px;background:#111;border:1px solid #383838;padding:10px 12px}button,select{cursor:pointer}button:active,.lit,#edit{background:#eee;color:black}
+aside{position:fixed;bottom:0;width:min(100%,490px);left:50%;transform:translateX(-50%);height:46%;background:#101010;border:1px solid #333;border-radius:18px 18px 0 0;padding:0 12px 35px;overflow:auto}
+section,nav{display:flex;gap:5px;align-items:center;justify-content:space-between;padding:9px 0}section{background:#101010;position:sticky;top:0;z-index:2}section button,nav button{font-size:13px;padding:10px 8px}summary{padding:14px 4px;border-bottom:1px solid #333;cursor:pointer}article{padding:10px 2px;border-bottom:1px solid #222}article div{display:grid;grid-template-columns:84px 1fr 68px 38px;align-items:center;gap:5px}input{min-width:0;width:100%;padding:7px 0;text-align:center}p{color:#aaa;line-height:1.5;margin:3px 0;font-size:13px}
+.clean header,.clean footer,.editing footer,.editing header{display:none}#show{position:fixed;right:5%;bottom:5%;opacity:.5}#compare{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+@media(max-width:380px){button,section button,nav button{padding:10px 6px;font-size:12px}select{padding:9px}}
+</style>
+<canvas id=art></canvas><header><div><small id=caption>STUDY III</small><h1>Chicken Cow Pig</h1></div><button id=hide>Hide</button></header>
+<footer><button id=play>Pause</button><button id=edit>Shape</button><button id=vary>Vary</button><button id=undo>Undo</button><button id=png>PNG</button></footer><button hidden id=show>Show</button>
+<aside hidden id=panel><section><button id=done>Done</button><button id=compare>Hold before</button><button id=back>Undo</button><button id=save>Save</button><button id=recall>Recall</button></section>
+<nav><select id=stylePick><option>Silk</option><option>Terraces</option><option>Eclipse</option><option>Orchid</option><option>Conch</option></select><button id=change>Vary</button><button id=motion>Run</button><button id=home>Reset</button></nav>
+<p id=tip>Tap ○ to hold a value during Vary and Run. Drag the drawing to rotate.</p>
+<div id=controls></div>
+<details><summary>How the drawing works</summary><p>The base paths follow H = pa + qb + D(a²+b²)/2 + (v² + Ω²u²)/2 on a cylinder with two periodic angles. The winding field p∂θ + q∂φ is the same curved-space Beltrami field as in Volume II. Drift and radial pulses can open the paths. Four oscillator and angular Fourier modes supply the light.</p><p>Fan through Inversion shape the displayed filaments. Several can introduce intersections. They are artistic transformations, with no guarantee of preserving knot type. Inversion uses a softened reciprocal radius. Locks apply to automatic changes and Vary. Choosing a study resets its geometry.</p><p><a style="color:white" href="chicken-cow-pig-ii.html">Open Volume II</a></p></details></aside>
+<script>
+const {sin,cos,exp,tanh,PI,sqrt,abs}=Math,T=2*PI;
+const defs=[
+['Orbits',1,9,2,'Turns around the central opening'],
+['Windings',1,15,3,'Loops around the tube per cycle'],
+['Drift',0,.38,.018,'Let strands slip out of alignment over time'],
+['Breathing',.2,9,2.94,'Set the rhythm of radial pulses'],
+['Reach',.18,2,1,'Trace a fraction of a path or continue past one turn'],
+['Aperture',.4,2,1.23,'Open or close the central cavity'],
+['Fan',0,1.7,.25,'Spread the starting angles across the tube'],
+['Braid',-5,5,.64,'Wind neighboring filaments around their shared path'],
+['Split',0,1,.04,'Separate alternating strands into twin bundles'],
+['Gather',-.94,.94,.16,'Crowd the strands toward one side'],
+['Flare',-.85,.85,.14,'Widen one end of the tube and pinch the other'],
+['Ribs',0,.65,.03,'Corrugate the surface along each winding'],
+['Shelves',0,1,.09,'Flatten heights into stacked terraces'],
+['Corkscrew',-2,2,.24,'Rotate horizontal slices by height'],
+['Arch',-1,1,.18,'Bend the whole form into a saddle'],
+['Crease',-1,1,.05,'Fold the surface along a diagonal'],
+['Vortex',-4,4,.3,'Swirl just the region around an off-center axis'],
+['Taper',-1,1,.12,'Stretch one axis while compressing the other by height'],
+['Roll',-2,2,.12,'Rotate cross sections along the horizontal axis'],
+['Inversion',0,1,.03,'Pull distant strands toward an offset center'],
+['Wave time',-2,2,.24,'Move interference bands along fixed paths'],
+['Contrast',0,1,.65,'Fade dim wave regions into black'],
+['Thread count',24,280,125,'Sample more or fewer strands'],
+['Ink',.02,.8,.22,'Adjust the brightness of the lines'],
+['Scale',.5,2,.98,'Zoom the entire drawing'],
+['Speed',.1,3,.75,'Set the rate of automatic change']
+];
+let base=defs.map(d=>d[3]),x=base.slice();
+let styles=[{}, {0:1,1:9,3:4.5,5:1.1,6:.7,7:2,10:-.25,12:.91,13:.68,14:0,17:.36,18:0,23:.14},
+{0:3,1:5,2:.09,5:1.46,6:.14,7:-2.8,8:.35,9:.75,10:.38,13:-.68,16:2.4,19:.4,23:.16},
+{0:1,1:2,3:6,4:1.8,5:.78,6:1.3,7:3,10:.57,11:.39,14:-.68,15:.32,16:-1,18:.61,23:.16},
+{0:5,1:2,2:.055,3:1.2,5:1.27,6:.6,8:.25,13:.47,15:.68,16:1.5,17:-.47,19:.78,23:.13}];
+function trace(X,N,K,put){
+let [p,q,D,w,reach,R,fan,braid,split,gather,flare,ribs,shelf,twist,arch,crease,spin,taper,roll,inv,clock,mix]=X;
+let h=.45,modes=[[0,1,0],[1,-2,1],[2,1,-2],[3,3,2]].map(([j,m,n])=>[m,n,p*m+q*n+w*(j+.5)+D*h*(m*m+n*n)/2]);
+for(let i=0;i<N;i++){
+let s=T*i/N;s+=gather*sin(s);
+let a=.54*sin(2*s),b=.61*cos(3*s),sign=i%2?1:-1;
+for(let k=0;k<=K;k++){
+let t=T*reach*k/K,th=(p+D*a)*t+.07*cos(s),ph=(q+D*b)*t+fan*sin(s),
+u=.65*sin(s)*cos(w*t)+.84*cos(s)*sin(w*t)/w;
+let B=s+braid*t,rad=(.65+.28*tanh(u)+.13*cos(B)+ribs*.32*cos(9*ph+th))*(1+flare*cos(th));
+let l=R+rad*cos(ph)+.16*sin(B),A=l*cos(th),C=l*sin(th)+split*.43*sign,G=rad*sin(ph)+.11*cos(B)+split*.24*sign;
+G+=arch*.37*(A*A-C*C)+crease*(sqrt(.012+(A+.48*C)**2)-.78);
+G+=shelf*(Math.atan(.96*sin(5*PI*G)/(1+.96*cos(5*PI*G)))/(-2.5*PI));
+let e=exp(taper*tanh(G)),z=twist*G,U=e*(A*cos(z)-C*sin(z)),V=(A*sin(z)+C*cos(z))/e;
+let d=spin*exp(-.89*((U-.62)**2+V*V));A=.62+(U-.62)*cos(d)-V*sin(d);C=(U-.62)*sin(d)+V*cos(d);
+let r=roll*A;V=C*cos(r)-G*sin(r);G=C*sin(r)+G*cos(r);
+let f=1-inv+inv*1.9/(.48+(A+.48)**2+(V-.23)**2+G*G);
+let light=1;
+if(k%6===0){let y=u*sqrt(w/h),H=exp(-y*y/2),last=0,re=0,im=0;
+for(let j=0;j<4;j++){let [m,n,F]=modes[j],P=m*th+n*ph-F*(t+clock);re+=H*cos(P);im+=H*sin(P);let next=sqrt(2/(j+1))*y*H-sqrt(j/(j+1))*last;last=H;H=next}
+light=1-mix*exp(-.85*(re*re+im*im))}
+put(k,(A+.48)*f-.48,V*f+.23*(1-f),G*f,light)
+}}}
+const $=id=>document.getElementById(id),canvas=$('art'),ctx=canvas.getContext('2d'),panel=$('panel');
+let chosen=0,yaw=0,pitch=.656,locks=[],hist=[],rows=[],running=false,prior=false,age=0,then=0,from,to,drag,req,points=new Float32Array(280*1700*4);
+function state(){return [x.slice(),yaw,pitch,locks.slice(),chosen]}
+function remember(){hist.push(state());if(hist.length>60)hist.shift()}
+function load(s){stop();[x,yaw,pitch,locks,chosen]=s;$('stylePick').selectedIndex=chosen;sync();draw()}
+function sync(){rows.forEach(([a,b,k],i)=>{a.value=x[i];b.value=+x[i].toFixed(4);k.textContent=locks[i]?'●':'○'});$('play').textContent=$('motion').textContent=running?'Pause':'Run'}
+let group;
+defs.forEach(([name,l,h,v,help],i)=>{
+let title=({0:'01   /   Path',5:'02   /   Strand spacing',10:'03   /   Surface',13:'04   /   Sculpture',20:'05   /   Light',22:'06   /   Finish & speed'})[i];
+if(title){group=document.createElement('details');group.open=i===13;group.innerHTML='<summary>'+title+'</summary>';$('controls').append(group)}
+let row=document.createElement('article'),int=[0,1,22].includes(i);
+row.innerHTML='<div><span>'+name+'</span><input type=range><input type=number step=any><button title="Lock">○</button></div><p>'+help+'</p>';group.append(row);
+let [,a,b,k]=row.firstChild.children;rows.push([a,b,k]);a.min=l;a.max=h;a.step=int?1:.001;
+a.onpointerdown=()=>{stop();remember()};a.oninput=()=>{if(running){running=false;remember()}x[i]=+a.value;b.value=x[i];draw()};
+b.onfocus=stop;b.onchange=()=>{remember();x[i]=Math.min(h,Math.max(l,int?Math.round(+b.value):+b.value));sync();draw()};
+k.onclick=()=>{locks[i]=!locks[i];sync()}
+});
+function target(){
+from=x.slice();to=x.slice();age=0;
+let keys=[2,3,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20].filter(i=>!locks[i]);
+for(let j=0;j<6&&keys.length;j++){let i=keys.splice(Math.floor(Math.random()*keys.length),1)[0], [,l,h]=defs[i];to[i]=.38*base[i]+.62*(l+Math.random()*(h-l))}
+}
+function stop(){if(running){running=false;sync()}}
+function start(){remember();target();then=0;running=true;sync();draw()}
+$('play').onclick=$('motion').onclick=()=>running?stop():start();
+$('change').onclick=$('vary').onclick=()=>{stop();remember();target();x=to.slice();sync();draw()};
+$('undo').onclick=$('back').onclick=()=>{if(hist.length)load(hist.pop())};
+$('stylePick').onchange=$('home').onclick=()=>{stop();remember();chosen=$('stylePick').selectedIndex;x=Object.assign(base.slice(),styles[chosen]);yaw=0;pitch=.656;sync();draw()};
+$('edit').onclick=()=>{stop();panel.hidden=false;document.body.classList.add('editing');draw()};
+$('done').onclick=()=>{panel.hidden=true;document.body.classList.remove('editing');draw()};
+$('hide').onclick=()=>{document.body.classList.add('clean');$('show').hidden=false};
+$('show').onclick=()=>{document.body.classList.remove('clean');$('show').hidden=true};
+$('save').onclick=()=>{stop();try{localStorage.ccpIII=JSON.stringify(state());$('tip').textContent='Study saved in this browser.'}catch{$('tip').textContent='Storage unavailable.'}};
+$('recall').onclick=()=>{try{let s=JSON.parse(localStorage.ccpIII);remember();load(s)}catch{$('tip').textContent='No saved study yet.'}};
+$('compare').onpointerdown=e=>{stop();$('compare').setPointerCapture(e.pointerId);prior=true;draw()};
+$('compare').onlostpointercapture=()=>{prior=false;draw()};
+canvas.onpointerdown=e=>{remember();canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch]};
+canvas.onpointermove=e=>{if(drag){yaw=drag[2]+.008*(e.clientX-drag[0]);pitch=drag[3]+.008*(e.clientY-drag[1]);draw()}};
+canvas.onlostpointercapture=()=>drag=null;
+function paint(full=false){
+let [v,y,p]=prior&&hist.length?hist[hist.length-1]:[x,yaw,pitch],d=full?2:Math.min(2,devicePixelRatio),W=Math.round(innerWidth*d),H=Math.round(innerHeight*d),h=panel.hidden||full?H:H*.54;
+if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
+ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+let K=Math.ceil(Math.max(360,48*v[4]*Math.max(v[0],v[1]))/6)*6,N=v[22],lo=1e6,hi=-lo,top=lo,bot=hi,i=0,cy=cos(y),sy=sin(y),cp=cos(p),sp=sin(p);
+trace(v,N,K,(k,A,B,C,L)=>{let u=A*cy-B*sy,w=(A*sy+B*cy)*cp-C*sp;lo=Math.min(lo,u);hi=Math.max(hi,u);top=Math.min(top,w);bot=Math.max(bot,w);points[i++]=u;points[i++]=w;points[i++]=L});
+let z=v[24]*Math.min(.91*W/(hi-lo+.01),.75*h/(bot-top+.01)),ox=W/2-z*(hi+lo)/2,oy=.51*h-z*(top+bot)/2;
+ctx.globalCompositeOperation='lighter';ctx.strokeStyle='#fff';ctx.lineWidth=.6*d;i=0;
+for(let s=0;s<N;s++){for(let k=0;k<K;k+=6){ctx.globalAlpha=v[23]*points[i+2];ctx.beginPath();ctx.moveTo(ox+points[i]*z,oy+points[i+1]*z);for(let j=0;j<6;j++){i+=3;ctx.lineTo(ox+points[i]*z,oy+points[i+1]*z)}ctx.stroke()}i+=3}
+$('caption').textContent='III   /   '+$('stylePick').value.toUpperCase()+'   ·   '+N+' THREADS'
+}
+function draw(){if(!req)req=requestAnimationFrame(frame)}
+function frame(now){req=0;if(running){age=Math.min(1,age+(then?Math.min(150,now-then):0)*x[25]/7000);then=now;let f=age*age*(3-2*age);x.forEach((v,i)=>{if(!locks[i])x[i]=from[i]+f*(to[i]-from[i])});if(age===1)target();if(!panel.hidden)sync();draw()}paint()}
+$('png').onclick=()=>{stop();paint(true);let a=document.createElement('a');a.download='Chicken-Cow-Pig-III.png';a.href=canvas.toDataURL();a.click();draw()};
+window.onresize=draw;sync();start()
+</script>
