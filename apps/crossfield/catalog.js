@@ -68,7 +68,7 @@ async function searchAll(q){
     finally{if(rid===requestId){
       pending--;
       const audiusNote=audiusCount!==null?' Audius: '+audiusCount+' matches, '+audiusEligible+' verified public-domain/CC0.':'';
-      catStatus.textContent=pending?shown+' results · searching '+pending+' more catalog'+(pending===1?'':'s')+'…':(shown?shown+' results · '+found+' playable · A–Z.':failed===selected.length?'Catalog search unavailable.':'No matches found.')+audiusNote+(errors.length?' '+errors.join(' · ')+'.':'')+(found?'':' Try another search, the built-in music demo, or your own audio.');
+      catStatus.textContent=pending?shown+' results · searching '+pending+' more catalog'+(pending===1?'':'s')+'…':(shown?shown+' results · '+found+' playable · A–Z.':failed===selected.length?'Catalog search unavailable.':'No matches found.')+audiusNote+(errors.length?' '+errors.join(' · ')+'.':'')+(found?'':' Try another search or open your own audio.');
     }}
   }));
 }
